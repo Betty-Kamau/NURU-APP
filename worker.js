@@ -384,23 +384,73 @@ async function passEnd(env, h) {
   let end = 0; for (const r of rows) end = Math.max(r.created, end) + PASS_MS;
   return end;
 }
-async function listingPaid(env, h, id) {
-  const first = await env.DB.prepare(`SELECT id, created FROM items WHERE col = 'listing' AND owner = ? ORDER BY created ASC, rowid ASC LIMIT 1`).bind(h).first();
-  if (!first || (first.id === id && now() < first.created + PASS_MS)) return true;          // the first listing: free for 14 days
-  if (now() < await passEnd(env, h)) return true;                                           // an active listing pass
-  const q = `SELECT 1 FROM items WHERE col = 'pay' AND owner = ? AND deleted = 0 AND COALESCE(json_extract(data, '$.status'), 'pending') <> 'rejected'`;
-  if (await env.DB.prepare(q + ` AND json_extract(data, '$.plan.kind') = 'tier' AND created > ?`).bind(h, now() - 30 * 864e5).first()) return true;
-  if (await env.DB.prepare(q + ` AND json_extract(data, '$.plan.kind') = 'extra_listing' AND json_extract(data, '$.plan.listingId') = ? AND created > ?`).bind(h, id, now() - PASS_MS).first()) return true;
-  return false;
+/* v101 seller plans: Individual (1 listing, free for 14 days), Business Starter $1.99 (up to 50 listings), Growth $7.99 (up to 250),
+   Enterprise $19.99 (unlimited), each for 30 days. Without a plan, each extra item costs $0.5 for 14 days. Older passes still count. */
+const USD_KES = 129, PLAN_MS = 30 * 864e5;
+const PLAN101 = {starter:{usd:1.99, limit:50}, growth:{usd:7.99, limit:250}, enterprise:{usd:19.99, limit:Infinity}};
+const ITEM_USD = 0.5, PROMO101 = {listing:{7:1, 30:3}, shop:{30:5}, event:{7:2, 30:3}};
+const minKes = usd => Math.floor(usd * USD_KES * 0.95);
+async function paysOf(env, h, kind) {
+  const rows = (await env.DB.prepare(`SELECT created, data FROM items WHERE col = 'pay' AND owner = ? AND deleted = 0
+    AND COALESCE(json_extract(data, '$.status'), 'pending') NOT IN ('rejected', 'duplicate') AND json_extract(data, '$.plan.kind') = ? ORDER BY created ASC, rowid ASC`).bind(h, kind).all()).results;
+  const out = []; for (const r of rows) { try { out.push({created:r.created, d:JSON.parse(r.data)}); } catch (e) {} } return out;
 }
-const FEE_REASON = 'Your free listing time is over. Pay KSh 65 to list as many items as you like for 14 days';
+async function planNow(env, h) {
+  let end = 0, tier = null;
+  for (const x of await paysOf(env, h, 'plan101')) { const t = PLAN101[x.d.plan?.tier]; if (!t || (+x.d.amount || 0) < minKes(t.usd)) continue; end = Math.max(x.created, end) + PLAN_MS; tier = x.d.plan.tier; }
+  return end > now() && tier ? {tier, end, limit:PLAN101[tier].limit} : null;
+}
+/* everything that decides whether a seller's listings may show, worked out once */
+async function coverage(env, h) {
+  const t = now();
+  const first = await env.DB.prepare(`SELECT id, created FROM items WHERE col = 'listing' AND owner = ? ORDER BY created ASC, rowid ASC LIMIT 1`).bind(h).first();
+  const pass = await passEnd(env, h);
+  const q = `SELECT 1 FROM items WHERE col = 'pay' AND owner = ? AND deleted = 0 AND COALESCE(json_extract(data, '$.status'), 'pending') NOT IN ('rejected', 'duplicate')`;
+  const tier = !!(await env.DB.prepare(q + ` AND json_extract(data, '$.plan.kind') = 'tier' AND created > ?`).bind(h, t - 30 * 864e5).first());
+  const plan = await planNow(env, h);
+  const live = (await env.DB.prepare(`SELECT id FROM items WHERE col = 'listing' AND owner = ? AND deleted = 0 ORDER BY created ASC, rowid ASC`).bind(h).all()).results.map(r => r.id);
+  const items = {};
+  for (const x of await paysOf(env, h, 'item101')) { const id = String(x.d.plan?.listingId || ''); if (!id || (+x.d.amount || 0) < minKes(ITEM_USD)) continue; items[id] = Math.max(x.created, items[id] || 0) + PASS_MS; }
+  for (const x of await paysOf(env, h, 'extra_listing')) { const id = String(x.d.plan?.listingId || ''); if (id && x.created > t - PASS_MS) items[id] = Math.max(items[id] || 0, x.created + PASS_MS); }
+  return id => {
+    if (!first || (first.id === id && t < first.created + PASS_MS)) return true;           // the first listing: free for 14 days
+    if (t < pass || tier) return true;                                                     // older passes and plans
+    if (plan) { let i = live.indexOf(id); if (i < 0) i = live.length; if (i < plan.limit) return true; }   // inside the plan's limit
+    return t < (items[id] || 0);                                                           // the item's own 14-day fee
+  };
+}
+async function listingPaid(env, h, id) { return (await coverage(env, h))(id); }
+/* paid promotions: how long each listing, the whole shop, or an event is featured */
+async function promoEnds(env, h) {
+  const ends = {};
+  for (const x of await paysOf(env, h, 'promo101')) {
+    const pl = x.d.plan || {}, price = (PROMO101[pl.target] || {})[pl.days];
+    if (!price || !pl.id || (+x.d.amount || 0) < minKes(price)) continue;
+    const k = pl.target + ':' + pl.id; ends[k] = Math.max(x.created, ends[k] || 0) + pl.days * 864e5;
+  }
+  return ends;
+}
+async function applyPromos(env, h) {
+  const ends = await promoEnds(env, h), shop = ends['shop:' + h] || 0;
+  for (const col of ['listing', 'event']) {
+    const rows = (await env.DB.prepare(`SELECT id, owner, data, created FROM items WHERE col = ? AND owner = ? AND deleted = 0`).bind(col, h).all()).results;
+    for (const r of rows) { let d; try { d = JSON.parse(r.data); } catch (e) { continue; }
+      const k = col === 'listing' ? 'promoUntil' : 'featUntil', want = col === 'listing' ? Math.max(ends['listing:' + r.id] || 0, shop) : (ends['event:' + r.id] || 0);
+      if ((d[k] || 0) === want || (!want && !d[k])) continue;
+      if (want) d[k] = want; else delete d[k];
+      if (col === 'listing') delete d.boost;
+      await writeItem(env, col, r.id, r.owner, d, r.created); }
+  }
+}
+const FEE_REASON = 'Your free listing is used. Pay KSh 65 to show this item for 14 days, or choose a Business plan';
 /* put a seller's listings in line with what they have paid: live when covered, hidden (unpaid) when not */
 async function sweepSeller(env, h) {
   if (await isAdminHandle(env, h)) return;
   const rows = (await env.DB.prepare(`SELECT id, owner, data, created FROM items WHERE col = 'listing' AND owner = ? AND deleted = 0`).bind(h).all()).results;
+  const covered = await coverage(env, h);
   for (const r of rows) {
     let d; try { d = JSON.parse(r.data); } catch (e) { continue; }
-    const paid = await listingPaid(env, h, r.id);
+    const paid = covered(r.id);
     if (!paid && ['live', 'pending'].includes(d.status)) { d.status = 'unpaid'; d.reason = FEE_REASON; await writeItem(env, 'listing', r.id, r.owner, d, r.created); }
     else if (paid && d.status === 'unpaid') { const ld = {...d, status:'live'}; await reviewListing(env, ld, d); if (ld.status === 'live' || ld.status === 'pending') { delete ld.autoNote; await writeItem(env, 'listing', r.id, r.owner, ld, r.created); } }
   }
@@ -479,6 +529,14 @@ async function put(env, u, {col, id, data}) {
   if (col === 'listing' && !u.admin) {                                    // checked automatically, like TikTok
     await reviewListing(env, d, live ? old.d : null);
     if (!u.role && ['live', 'pending', 'unpaid'].includes(d.status) && !(await listingPaid(env, live ? old.owner : h, id))) { d.status = 'unpaid'; d.reason = FEE_REASON; }
+    const pe = await promoEnds(env, live ? old.owner : h), allow = Math.max(pe['listing:' + id] || 0, pe['shop:' + (live ? old.owner : h)] || 0);
+    if (allow > now()) { if (!(d.promoUntil > now()) || d.promoUntil > allow) d.promoUntil = allow; delete d.boost; }   // a paid promotion
+    else if (d.promoUntil > (live ? (old.d.promoUntil || 0) : 0)) delete d.promoUntil;                                  // nobody can promote without paying
+  }
+  if (col === 'event' && !u.admin) {
+    const pe = await promoEnds(env, live ? old.owner : h), allow = pe['event:' + id] || 0;
+    if (allow > now()) d.featUntil = allow; else if (d.featUntil > (live ? (old.d.featUntil || 0) : 0)) delete d.featUntil;
+    d.featured = live ? !!old.d.featured : false;                                                                       // the old flag is for admins
   }
   if (col === 'pay') {                                                  // only admins confirm or reject; each M-Pesa code counts once
     if (!u.admin) d.status = live ? old.d.status : 'pending';
@@ -493,7 +551,8 @@ async function put(env, u, {col, id, data}) {
     else await audit(env, u.actor, 'admin_edit', `${col} ${id} by @${old.owner}`, Object.keys(d).filter(k => JSON.stringify(d[k]) !== JSON.stringify(old.d[k])).join(', '));
   }
   await writeItem(env, col, id, live ? old.owner : h, d, old?.created);
-  if (col === 'pay' && d.plan?.kind === 'pass14') await sweepSeller(env, live ? old.owner : h);
+  if (col === 'pay' && ['pass14', 'plan101', 'item101'].includes(d.plan?.kind)) await sweepSeller(env, live ? old.owner : h);
+  else if (col === 'pay' && d.plan?.kind === 'promo101') await applyPromos(env, live ? old.owner : h);
   else if (col === 'pay' && d.plan?.listingId) {
     const L = await getItem(env, 'listing', String(d.plan.listingId));
     if (L && !L.deleted && L.d && L.owner === (live ? old.owner : h)) {
@@ -596,7 +655,7 @@ async function sync(req, env, u) {
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'100', build:103, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'101', build:104, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)));
 
   if (m === 'POST' && p === '/auth/dev' && env.DEV_LOGIN === 'local-test-only' && ['localhost', '127.0.0.1'].includes(url.hostname)) {   // for testing on a computer only; never on the live site

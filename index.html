@@ -3066,6 +3066,74 @@ body:has(#inst85.on) .fab-dock,body:has(#upd92.on) .fab-dock,body:has(#inst85.on
 body[data-scr]:not([data-scr="home"]):not([data-scr="community"]):not([data-scr="shop"]):not([data-scr="notes"]):not([data-scr="topics"]) #inst85,
 body:has(#verseSheet.show) #inst85{display:none!important}
 #upd92{display:none!important}
+/* ---------- v101 ---------- */
+/* seller plans, the free-listing sheet, promotions */
+.fl101{text-align:center;padding:6px 4px 2px;display:flex;flex-direction:column;gap:10px}
+.fl101-em{font-size:44px;line-height:1}
+.fl101-t{font-size:19px;font-family:var(--serif);color:var(--ink)}
+.fl101 p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.fl101 .fl101-s{color:var(--ink);font-weight:600}
+.fl101 .cta{width:100%;margin:0}
+.fl101-fee{display:flex;flex-direction:column;align-items:center;gap:2px}
+.fl101-fee small{font-weight:600;font-size:11.5px;opacity:.75}
+.pl101{display:flex;flex-direction:column;gap:10px}
+.pl101-intro{margin:-2px 2px 2px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.pl101-c{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--card)}
+.pl101-c.on{border-color:var(--violet);box-shadow:0 0 0 3px color-mix(in srgb,var(--violet) 14%,transparent)}
+.pl101-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pl101-top b{font-size:15px}
+.pl101-top small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.pl101-p{text-align:right;white-space:nowrap}
+.pl101-p b{font-size:18px;font-family:var(--serif);color:var(--violet-deep,var(--violet))}
+.dark-mode .pl101-p b{color:var(--gold)}
+.pl101-best{font-size:12px;color:var(--muted)}
+.pl101-cur{font-size:12px;font-weight:700;color:#2E7D4F}
+.pl101-c .cta,.pl101-c .outline-btn{width:100%;margin:0;padding:10px;font-size:13.5px;text-align:center;justify-content:center}
+.pl101-or{font-size:12.5px;line-height:1.45;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 14%,var(--card));color:var(--ink)}
+.pb101-usd{display:block;font-size:13px;font-weight:600;opacity:.7;margin-top:2px}
+.lnk101{color:var(--violet);font-weight:700;text-decoration:underline;cursor:pointer}
+.pc101{display:flex;flex-direction:column;gap:8px}
+.pc101-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pc101-top small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.pc101-top .cta,.pc101-top .outline-btn{width:auto;margin:0;padding:8px 14px;font-size:12.5px;white-space:nowrap}
+.pc101>small{color:var(--muted);font-size:11.5px;line-height:1.45}
+.pr101{display:flex;flex-direction:column;gap:8px}
+.pr101-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink)}
+.pr101-ic{font-size:22px}
+.pr101-tx{flex:1;min-width:0}
+.pr101-tx small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.pr101-tip{font-size:12px;color:var(--muted);line-height:1.45}
+.ev101{border-color:var(--gold)!important}
+/* Listing performance: six numbers in two even rows, Buyer messages full width under them */
+.lp101 .ev-stats{grid-template-columns:repeat(3,1fr)!important}
+.lp101>.outline-btn[data-go="inbox"]{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;margin-top:12px;padding:10px 14px;font-size:13px}
+.lp101>.outline-btn[data-go="inbox"] svg{width:16px;height:16px}
+/* notes, like Samsung Notes */
+.screen[data-screen="form"]:has(#fRich) #fTitle,.screen[data-screen="form"]:has(#fRich) #fTitle.std-font{border:0!important;background:transparent!important;box-shadow:none!important;font-size:22px!important;font-weight:800!important;padding:6px 2px!important}
+.screen[data-screen="form"]:has(#fRich) #fTitle::placeholder{color:var(--muted);opacity:.7;font-size:22px!important;font-weight:700!important}
+#fRich.notepad{padding:12px 12px!important;border-radius:14px}
+#fRich img{display:block;max-width:100%;height:auto;border-radius:12px;margin:8px 0}
+.np-dock{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
+.np-dock #npPanel.nt101-wrap{width:100%;box-sizing:border-box;align-self:stretch;align-items:stretch!important;display:flex!important;flex-direction:column;flex-wrap:nowrap!important;gap:0;padding:0;overflow:visible!important;border-radius:18px}
+.nt101-bar{display:grid;grid-template-columns:repeat(6,1fr);padding:4px 2px;width:100%}
+.nt101{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;color:var(--ink);font-size:10.5px;font-weight:600;cursor:pointer;background:none;border:0}
+.nt101 svg{width:22px;height:22px}
+.nt101.on{color:var(--violet);background:color-mix(in srgb,var(--violet) 10%,transparent)}
+.dark-mode .nt101.on{color:var(--gold)}
+.nt101-pane{border-bottom:1px solid var(--line);padding:10px 12px 8px;display:flex;flex-direction:column;gap:9px;max-height:46vh;overflow-y:auto}
+.nt101-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nt101-row .np-cap{min-width:64px;font-size:11.5px;color:var(--muted);font-weight:600}
+.pg101{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);background:none;border:0;padding:0}
+.pg101 i{width:34px;height:42px;border-radius:6px;border:1.5px solid var(--line);background:#fff}
+.pg101.on i{border-color:var(--violet);box-shadow:0 0 0 2px color-mix(in srgb,var(--violet) 25%,transparent)}
+.pg101.on{color:var(--ink)}
+.pg101-lined i{background:repeating-linear-gradient(#fff 0 7px,#cfd6e6 7px 8px)}
+.pg101-grid i{background:linear-gradient(#cfd6e6 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,#cfd6e6 1px,#fff 1px) 0 0/7px 7px}
+.pg101-dots i{background:radial-gradient(#b8c0d4 1px,#fff 1.4px) 0 0/7px 7px}
+.nt101-ph{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.nt101-ph img{width:26px;height:26px;border-radius:6px;object-fit:cover}
+.entry-card:has(.ec101){padding-right:84px;position:relative;min-height:78px}
+.ec101{position:absolute;right:12px;top:12px;width:62px;height:62px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -7040,7 +7108,7 @@ function evBody(){
         ? `<div class="card ev-locate">${ic('pinMap')}<span><b>Nothing close to you yet</b><small>No upcoming events within 60 km. Organise one, or browse the online events below.</small></span><button class="outline-btn" data-act="evNew">Organise</button></div>`
         : `<button class="card ev-locate" data-act="evLocation">${ic('pinMap')}<span><b>Find events close to you</b><small>Choose your county or share your location once. It stays on this device and is only used to suggest nearby events.</small></span>${ic('right')}</button>`;
     body = `${typeof evPromo78 === 'function' ? evPromo78() : ''}${nearBlock}
-      ${rail('Featured', all.filter(e => e.featured && !nearIds.has(e.id)))}
+      ${rail('Featured', all.filter(e => (e.featured || e.featUntil > Date.now()) && !nearIds.has(e.id)))}
       ${rail('Happening today', today)}${rail('This week', week)}
       ${rail('From people you follow', fol)}${rail('Online — join from anywhere', all.filter(e => e.format !== 'in-person'))}
       ${rail('💚 Accepting support', all.filter(e => e.support?.on))}${rail('Gaining popularity', pop)}
@@ -9694,8 +9762,9 @@ R.shop = () => {
   let list = all.filter(p => (VIEW.cat === 'all' || p.cat === VIEW.cat) && (VIEW.src === 'all' || lvlOf(p) === VIEW.src)
     && (!q || [p.name, catLabel(p.cat)[1], p.seller, p.desc, p.loc].join(' ').toLowerCase().includes(q)));
   if (VIEW.near && here) list = list.map(p => [p, itemKm(p) ?? 1e9]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  else list = [...list.filter(isPromoted), ...list.filter(p => !isPromoted(p))];
   const browsing = VIEW.cat === 'all' && VIEW.src === 'all' && !q && !VIEW.near;
-  const byLvl = k => all.filter(p => lvlOf(p) === k).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const byLvl = k => all.filter(p => lvlOf(p) === k).sort((a, b) => (isPromoted(b) - isPromoted(a)) || (b.ts || 0) - (a.ts || 0));
   const saved = all.filter(p => S.wish.includes(p.id)), seen = (S.recentL || []).map(id => all.find(p => p.id === id)).filter(Boolean);
   const locLine = S.loc.lat != null ? `${ic('pinMap')} Showing distances from your location · <button data-act="shareLoc" data-why="shop">Update</button>`
     : S.loc.county ? `${ic('pinMap')} ${esc(S.loc.town ? S.loc.town + ', ' : '')}${esc(S.loc.county)} · <button data-act="shareLoc" data-why="shop">Use my exact location</button>`
@@ -9717,10 +9786,10 @@ R.shop = () => {
     ${browsing ? `
     <div class="promo">
       <div class="promo-slide" style="background:linear-gradient(120deg,var(--violet-deep),var(--violet))"><h3>Buy and sell anything near you</h3><p>Phones, furniture, fashion, farm produce, services — and Christian books</p><button class="pbtn" data-act="shopNear">Near me</button><span class="promo-e">🛍️</span></div>
-      <div class="promo-slide" style="background:linear-gradient(120deg,#183B27,#2E6043)"><h3>Your first listing is free</h3><p>Then ${esc(loc$(tierOf('starter').extra_usd))} for 14 days of listing, or choose a plan</p><button class="pbtn" data-go="sell">Start selling</button><span class="promo-e">🏷️</span></div>
+      <div class="promo-slide" style="background:linear-gradient(120deg,#183B27,#2E6043)"><h3>Your first listing is free</h3><p>Free for 14 days. Then $0.50 an item, or a Business plan from $1.99 a month</p><button class="pbtn" data-go="sell">Start selling</button><span class="promo-e">🏷️</span></div>
       <div class="promo-slide" style="background:linear-gradient(120deg,#9E3B5A,#E4667C)"><h3>Bibles & Christian books</h3><p>Study Bibles, devotionals and children’s Bibles</p><button class="pbtn" data-act="shopCat" data-c="bibles">Shop Bibles</button><span class="promo-e">📖</span></div>
     </div>
-    <button class="sell-banner" data-go="sell"><span class="sb-ic">${ic('tag')}</span><span><b>Sell anything on Nuru</b>Your first listing is free · then ${esc(loc$(tierOf('starter').extra_usd))} for 14 days of listing</span>${ic('right')}</button>
+    <button class="sell-banner" data-go="sell"><span class="sb-ic">${ic('tag')}</span><span><b>Sell anything on Nuru</b>Your first listing is free for 14 days · then $0.50 an item, or a plan from $1.99</span>${ic('right')}</button>
     ${saved.length ? `<div class="sec-head"><h3>Saved</h3><button data-go="saved">See all</button></div>${rowCards(saved.slice(0, 8))}` : ''}
     ${seen.length ? `<div class="sec-head"><h3>Recently viewed</h3></div>${rowCards(seen.slice(0, 8))}` : ''}
     ${[['community','From the community'], ['seller','From sellers'], ['shop','From shops']].map(([k, t]) => { const L = byLvl(k); return L.length ? `<div class="sec-head"><h3>${t}</h3><button data-act="shopSrc" data-s="${k}">See all</button></div>${rowCards(L.slice(0, 8))}` : ''; }).join('')}` : ''}
@@ -14584,7 +14653,7 @@ CONFIG.LISTING_PASS_USD ??= 0.5; CONFIG.LISTING_PASS_DAYS ??= 14;
 { const st = (CONFIG.SELLER_TIERS || []).find(t => t.id === 'starter'); if (st) st.extra_usd = CONFIG.LISTING_PASS_USD; }
 const PASS_MS97 = CONFIG.LISTING_PASS_DAYS * 864e5;
 const fee88 = () => Math.ceil(kesOf(CONFIG.LISTING_PASS_USD));
-STATUS.unpaid = 'Hidden · listing pass needed';
+STATUS.unpaid = 'Hidden · listing fee needed';
 const myLst88 = () => (S.listings || []).filter(l => l.by === me()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
 function passEnd97(){ let end = 0;
   (S.payReq83 || []).filter(x => x.plan?.kind === 'pass14' && x.status !== 'rejected' && x.payer === me()).sort((a, b) => a.ts - b.ts).forEach(x => { end = Math.max(x.ts, end) + PASS_MS97; });
@@ -14611,8 +14680,10 @@ function passCard97(){
 R.listform = (prev => () => {
   const h = prev(), f = P.sell || {};
   if (isAdmin()) return h;
-  const need = !f.id && myLst88().length && !(Date.now() < passEnd97()) && !((S.seller?.paidUntil || 0) > Date.now());
-  const ban = need ? `<div class="fee88-ban">🏷️<div><b>Listing pass: ${ksh(fee88())} for 14 days</b><small>Your first listing was free. Pay ${ksh(fee88())} (about $0.50) by M-Pesa when you tap Publish, then list as many items as you like for 14 days.</small></div></div>`
+  const pl = planNow101(), n = myLst88().length, inPlan = pl && n < pl.limit;
+  const need = !f.id && n && !legacy101() && !inPlan;
+  const ban = need ? `<div class="fee88-ban">🏷️<div><b>Listing fee: ${ksh(fee88())} for 14 days</b><small>${pl ? `Your ${esc(pl.name)} plan is full.` : 'You have used your free listing.'} Pay ${ksh(fee88())} (about $0.50) when you tap Publish, or <span class="lnk101" data-act="plans101" role="button" tabindex="0">upgrade your plan</span>.</small></div></div>`
+    : !f.id && inPlan ? `<div class="fee88-ban ok">✅<div><b>${esc(pl.name)}: ${n} of ${pl.limit === Infinity ? 'unlimited' : pl.limit} listings used</b><small>This item is included in your plan.</small></div></div>`
     : !f.id && Date.now() < passEnd97() ? `<div class="fee88-ban ok">✅<div><b>Listing pass active until ${dShort97(passEnd97())}</b><small>This item is included.</small></div></div>` : '';
   return ban ? h.replace(/(<div class="form-body">|<div class="body">)/, m => m + ban) : h;
 })(R.listform);
@@ -14621,8 +14692,8 @@ A.submitListing = (prev => (...a) => {
   if (cur() === 'listform') return;
   const l = id ? S.listings.find(x => x.id === id) : (S.listings.length > n0 ? S.listings[0] : null);
   if (!l || !['live', 'pending', 'unpaid', 'sold'].includes(l.status) || !feeNeeded88(l)) return;
-  l.status = 'unpaid'; l.reason = `Pay ${ksh(fee88())} for a 14-day listing pass to show this item`; save();
-  toast('Saved, but hidden for now: pay for a 14-day listing pass so buyers can see it');
+  l.status = 'unpaid'; l.reason = `Pay the ${ksh(fee88())} listing fee (14 days) or upgrade your plan to show this item`; save();
+  toast('Saved, but hidden for now: pay the listing fee so buyers can see it');
   setTimeout(() => fee88Sheet(l.id), 350);
 })(A.submitListing);
 function fee88Sheet(id){
@@ -14661,12 +14732,12 @@ A.fee88Pay = () => {
 R.product = (prev => () => {
   let h = prev(); const p = prod(P.pid);
   if (!p || p.type !== 'listing' || p.by !== me() || p.status !== 'unpaid') return h;
-  return h.replace(/(<button class="cta gold ps87-btn")/, m => `<button class="cta fee88-btn" data-act="pass97">Pay ${ksh(fee88())} for a 14-day listing pass</button>` + m);
+  return h.replace(/(<button class="cta gold ps87-btn")/, m => `<button class="cta fee88-btn" data-act="fee88" data-id="${p.id}">Pay ${ksh(fee88())} to show it for 14 days</button><button class="cta ghost fee88-btn" data-act="plans101">See seller plans</button>` + m);
 })(R.product);
 R.sell = (prev => () => {
   const h = prev(); if (!S.seller) return h;
   const hidden = (S.listings || []).filter(l => l.by === me() && l.status === 'unpaid').length;
-  const ban = passCard97() + (hidden ? `<div class="low87-ban">🙈<div><b>${hidden} item${hidden > 1 ? 's are' : ' is'} hidden from buyers</b><small>Pay for a listing pass to show ${hidden > 1 ? 'them' : 'it'} again.</small></div></div>` : '');
+  const ban = passCard97() + (hidden ? `<div class="low87-ban">🙈<div><b>${hidden} item${hidden > 1 ? 's are' : ' is'} hidden from buyers</b><small>Pay the listing fee or upgrade your plan to show ${hidden > 1 ? 'them' : 'it'} again.</small></div></div>` : '');
   let out = h.replace(/Each extra item costs [^,<]*,/g, () => `Then ${ksh(fee88())} lists as many items as you like for 14 days,`)
     .replace(/Your first listing is free\./g, 'Your first listing is free for 14 days.')
     .replace(/(<div class="st-quota"><span>[^<]*<\/span><b>)Available/, (m, a) => myLst88().length && !isAdmin() ? a + (Date.now() < freeEnd97() ? 'Free until ' + dShort97(freeEnd97()) : 'Used') : m);
@@ -14682,11 +14753,11 @@ shMerge80 = (prev => function(st, items){
   const r = prev(st, items);
   for (const it of items || []) { const d = it.data;
     if (it.col === 'listing' && d && d.by === me() && before[it.id] && before[it.id] !== 'unpaid' && d.status === 'unpaid')
-      toast(d.reason || 'Pay for a listing pass to show this item', {label:'Pay', fn:() => fee88Sheet(it.id)}); }
+      toast(d.reason || 'Pay the listing fee to show this item', {label:'Pay', fn:() => fee88Sheet(it.id)}); }
   return r; })(shMerge80);
 
 /* v89: show the version in the menu, so it is easy to see the phone has the newest update */
-const NURU_VERSION = '100';
+const NURU_VERSION = '101';
 openDrawer = (prev => function(){ const r = prev.apply(this, arguments);
   const d = $('#drawer'); if (d && !$('.ver89', d)) (($('.d-items', d) || $('.drawer-inner', d) || d)).insertAdjacentHTML('beforeend', `<div class="ver89">Nuru version ${NURU_VERSION}</div>`);
   return r; })(openDrawer);
@@ -15129,7 +15200,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 103;
+const NURU_BUILD = 104;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -15156,6 +15227,308 @@ show = (prev => function(){ const r = prev.apply(this, arguments);
   const apps = await navigator.getInstalledRelatedApps();
   if (apps && apps.length) { localStorage.setItem('nuru_inst85', 'installed'); $('#inst85')?.remove(); }
 } catch (e) {} })();
+/* =====================================================================
+   v101 — 1. seller plans and a per-item listing fee   2. paid promotions
+          3. notes like Samsung Notes (photos in the note, photo backgrounds)
+          4. photo pickers open the phone's gallery   5. small layout fixes
+   ===================================================================== */
+const PLANS101 = [
+  {id:'individual', name:'Individual', usd:0, limit:1, sub:'1 listing · free for 14 days', best:'Selling one item now and then'},
+  {id:'starter', name:'Business Starter', usd:1.99, limit:50, sub:'Up to 50 listings', best:'Small shops and side businesses'},
+  {id:'growth', name:'Business Growth', usd:7.99, limit:250, sub:'51 to 250 listings', best:'Growing businesses'},
+  {id:'enterprise', name:'Business Enterprise', usd:19.99, limit:Infinity, sub:'Unlimited listings', best:'Bookshops and large sellers'}];
+const ITEM_USD101 = 0.5, ITEM_MS101 = 14 * 864e5, PLAN_MS101 = 30 * 864e5;
+const PROMO101 = {
+  listing:[{days:7, usd:1, t:'Feature this product', s:'Shown first in the shop for 7 days'}, {days:30, usd:3, t:'Feature this product', s:'Shown first in the shop for 30 days'}],
+  shop:[{days:30, usd:5, t:'Promote my business', s:'All your items shown first for 30 days'}],
+  event:[{days:7, usd:2, t:'Feature this event', s:'In Featured events for 7 days'}, {days:30, usd:3, t:'Feature this event', s:'In Featured events for 30 days'}]};
+const plan101 = id => PLANS101.find(p => p.id === id);
+const kesAmt101 = u => Math.ceil(kesOf(u));
+const usdTxt101 = u => '$' + (Math.round(u * 100) / 100).toFixed(u % 1 ? 2 : 0);
+const payMail101 = () => esc((CONFIG.ADMIN_EMAILS || [])[0] || '');
+const okPay101 = x => x && x.payer === me() && x.status !== 'rejected' && x.status !== 'duplicate';
+const myPays101 = kind => (S.payReq83 || []).filter(x => okPay101(x) && x.plan?.kind === kind).sort((a, b) => a.ts - b.ts);
+function planNow101(){
+  let end = 0, tier = null;
+  myPays101('plan101').forEach(x => { if (!plan101(x.plan.tier)) return; end = Math.max(x.ts, end) + PLAN_MS101; tier = x.plan.tier; });
+  return end > Date.now() ? {...plan101(tier), end} : null;
+}
+const legacy101 = () => Date.now() < passEnd97() || myPays101('tier').some(x => Date.now() < x.ts + PLAN_MS101);
+function itemEnd101(id){
+  let end = 0; myPays101('item101').filter(x => x.plan.listingId === id).forEach(x => { end = Math.max(x.ts, end) + ITEM_MS101; });
+  myPays101('extra_listing').filter(x => x.plan.listingId === id).forEach(x => { end = Math.max(end, x.ts + ITEM_MS101); });
+  return end;
+}
+function promoEnd101(target, id){
+  let end = 0; myPays101('promo101').filter(x => x.plan.target === target && x.plan.id === id).forEach(x => { end = Math.max(x.ts, end) + x.plan.days * 864e5; });
+  return end;
+}
+const exempt101 = () => isAdmin() || S.role86 || S.auth?.role;
+/* the same rule as the server: is this listing paid for? */
+feeNeeded88 = function(l){
+  if (!l || exempt101() || legacy101()) return false;
+  const L = myLst88(), i = L.findIndex(x => x.id === l.id), pl = planNow101();
+  if (pl && i >= 0 && i < pl.limit) return false;                           // inside the plan
+  if (Date.now() < itemEnd101(l.id)) return false;                           // its own 14-day fee
+  return !(i === 0 && Date.now() < freeEnd97());                             // the free listing (14 days)
+};
+/* items that are now paid for show again */
+function relist101(){
+  let shown = 0;
+  myLst88().filter(l => l.status === 'unpaid' && !feeNeeded88(l)).forEach(l => { const r = review87(l); l.status = r.status === 'live' && stock87(l) === 0 ? 'sold' : r.status; l.reason = r.reason; if (l.status === 'live') shown++; });
+  return shown;
+}
+/* promotions: put the paid time on the items themselves, so everyone sees it */
+function promoApply101(){
+  const shop = promoEnd101('shop', me());
+  myLst88().forEach(l => { const e = Math.max(promoEnd101('listing', l.id), shop); if (e > Date.now() && l.promoUntil !== e) { l.promoUntil = e; delete l.boost; } });
+  (S.events || []).filter(e => e.by === me()).forEach(e => { const t = promoEnd101('event', e.id); if (t > Date.now()) e.featUntil = t; });
+}
+
+/* --- 1. adding an item when the free listing (or the plan) is used --- */
+A.newListing = (prev => (...a) => {
+  if (!S.seller || exempt101() || legacy101() || P.fee101go) { P.fee101go = 0; return prev(...a); }
+  const n = myLst88().length, pl = planNow101();
+  if (!n || (pl && n < pl.limit)) return prev(...a);
+  return usedSheet101(pl);
+})(A.newListing);
+function usedSheet101(pl){
+  openSheet(`<div class="fl101" role="dialog" aria-labelledby="fl101t"><div class="fl101-em" aria-hidden="true">🎉</div>
+    <b id="fl101t" class="fl101-t">${pl ? `You’ve used all ${pl.limit} listings in your plan!` : 'You’ve used your free listing!'}</b>
+    <p>Keep growing your shop and reaching more customers. Upgrade your plan or continue with a small listing fee to add your next item.</p>
+    <p class="fl101-s">Choose an option below to continue with a family selling! 🚀</p>
+    <button class="cta gold" data-act="plans101">Upgrade My Plan</button>
+    <button class="cta ghost fl101-fee" data-act="feeGo101">Continue with Listing Fee<small>${usdTxt101(ITEM_USD101)} · KSh ${fee88()} per item for 14 days</small></button>
+    <button class="pb83-later" data-act="closeSheet">Not now</button></div>`);
+}
+A.feeGo101 = () => { closeSheet(); P.fee101go = 1; setTimeout(() => A.newListing(), 200); };
+
+/* --- the plans --- */
+function plansHTML101(){
+  const pl = planNow101(), cur = pl ? pl.id : 'individual';
+  return PLANS101.map(p => { const on = p.id === cur, free = !p.usd;
+    return `<div class="pl101-c ${on ? 'on' : ''}"><div class="pl101-top"><div><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></div>
+      <div class="pl101-p">${free ? '<b>Free</b>' : `<b>${usdTxt101(p.usd)}</b><small>a month · KSh ${kesAmt101(p.usd).toLocaleString()}</small>`}</div></div>
+      <div class="pl101-best">${esc(p.best)}${!free ? ' · or $0.50 per extra listing' : ''}</div>
+      ${on ? `<span class="pl101-cur">✓ Your plan${pl ? ' until ' + dShort97(pl.end) : ''}</span>${pl ? `<button class="outline-btn" data-act="planPick101" data-t="${p.id}">Renew for 30 more days</button>` : ''}`
+        : free ? '' : `<button class="cta ${p.id === 'starter' ? 'gold' : ''}" data-act="planPick101" data-t="${p.id}">Choose ${esc(p.name.replace('Business ', ''))}</button>`}</div>`; }).join('');
+}
+A.plans101 = (el, e) => { e?.preventDefault?.();
+  openSheet(`<div class="pl101"><div class="sheet-title">Seller plans</div>
+    <p class="pl101-intro">Individual sellers list one item free. Business plans keep many items in the shop for 30 days.</p>
+    ${plansHTML101()}
+    <div class="pl101-or"><b>No plan?</b> Each extra item costs ${usdTxt101(ITEM_USD101)} (KSh ${fee88()}) and shows for 14 days.</div></div>`); };
+A.planPick101 = el => { const p = plan101(el.dataset.t); if (!p) return;
+  const pl = planNow101(), from = Math.max(Date.now(), pl ? pl.end : 0);
+  pbSheet101({head:p.name + ' plan', what:`${p.name} · ${p.limit === Infinity ? 'unlimited listings' : 'up to ' + p.limit + ' listings'} until ${dShort97(from + PLAN_MS101)}`,
+    usd:p.usd, plan:{kind:'plan101', tier:p.id, days:30},
+    note:pl && pl.id !== p.id ? `This moves you to ${p.name}. Your listings show at once.` : pl ? `Adds 30 days to your plan.` : 'Your items show in the shop as soon as you pay.'}); };
+/* the item fee, for one listing */
+fee88Sheet = function(id){
+  if (!id) return A.plans101();
+  const l = S.listings.find(x => x.id === id), end = itemEnd101(id), from = Math.max(Date.now(), end);
+  pbSheet101({head:'Listing fee', what:`${l ? '“' + clip(l.name, 40) + '” ' : 'This item '}shows in the shop until ${dShort97(from + ITEM_MS101)}`,
+    usd:ITEM_USD101, plan:{kind:'item101', listingId:id, days:14}, note:end > Date.now() ? 'This adds 14 more days.' : 'Your item shows as soon as you pay.', alt:true});
+};
+A.pass97 = () => A.plans101();
+
+/* --- one Paybill sheet for every payment --- */
+function pbSheet101(o){
+  P.pb101 = o; const amt = kesAmt101(o.usd), mail = payMail101();
+  openSheet(`<div class="pb83"><div class="pb83-h"><span class="pb83-mp">M-PESA</span><b>${esc(o.head)}</b></div>
+    <div class="pb83-what">${esc(o.what)}</div>
+    <div class="pb83-amt">KSh ${amt.toLocaleString()}<small class="pb101-usd">${usdTxt101(o.usd)}</small></div>
+    ${o.note ? `<p class="pay-note" style="margin:0 0 8px">${esc(o.note)}</p>` : ''}
+    <ol class="pb83-steps">
+      <li>Open <b>M-Pesa</b> → <b>Lipa na M-Pesa</b> → <b>Pay Bill</b></li>
+      <li><span>Business no.</span><b class="pb83-v">${esc(CONFIG.MPESA_PAYBILL)}</b>${copyBtn83(CONFIG.MPESA_PAYBILL, 'business number')}</li>
+      <li><span>Account no.</span><b class="pb83-v">${esc(CONFIG.MPESA_ACCOUNT)}</b>${copyBtn83(CONFIG.MPESA_ACCOUNT, 'account number')}</li>
+      <li><span>Amount</span><b class="pb83-v">${amt.toLocaleString()}</b>${copyBtn83(String(amt), 'amount')}</li>
+    </ol>
+    <label class="pb83-lab" for="pb101c">M-Pesa confirmation code from the SMS</label>
+    <input id="pb101c" class="field-input pb83-code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. TKL4X9ABCD">
+    <button class="cta" data-act="pb101Pay">I’ve paid</button>
+    ${o.alt ? '<button class="cta ghost" data-act="plans101" style="margin-top:8px">See seller plans instead</button>' : ''}
+    ${mail ? `<p class="intl99">Not in Kenya, or no M-Pesa? Email <a href="mailto:${mail}?subject=${encodeURIComponent('Nuru payment: ' + o.head)}">${mail}</a> and we will help you pay another way.</p>` : ''}
+    <button class="pb83-later" data-act="closeSheet">Later</button></div>`);
+}
+A.pb101Pay = () => {
+  const o = P.pb101; if (!o) return closeSheet();
+  const code = ($('#pb101c').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!/^[A-Z0-9]{10}$/.test(code) || !/[A-Z]/.test(code) || !/\d/.test(code)) return toast('Enter the 10-character code from your M-Pesa SMS, e.g. TKL4X9ABCD');
+  if ((S.payReq83 || []).some(x => x.code === code)) return toast('You already used that code');
+  (S.payReq83 ||= []).unshift({id:'p' + uid(), payer:me(), name:S.user.name || me(), email:S.auth?.email || '', phone:S.seller?.phone || '', code,
+    amount:kesAmt101(o.usd), usd:o.usd, what:`${o.head}: ${o.what}`, plan:o.plan, status:'pending', ts:Date.now()});
+  const shown = relist101(); promoApply101();
+  save(); closeSheet(); repaint(); P.pb101 = null;
+  try { shSync80(); } catch (e) {}
+  const k = o.plan.kind, pl = planNow101();
+  toast(k === 'plan101' ? `🎉 Thank you! You are on ${pl ? pl.name : 'your new plan'}${pl ? ' until ' + dShort97(pl.end) : ''}${shown ? ` · ${shown} item${shown > 1 ? 's' : ''} live` : ''}`
+    : k === 'item101' ? `🎉 Thank you! Your item ${shown ? 'is live' : 'is paid for'} until ${dShort97(itemEnd101(o.plan.listingId))}`
+    : '🎉 Thank you! Your promotion is on');
+};
+
+/* --- the seller's card in My products --- */
+function planCard101(){
+  if (exempt101()) return '';
+  const pl = planNow101(), L = myLst88(), n = L.length, now = Date.now();
+  if (pl) { const lim = pl.limit === Infinity ? null : pl.limit, pct = lim ? Math.min(100, n / lim * 100) : 0, soon = pl.end - now < 5 * 864e5;
+    return `<div class="card pc101"><div class="pc101-top"><div><b>${esc(pl.name)}</b><small>Until ${dShort97(pl.end)}</small></div><button class="outline-btn" data-act="plans101">${soon ? 'Renew' : 'Change plan'}</button></div>
+      <div class="st-quota"><span>Listings</span><b>${n} of ${lim ?? 'unlimited'}</b></div>${lim ? `<div class="sup-track"><i style="width:${pct}%"></i></div>` : ''}
+      <small>${lim && n >= lim ? `Your plan is full. Extra items cost KSh ${fee88()} each for 14 days, or move up a plan.` : 'Your items stay in the shop while your plan is active.'}</small></div>`; }
+  if (legacy101()) return `<div class="card pc101"><div class="pc101-top"><div><b>Listing pass</b><small>Until ${dShort97(passEnd97())}</small></div><button class="outline-btn" data-act="plans101">See plans</button></div><small>List as many items as you like until then.</small></div>`;
+  const fe = freeEnd97(), free = n && now < fe;
+  return `<div class="card pc101"><div class="pc101-top"><div><b>Individual · free</b><small>1 listing, free for 14 days</small></div><button class="cta gold" data-act="plans101">Upgrade My Plan</button></div>
+    <div class="st-quota"><span>Free listing</span><b>${!n ? 'Available' : free ? 'Free until ' + dShort97(fe) : 'Used'}</b></div>
+    <small>${!n ? 'Your first item is free for 14 days.' : `More items cost KSh ${fee88()} ($0.50) each for 14 days, or choose a Business plan from ${usdTxt101(1.99)} a month.`}</small></div>`;
+}
+function promoCard101(){
+  if (!myLst88().length) return '';
+  const e = promoEnd101('shop', me());
+  return `<div class="card pr101"><b>📣 Promotions</b>
+    <button class="pr101-row" data-act="promo101" data-k="shop" data-id="${esc(me())}"><span class="pr101-ic">🏪</span><span class="pr101-tx"><b>Promote my business</b><small>${e > Date.now() ? 'On until ' + dShort97(e) + ' · tap to add 30 days' : 'All your items shown first for 30 days'}</small></span><b>${usdTxt101(5)}</b></button>
+    <div class="pr101-tip">⭐ To feature one product (7 days ${usdTxt101(1)}, 30 days ${usdTxt101(3)}), open it and tap <b>Promote</b>.</div></div>`;
+}
+passCard97 = () => '';
+R.sell = (prev => () => {
+  const h = prev(); if (!S.seller) return h;
+  const t = document.createElement('template'); t.innerHTML = h;
+  t.content.querySelector('.seller-tier')?.remove(); t.content.querySelectorAll('.pass97').forEach(n => n.remove());
+  const lp = [...t.content.querySelectorAll('.card')].find(c => /^Listing performance/.test(c.querySelector('b')?.textContent || '')); if (lp) lp.classList.add('lp101');
+  const body = t.content.querySelector('.body'); if (body) body.insertAdjacentHTML('afterbegin', planCard101());
+  const nl = t.content.querySelector('[data-act="newListing"]'); if (nl) nl.insertAdjacentHTML('beforebegin', promoCard101());
+  return t.innerHTML;
+})(R.sell);
+A.sellerPlans = () => A.plans101();
+needSlotSheet = () => usedSheet101(planNow101());
+
+/* --- 2. promotions --- */
+function promoSheet101(kind, id){
+  const it = kind === 'event' ? (S.events || []).find(e => e.id === id) : kind === 'listing' ? S.listings.find(l => l.id === id) : null;
+  const opts = kind === 'listing' ? [...PROMO101.listing.map(o => ({...o, k:'listing', id})), ...PROMO101.shop.map(o => ({...o, k:'shop', id:me()}))] : PROMO101[kind].map(o => ({...o, k:kind, id}));
+  const now = Date.now(), endOf = k => k === 'event' ? (it?.featUntil || 0) : k === 'listing' ? (it?.promoUntil || 0) : promoEnd101('shop', me());
+  P.pr101 = opts;
+  openSheet(`<div class="pr101s"><div class="sheet-title">${kind === 'event' ? 'Feature this event' : kind === 'shop' ? 'Promote my business' : 'Promote'}</div>
+    ${it ? `<p class="pl101-intro">${esc(clip(it.name || it.title || '', 60))}${endOf(kind) > now ? ` · featured until ${dShort97(endOf(kind))}` : ''}</p>` : ''}
+    ${opts.map((o, i) => `<button class="cpw-opt" data-act="promoPick101" data-i="${i}"><span class="cpw-ic">${o.k === 'shop' ? '🏪' : o.k === 'event' ? '📅' : '⭐'}</span><span class="cpw-tx"><b>${esc(o.t)} · ${o.days} days</b><small>${esc(o.s)}</small></span><b>${usdTxt101(o.usd)}</b></button>`).join('')}
+    <p class="pay-note" style="text-align:left">Promoted items are marked “Sponsored”. Pay by M-Pesa; it starts as soon as you send the code.</p></div>`);
+}
+A.promo101 = el => promoSheet101(el.dataset.k, el.dataset.id);
+A.promoPick101 = el => { const o = (P.pr101 || [])[+el.dataset.i]; if (!o) return;
+  const from = Math.max(Date.now(), promoEnd101(o.k, o.id));
+  pbSheet101({head:o.k === 'shop' ? 'Promote my business' : o.k === 'event' ? 'Feature this event' : 'Feature this product', what:`${o.s.replace(/ for \d+ days/, '')} until ${dShort97(from + o.days * 864e5)}`,
+    usd:o.usd, plan:{kind:'promo101', target:o.k, id:o.id, days:o.days}}); };
+boostSheet = (prev => function(kind, id){ return kind === 'listing' || kind === 'event' ? promoSheet101(kind, id) : prev.apply(this, arguments); })(boostSheet);
+A.boostListing = el => promoSheet101('listing', el.dataset.id);
+R.eventdash = (prev => () => { const h = prev(), e = evById(P.eid); if (!e || e.by !== me() || e.status !== 'published') return h;
+  const on = e.featUntil > Date.now();
+  return h.replace('<button class="outline-btn" data-act="evDup"', () => `<button class="outline-btn ev101" data-act="promo101" data-k="event" data-id="${e.id}">⭐ ${on ? 'Featured until ' + dShort97(e.featUntil) : 'Feature this event'}</button><button class="outline-btn" data-act="evDup"`); })(R.eventdash);
+/* new items join a business promotion that is running */
+A.submitListing = (prev => (...a) => { const n0 = S.listings.length; const r = prev(...a);
+  if (S.listings.length > n0 && S.listings[0].by === me()) { const e = promoEnd101('shop', me()); if (e > Date.now()) { S.listings[0].promoUntil = e; save(); } }
+  return r; })(A.submitListing);
+
+/* promoted items carry a "Sponsored" label everywhere */
+pcard = (prev => p => { const h = prev(p); return p && isPromoted(p) && !/class="top-ad"/.test(h) ? h.replace('<div class="thumb">', '<div class="thumb"><span class="top-ad">Sponsored</span>') : h; })(pcard);
+R.shop = (prev => () => { let h = prev();
+  (S.listings || []).filter(isPromoted).forEach(l => { h = h.split(`data-id="${l.id}"><div class="thumb">`).join(`data-id="${l.id}"><div class="thumb"><span class="top-ad">Sponsored</span>`); });
+  return h; })(R.shop);
+/* --- 3. notes, like Samsung Notes: a clean page, photos inside the note, a photo as the background --- */
+cleanHTML = function(h){
+  const t = document.createElement('template'); t.innerHTML = h;
+  t.content.querySelectorAll('script,style,iframe,object,embed,link,meta,video,audio,svg,form,input,button').forEach(n => n.remove());
+  const okSrc = v => /^data:image\/(jpeg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(v) || /^(https?:\/\/[^\s"'<>]+)?\/api\/media\/[\w./%-]+$/i.test(v);
+  t.content.querySelectorAll('*').forEach(n => {
+    if (n.tagName === 'IMG') { const src = n.getAttribute('src') || ''; [...n.attributes].forEach(a => n.removeAttribute(a.name)); if (!okSrc(src)) return n.remove(); n.setAttribute('src', src); n.setAttribute('alt', 'Photo'); return; }
+    const st = (n.getAttribute('style') || '').split(';').filter(r => /^\s*(color|background-color|font-weight|font-style|text-decoration[a-z-]*)\s*:/i.test(r) && !/url\(|expression/i.test(r)).join(';');
+    [...n.attributes].forEach(a => n.removeAttribute(a.name)); if (st) n.setAttribute('style', st);
+  });
+  return t.innerHTML;
+};
+/* a photo background is softened with the page colour; the default page has no colour, so use white */
+paperStyle = (prev => p => p && p.img && !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(p.color || '') ? prev({...p, color:'#FFFFFF'}) : prev(p))(paperStyle);
+const NPICON101 = {
+  text:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M9 19h6M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  list:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor"/></svg>',
+  image:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  bg:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  undo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 10l5 5M4 10h10a5 5 0 010 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  redo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l5 5-5 5M20 10H10a5 5 0 000 10h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+renderNpPanel = function(){
+  const el = $('#npPanel'); if (!el) return;
+  const m = P.npPanel === 'menu' ? null : P.npPanel, p = P.paper;
+  const tb = (act, v, icon, label) => `<button class="nt101 ${m === v && act === 'npOpen' ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-label="${label}">${NPICON101[icon]}<span>${label}</span></button>`;
+  const bar = `<div class="nt101-bar">${tb('npOpen', 'fmt', 'text', 'Text')}${tb('fmt101', 'list', 'list', 'List')}<label class="nt101" aria-label="Insert photo">${NPICON101.image}<span>Photo</span><input id="npImg101" type="file" accept="image/*" hidden></label>${tb('npOpen', 'bg', 'bg', 'Page')}${tb('fmt101', 'undo', 'undo', 'Undo')}${tb('fmt101', 'redo', 'redo', 'Redo')}</div>`;
+  const dots = (cmd, list) => list.map(c => `<button class="np-dot" style="background:${c}" data-act="fmt" data-c="${cmd}" data-v="${c}" aria-label="${cmd === 'foreColor' ? 'Text colour' : 'Highlight'}"></button>`).join('');
+  let pane = '';
+  if (m === 'fmt') pane = `<div class="nt101-row"><button class="np-tool" data-act="fmt" data-c="bold"><b>B</b></button><button class="np-tool" data-act="fmt" data-c="italic"><i>I</i></button><button class="np-tool" data-act="fmt" data-c="underline"><u>U</u></button><button class="np-tool" data-act="fmt" data-c="strikeThrough"><s>S</s></button><button class="np-tool" data-act="fmt" data-c="formatBlock" data-v="H3">Heading</button><button class="np-tool" data-act="fmt" data-c="removeFormat">Clear</button></div>
+    <div class="nt101-row"><span class="np-cap">Colour</span>${dots('foreColor', TXT_COLORS)}</div><div class="nt101-row"><span class="np-cap">Highlight</span>${dots('hiliteColor', HL.map(x => x[1]))}</div>`;
+  else if (m === 'bg') pane = `<div class="nt101-row"><span class="np-cap">Style</span>${PAPERS.map(([k, l]) => `<button class="pg101 pg101-${k} ${!p.img && p.kind === k ? 'on' : ''}" data-act="paperKind" data-v="${k}" aria-label="${l}"><i></i><span>${l}</span></button>`).join('')}</div>
+    <div class="nt101-row"><span class="np-cap">Colour</span>${PAPER_COLORS.map(c => `<button class="np-dot ${!p.img && p.color === c ? 'on' : ''}" style="background:${c}" data-act="paperColor" data-v="${c}" aria-label="Page colour"></button>`).join('')}</div>
+    <div class="nt101-row"><span class="np-cap">Photo</span><label class="np-tool nt101-ph">${p.img ? `<img src="${p.img}" alt="">Change photo` : '📷 Choose a photo'}<input id="npPhoto" type="file" accept="image/*" hidden></label>${p.img ? '<button class="np-tool" data-act="paperNoPhoto">Remove</button>' : ''}</div>
+    ${p.img ? `<div class="nt101-row"><span class="np-cap">Photo strength</span><input id="npOp" type="range" min="10" max="100" value="${p.op ?? 40}" style="flex:1;accent-color:var(--violet)" aria-label="Photo strength"><span id="npOpV" class="np-cap">${p.op ?? 40}%</span></div>` : ''}`;
+  el.className = 'np-panel nt101-wrap'; el.innerHTML = (pane ? `<div class="nt101-pane">${pane}</div>` : '') + bar;
+};
+A.npOpen = el => { P.npPanel = P.npPanel === el.dataset.v ? null : el.dataset.v; renderNpPanel(); };
+A.paperKind = el => { P.paper.kind = el.dataset.v; P.paper.img = null; applyPaper(); renderNpPanel(); };
+A.fmt101 = el => { const v = el.dataset.v, e = $('#fRich'); if (!e) return; e.focus();
+  if (npSel) { const s = getSelection(); s.removeAllRanges(); s.addRange(npSel); }
+  document.execCommand(v === 'list' ? 'insertUnorderedList' : v, false, null); };
+/* a photo inside the note, where the cursor is */
+function readImg101(f, max, q, done){
+  const r = new FileReader(), img = new Image();
+  img.onerror = () => toast('This photo could not be opened. Choose a JPG or PNG photo');
+  r.onload = () => { img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); done(c.toDataURL('image/jpeg', q)); }; img.src = r.result; };
+  r.readAsDataURL(f);
+}
+document.addEventListener('change', e => {
+  if (e.target.id !== 'npImg101') return; const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  readImg101(f, 1080, .74, url => { const ed = $('#fRich'); if (!ed) return; ed.focus();
+    const s = getSelection(); if (npSel && ed.contains(npSel.startContainer)) { s.removeAllRanges(); s.addRange(npSel); } else { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
+    document.execCommand('insertHTML', false, `<img src="${url}" alt="Photo"><div><br></div>`); toast('Photo added'); });
+});
+/* a note with only a photo can be saved */
+A.formSave = (prev => (...a) => { const t = $('#fTitle'), ed = $('#fRich');
+  if (ed && t && !t.value.trim() && !(ed.innerText || '').trim() && ed.querySelector('img')) t.value = 'Photo note';
+  return prev(...a); })(A.formSave);
+/* the notes list shows the first photo, like Samsung Notes */
+itemCard = (prev => function(list, x){ const h = prev(list, x);
+  const m = x && x.html && /<img[^>]+src="([^"]+)"/.exec(x.html), src = m ? m[1] : x?.paper?.img;
+  return src && /^(data:image\/|https?:\/\/|\/api\/media\/)/.test(src) ? h.replace('<span class="sel-check">', () => `<img class="ec101" src="${esc(src)}" alt="" loading="lazy"><span class="sel-check">`) : h; })(itemCard);
+/* photos inside notes go to the cloud like other photos, so notes stay small */
+cfExternalize = (prev => async function(max = 4){
+  let changed = false, n = max;
+  for (const k of ['notes', 'prayers', 'thanks', 'verses']) for (const x of S[k] || []) {
+    if (!x || typeof x.html !== 'string' || x.html.indexOf('src="data:image/') < 0) continue;
+    for (const v of [...x.html.matchAll(/src="(data:image\/[^"]+)"/g)].map(m => m[1])) { let url = cfImgs75.get(v);
+      if (!url) { if (n <= 0) break; n--; try { const blob = await (await fetch(v)).blob(), r = await cfFetch('/upload', {method:'POST', headers:{'content-type':blob.type || 'image/jpeg'}, body:blob}); if (!r.ok) continue; url = (await r.json()).url; cfImgs75.set(v, url); } catch (e) { continue; } }
+      x.html = x.html.split(v).join(url); changed = true; }
+  }
+  if (changed) save();
+  return (await prev.call(this, max)) || changed;
+})(cfExternalize);
+
+/* --- 4. photo pickers: Chrome on Android shows its own photo grid for image-only pickers, and that grid can be empty.
+       Asking for "image/* or any file" opens the phone's own chooser (Gallery, Photos, Files, Camera) instead.
+       What comes back is still checked, so only photos are used. --- */
+const IMG_EXT101 = /\.(jpe?g|png|gif|webp|bmp|heic|heif|avif)$/i;
+const isImg101 = f => /^image\//.test(f.type || '') || IMG_EXT101.test(f.name || '');
+const imgOnly101 = a => !!a && /image\//.test(a) && !/video|audio|application|\*\/\*/.test(a);
+const android101 = () => /Android/i.test(navigator.userAgent);
+document.addEventListener('click', e => {
+  const inp = e.target; if (!inp || inp.tagName !== 'INPUT' || inp.type !== 'file') return;
+  const a = inp.getAttribute('accept') || '';
+  if (imgOnly101(a) || inp.dataset.img101 === '1') { inp.dataset.img101 = '1'; if (android101()) inp.setAttribute('accept', 'image/*,application/octet-stream'); }
+}, true);
+window.addEventListener('change', e => {
+  const inp = e.target; if (!inp || inp.tagName !== 'INPUT' || inp.type !== 'file' || inp.dataset.img101 !== '1') return;
+  const files = [...(inp.files || [])]; if (!files.length) return;
+  const ok = files.filter(isImg101);
+  if (ok.length === files.length) return;
+  if (!ok.length) { e.stopImmediatePropagation(); inp.value = ''; return toast('Please choose a photo (JPG or PNG)'); }
+  try { const dt = new DataTransfer(); ok.forEach(f => dt.items.add(f)); inp.files = dt.files; toast('Only photos were added'); } catch (err) {}
+}, true);
+
 /* ---------- boot ---------- */
 
 applyLook();
