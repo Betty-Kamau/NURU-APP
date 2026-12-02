@@ -38,9 +38,12 @@ export default {
    send the manifest without it: the opening screen then shows the logo on the same dark blue, as one piece. */
 async function manifest(req, env) {
   const res = await env.ASSETS.fetch(req), ua = req.headers.get('user-agent') || '';
-  if (!/SamsungBrowser/i.test(ua) || !res.ok) return res;
+  if (!res.ok) return res;
   try {
-    const m = await res.json(); m.icons = (m.icons || []).filter(i => !/maskable/.test(i.purpose || ''));
+    const m = await res.json(), origin = new URL(req.url).origin;
+    m.related_applications = [{platform:'webapp', url:origin + '/manifest.webmanifest'}];   // lets Chrome tell Nuru it is already installed
+    m.prefer_related_applications = false;
+    if (/SamsungBrowser/i.test(ua)) m.icons = (m.icons || []).filter(i => !/maskable/.test(i.purpose || ''));
     return new Response(JSON.stringify(m), {headers:{'content-type':'application/manifest+json', 'cache-control':'no-cache', 'vary':'user-agent'}});
   } catch (e) { return env.ASSETS.fetch(req); }
 }
@@ -593,7 +596,7 @@ async function sync(req, env, u) {
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'100', build:102, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'100', build:103, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)));
 
   if (m === 'POST' && p === '/auth/dev' && env.DEV_LOGIN === 'local-test-only' && ['localhost', '127.0.0.1'].includes(url.hostname)) {   // for testing on a computer only; never on the live site

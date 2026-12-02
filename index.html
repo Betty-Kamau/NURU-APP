@@ -3065,6 +3065,7 @@ body:has(#inst85.on) .fab-dock,body:has(#upd92.on) .fab-dock,body:has(#inst85.on
 /* v99: the install / update cards only show on the main pages, never over a form, the Bible's verse menu or a prayer */
 body[data-scr]:not([data-scr="home"]):not([data-scr="community"]):not([data-scr="shop"]):not([data-scr="notes"]):not([data-scr="topics"]) #inst85,
 body:has(#verseSheet.show) #inst85{display:none!important}
+#upd92{display:none!important}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -13813,7 +13814,7 @@ function instWhich85(){
 function instAllowed85(){
   if (inApp85()) return false;
   let v = ''; try { v = localStorage.getItem('nuru_inst85') || ''; } catch (e) {}
-  if (v === 'installed' && !isPhone91()) return false;   // v93: on a phone's browser, offer it again
+  if (v === 'installed') return false;
   if (v.startsWith('later:') && Date.now() < +v.slice(6)) return false;
   try { if (sessionStorage.getItem('nuru_inst85s')) return false; } catch (e) {}
   return true;
@@ -15128,7 +15129,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 102;
+const NURU_BUILD = 103;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -15139,6 +15140,22 @@ updCheck92 = async function(){
   if (document.visibilityState === 'hidden') return applyUpd100();
   if (Date.now() - visibleAt100 < 6000 && !typing100() && !$('#gsheet.show')) applyUpd100();
 };
+/* ---------- the install card: once, and only where Nuru is not installed ----------
+   It shows at most once per visit. When you move to another page it goes away and does not come back until
+   the next visit. On a phone that already has Nuru installed it never shows (Chrome tells us). The old
+   "new version" bar is gone for good: updates are automatic. */
+let instScr103 = '';
+const _try103 = instTry85;
+instTry85 = function(){ const had = !!$('#inst85'); const r = _try103.apply(this, arguments); if (!had && $('#inst85')) instScr103 = cur(); return r; };
+show = (prev => function(){ const r = prev.apply(this, arguments);
+  const c = $('#inst85'); if (c && instScr103 && cur() !== instScr103) { c.remove(); instScr103 = ''; }
+  $('#upd92')?.remove();
+  return r; })(show);
+(async () => { try {
+  if (!navigator.getInstalledRelatedApps) return;
+  const apps = await navigator.getInstalledRelatedApps();
+  if (apps && apps.length) { localStorage.setItem('nuru_inst85', 'installed'); $('#inst85')?.remove(); }
+} catch (e) {} })();
 /* ---------- boot ---------- */
 
 applyLook();
