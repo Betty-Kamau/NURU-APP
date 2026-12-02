@@ -14685,7 +14685,7 @@ shMerge80 = (prev => function(st, items){
   return r; })(shMerge80);
 
 /* v89: show the version in the menu, so it is easy to see the phone has the newest update */
-const NURU_VERSION = '99 · 28 Nov 2026';
+const NURU_VERSION = '100 · 28 Nov 2026';
 openDrawer = (prev => function(){ const r = prev.apply(this, arguments);
   const d = $('#drawer'); if (d && !$('.ver89', d)) (($('.d-items', d) || $('.drawer-inner', d) || d)).insertAdjacentHTML('beforeend', `<div class="ver89">Nuru version ${NURU_VERSION}</div>`);
   return r; })(openDrawer);
@@ -15035,6 +15035,42 @@ R.product = (prev => () => {
 
 show = (prev => function(){ const r = prev.apply(this, arguments); try { document.body.dataset.scr = cur(); } catch (e) {} return r; })(show);
 try { document.body.dataset.scr = cur(); } catch (e) {}
+/* ---------- v100: updates happen by themselves, like WhatsApp ----------
+   No Update button and no "new version" bar. When the website has a newer version, Nuru updates quietly:
+   the moment the app goes to the background (or straight away when it is opened again), it reloads with the new files.
+   People stay signed in and keep everything. The menu only shows "Install the app" on the website. */
+let updReady100 = 0, visibleAt100 = Date.now();
+function applyUpd100(){
+  if (!updReady100) return; updReady100 = 0;
+  try { save(); } catch (e) {}
+  (async () => {
+    try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch (e) {}
+    try { for (const k of await caches.keys()) if (k !== BCACHE98) await caches.delete(k); } catch (e) {}
+    location.reload();
+  })();
+}
+const typing100 = () => { const a = document.activeElement; return !!(a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); };
+updCheck92 = async function(){
+  $('#upd92')?.remove();
+  const v = await latest92(), mine = verNum92(NURU_VERSION);
+  if (!(v > mine)) return;
+  updReady100 = v;
+  if (document.visibilityState === 'hidden') return applyUpd100();
+  if (Date.now() - visibleAt100 < 6000 && !typing100() && !$('#sheet.show, .sheet.show')) applyUpd100();   // just opened: update before they start
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { if (updReady100) applyUpd100(); }
+  else visibleAt100 = Date.now();
+});
+setTimeout(() => updCheck92(), 2500);
+instCard92 = function(){
+  const d = $('#drawer'); if (!d) return;
+  d.querySelectorAll('.inst91-card, .inst92').forEach(x => x.remove());
+  if (inApp85()) return;                                           // installed: nothing to show, updates are automatic
+  const html = `<button class="toggle-row inst92" data-act="inst91" aria-label="Install the Nuru app"><span class="inst92-ic">${ic('download') || '⬇'}</span><span class="inst92-t">Install the app</span><span class="inst92-go">Install</span></button>`;
+  const row = $('.drawer-foot .toggle-row', d);
+  row ? row.insertAdjacentHTML('afterend', html) : (d.querySelector('.drawer-foot') || d).insertAdjacentHTML('beforeend', html);
+};
 /* ---------- boot ---------- */
 
 applyLook();
