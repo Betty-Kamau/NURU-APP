@@ -3041,8 +3041,8 @@ html.web52 #drawer>.ver89{padding:4px 16px 10px}
 .fee88-ban.ok{background:var(--card-2)}
 .kjv98{color:var(--ok);font-weight:700}
 /* v97: the install / update cards step aside while a sheet, the menu or the tutorial is open */
-body:has(#sheet.show) #inst85,body:has(.sheet.show) #inst85,body:has(#tour88) #inst85,body:has(#un88) #inst85,
-body:has(#sheet.show) #upd92,body:has(.sheet.show) #upd92{opacity:0!important;pointer-events:none!important;transform:translateY(120%)!important}
+body:has(#gsheet.show) #inst85,body:has(.sheet.show) #inst85,body:has(#tour88) #inst85,body:has(#un88) #inst85,
+body:has(#gsheet.show) #upd92,body:has(.sheet.show) #upd92{opacity:0!important;pointer-events:none!important;transform:translateY(120%)!important}
 /* v99 */
 .np-plus{display:none!important}
 .np-dock{position:sticky;bottom:0;align-items:stretch!important;margin:10px -4px 0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:var(--bg,#F4F3F8);pointer-events:auto!important;z-index:3}
@@ -13370,7 +13370,7 @@ async function shSync80(){
 function shRepaint80(){
   const a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !a.closest('#login')) { P.shDirty80 = true; return; }   // never disturb typing
-  if ($('.sheet.show, #sheet.show')) { P.shDirty80 = true; return; }
+  if ($('.sheet.show, #gsheet.show')) { P.shDirty80 = true; return; }
   try { repaint(); } catch (e) {}
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (P.shDirty80 && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) { P.shDirty80 = false; shRepaint80(); } }, 300));
@@ -13820,7 +13820,7 @@ function instAllowed85(){
 }
 function instTry85(){
   if (!S.auth || $('#inst85') || !instAllowed85()) return;
-  const busy = $('#login, #onboard, #terms65, #age67, #bday82, #cfcode75, .sheet.show, #sheet.show, #un88, #tour88') || !S.tour88;
+  const busy = $('#login, #onboard, #terms65, #age67, #bday82, #cfcode75, .sheet.show, #gsheet.show, #un88, #tour88') || !S.tour88;
   const w = instWhich85();
   if (busy || !w) { if (++instTries85 < 12) setTimeout(instTry85, 5000); return; }        // try again once the screen is free
   try { sessionStorage.setItem('nuru_inst85s', '1'); } catch (e) {}
@@ -14458,7 +14458,7 @@ async function unNeed88(){
     if (d.user?.handle && d.user.handle !== S.user.handle) { unRename88(S.user.handle, d.user.handle); S.user.handle = d.user.handle; save(); }
     return true; } catch (e) { return false; }
 }
-const BUSY88 = '#login, #onboard, #terms65, #age67, #bday82, #cfcode75, .lg84, #sheet.show, .sheet.show, #un88, #tour88';
+const BUSY88 = '#login, #onboard, #terms65, #age67, #bday82, #cfcode75, .lg84, #gsheet.show, .sheet.show, #un88, #tour88';
 let unTries88 = 0;
 async function unTry88(){
   if (!S.auth?.token || S.auth.handleSet) return tourTry88();
@@ -14511,7 +14511,7 @@ function backStep88(){
   if ($('#tour88')) { tourEnd88(); return true; }
   if ($('#un88, #onboard, #terms65, #age67, #bday82, #cfcode75')) return true;        // these need an answer first
   if ($('#lightbox.show')) { $('#lightbox').classList.remove('show'); return true; }
-  if ($('#sheet.show, .sheet.show')) { closeSheet(); return true; }
+  if ($('#gsheet.show, .sheet.show')) { closeSheet(); return true; }
   if ($('#drawer.show')) { closeDrawer(); return true; }
   if ($('#inst85')) { $('#inst85').remove(); return true; }
   if (stack.length > 1) { back(); return true; }
@@ -14519,7 +14519,7 @@ function backStep88(){
   return false;
 }
 let exit88 = 0;
-(function histInit88(){
+(function histInit88(){ return;   // v101: replaced by real back steps (see below)
   try { if (history.state?.n88 !== 'top') { history.replaceState({...(history.state || {}), n88:'base'}, ''); history.pushState({n88:'top'}, ''); } } catch (e) { return; }
   window.addEventListener('popstate', e => {
     if (e.state?.n88 === 'top') return;
@@ -14685,7 +14685,7 @@ shMerge80 = (prev => function(st, items){
   return r; })(shMerge80);
 
 /* v89: show the version in the menu, so it is easy to see the phone has the newest update */
-const NURU_VERSION = '100 · 28 Nov 2026';
+const NURU_VERSION = '100';
 openDrawer = (prev => function(){ const r = prev.apply(this, arguments);
   const d = $('#drawer'); if (d && !$('.ver89', d)) (($('.d-items', d) || $('.drawer-inner', d) || d)).insertAdjacentHTML('beforeend', `<div class="ver89">Nuru version ${NURU_VERSION}</div>`);
   return r; })(openDrawer);
@@ -14850,7 +14850,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 addEventListener('beforeinstallprompt', () => { try { if (localStorage.getItem('nuru_inst85') === 'installed') localStorage.removeItem('nuru_inst85'); } catch (e) {} });
 instTry85 = function(){
   if (!S.auth || $('#inst85') || !instAllowed85()) return;
-  const busy = $('#login, #onboard, #terms65, #age67, #bday82, #cfcode75, .sheet.show, #sheet.show, #un88, #tour88, #upd92') || (!isWeb52() && $('#drawer.show')) || (!S.tour89 && !S.tour88);
+  const busy = $('#login, #onboard, #terms65, #age67, #bday82, #cfcode75, .sheet.show, #gsheet.show, #un88, #tour88, #upd92') || (!isWeb52() && $('#drawer.show')) || (!S.tour89 && !S.tour88);
   if (busy) { if (++instTries85 < 150) setTimeout(instTry85, 4000); return; }
   try { sessionStorage.setItem('nuru_inst85s', '1'); } catch (e) {}
   const w = instWhich85(), play = w === 'play', phone = isPhone91();
@@ -15056,7 +15056,7 @@ updCheck92 = async function(){
   if (!(v > mine)) return;
   updReady100 = v;
   if (document.visibilityState === 'hidden') return applyUpd100();
-  if (Date.now() - visibleAt100 < 6000 && !typing100() && !$('#sheet.show, .sheet.show')) applyUpd100();   // just opened: update before they start
+  if (Date.now() - visibleAt100 < 6000 && !typing100() && !$('#gsheet.show, .sheet.show')) applyUpd100();   // just opened: update before they start
 };
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { if (updReady100) applyUpd100(); }
@@ -15070,6 +15070,74 @@ instCard92 = function(){
   const html = `<button class="toggle-row inst92" data-act="inst91" aria-label="Install the Nuru app"><span class="inst92-ic">${ic('download') || '⬇'}</span><span class="inst92-t">Install the app</span><span class="inst92-go">Install</span></button>`;
   const row = $('.drawer-foot .toggle-row', d);
   row ? row.insertAdjacentHTML('afterend', html) : (d.querySelector('.drawer-foot') || d).insertAdjacentHTML('beforeend', html);
+};
+/* ---------- v101: the phone's back button and back swipe work like in any Android app ----------
+   Every step you take with a tap (opening a screen, an item, a menu, a sheet, a photo) gets its own back step.
+   Back (button, swipe from the side, or the browser's back) undoes one step at a time: it closes the sheet or
+   menu that is open, then goes to the previous screen, then to Home. On Home, back once more leaves the app.
+   Chrome only honours back steps that were made by a tap, so steps are added while the person is tapping. */
+let hd101 = 0, silent101 = 0, inPop101 = false;
+function want101(){
+  let d = 1 + Math.max(0, stack.length - 1) + (stack[0] !== 'home' ? 1 : 0);        // 1 = the step that asks "press back again to leave"
+  if (!S.auth) return 0;
+  if ($('#gsheet.show')) d++;
+  if (!isWeb52() && $('#drawer.show')) d++;
+  if ($('#lightbox.show')) d++;
+  if (cur() === 'bible' && typeof vsel !== 'undefined' && vsel.size) d++;
+  return d;
+}
+function sync101(){
+  if (inPop101) return;
+  try {
+    const w = want101();
+    if (w > hd101) { if (navigator.userActivation && !navigator.userActivation.isActive) return;   // Chrome only keeps steps made by a tap
+      while (hd101 < w) { hd101++; history.pushState({n101:hd101}, ''); } }
+    else if (w < hd101) { silent101++; const n = w - hd101; hd101 = w; history.go(n); }
+  } catch (e) {}
+}
+const soon101 = () => setTimeout(sync101, 0);
+function backStep101(){
+  if ($('#tour88')) { tourEnd88(); return true; }
+  if ($('#un88, #onboard, #terms65, #age67, #bday82, #cfcode75')) return true;          // these need an answer first
+  if ($('#lightbox.show')) { $('#lightbox').classList.remove('show'); return true; }
+  if ($('#gsheet.show')) { closeSheet(); return true; }
+  if (!isWeb52() && $('#drawer.show')) { closeDrawer(); return true; }
+  if (cur() === 'bible' && vsel.size) { A.clearVerseSel(); return true; }
+  if (stack.length > 1) { back(); return true; }
+  if (stack[0] !== 'home') { go('home'); return true; }
+  return false;
+}
+window.addEventListener('popstate', () => {
+  if (silent101 > 0) { silent101--; return; }
+  hd101 = Math.max(0, hd101 - 1);
+  inPop101 = true; let did = false;
+  try { did = backStep101(); } catch (e) {}
+  inPop101 = false;
+  if (did) return;
+  toast('Press back again to leave Nuru');        // on Home: the next back leaves; any tap in the app brings the step back
+});
+document.addEventListener('click', soon101, true);
+document.addEventListener('keydown', soon101, true);
+/* keep the back steps in line with what is on screen */
+show = (prev => function(){ const r = prev.apply(this, arguments); soon101(); return r; })(show);
+openSheet = (prev => function(){ const r = prev.apply(this, arguments); soon101(); return r; })(openSheet);
+closeSheet = (prev => function(){ const r = prev.apply(this, arguments); soon101(); return r; })(closeSheet);
+openDrawer = (prev => function(){ const r = prev.apply(this, arguments); soon101(); return r; })(openDrawer);
+closeDrawer = (prev => function(){ const r = prev.apply(this, arguments); soon101(); return r; })(closeDrawer);
+paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); soon101(); return r; })(paintVerseSheet);
+new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
+/* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
+   build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
+const NURU_BUILD = 102;
+latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
+  const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
+updCheck92 = async function(){
+  $('#upd92')?.remove();
+  const v = await latest92();
+  if (!(v > NURU_BUILD)) return;
+  updReady100 = v;
+  if (document.visibilityState === 'hidden') return applyUpd100();
+  if (Date.now() - visibleAt100 < 6000 && !typing100() && !$('#gsheet.show')) applyUpd100();
 };
 /* ---------- boot ---------- */
 

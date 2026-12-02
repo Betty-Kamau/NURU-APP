@@ -18,7 +18,5 @@
     "GOOGLE_CLIENT_ID": "258383345244-bvb0md52ne3gejd9ma830emnc0n9oel5.apps.googleusercontent.com",
     "ADMIN_EMAILS": "bettykamau333@gmail.com, kelvinmuiga723@gmail.com"
   },
-  // every hour: hide the listings of sellers whose free time or 14-day listing pass has ended
-  "triggers": { "crons": ["17 * * * *"] },
   "observability": { "enabled": true }
 }
