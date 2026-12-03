@@ -408,15 +408,29 @@ async function coverage(env, h) {
   const q = `SELECT 1 FROM items WHERE col = 'pay' AND owner = ? AND deleted = 0 AND COALESCE(json_extract(data, '$.status'), 'pending') NOT IN ('rejected', 'duplicate')`;
   const tier = !!(await env.DB.prepare(q + ` AND json_extract(data, '$.plan.kind') = 'tier' AND created > ?`).bind(h, t - 30 * 864e5).first());
   const plan = await planNow(env, h);
-  const live = (await env.DB.prepare(`SELECT id FROM items WHERE col = 'listing' AND owner = ? AND deleted = 0 ORDER BY created ASC, rowid ASC`).bind(h).all()).results.map(r => r.id);
-  const items = {};
-  for (const x of await paysOf(env, h, 'item101')) { const id = String(x.d.plan?.listingId || ''); if (!id || (+x.d.amount || 0) < minKes(ITEM_USD)) continue; items[id] = Math.max(x.created, items[id] || 0) + PASS_MS; }
+  const rows = (await env.DB.prepare(`SELECT id, created FROM items WHERE col = 'listing' AND owner = ? AND deleted = 0 ORDER BY created ASC, rowid ASC`).bind(h).all()).results;
+  const live = rows.map(r => r.id);
+  const items = {}, credits = [];
+  for (const x of await paysOf(env, h, 'item101')) { if ((+x.d.amount || 0) < minKes(ITEM_USD)) continue;
+    if (x.d.plan?.credit) { credits.push(x.created); continue; }                         // paid before posting: covers the next new item
+    const id = String(x.d.plan?.listingId || ''); if (id) items[id] = Math.max(x.created, items[id] || 0) + PASS_MS; }
   for (const x of await paysOf(env, h, 'extra_listing')) { const id = String(x.d.plan?.listingId || ''); if (id && x.created > t - PASS_MS) items[id] = Math.max(items[id] || 0, x.created + PASS_MS); }
-  return id => {
+  const base = id => {
     if (!first || (first.id === id && t < first.created + PASS_MS)) return true;           // the first listing: free for 14 days
     if (t < pass || tier) return true;                                                     // older passes and plans
     if (plan) { let i = live.indexOf(id); if (i < 0) i = live.length; if (i < plan.limit) return true; }   // inside the plan's limit
     return t < (items[id] || 0);                                                           // the item's own 14-day fee
+  };
+  /* each prepaid fee goes to the first new item posted after it (10 minutes' leeway for clocks), and lasts 14 days from then */
+  const viaCredit = {}, used = new Set(); let spare = 0;
+  for (const c of credits) {
+    const r = rows.find(r => !used.has(r.id) && !base(r.id) && r.created >= c - 6e5);
+    if (r) { used.add(r.id); viaCredit[r.id] = Math.max(c, r.created) + PASS_MS; } else if (t < c + PASS_MS) spare++;
+  }
+  return id => {
+    if (base(id)) return true;
+    if (viaCredit[id]) return t < viaCredit[id];
+    return !live.includes(id) && spare > 0;                                               // a new item, paid for in advance
   };
 }
 async function listingPaid(env, h, id) { return (await coverage(env, h))(id); }
@@ -540,7 +554,7 @@ async function put(env, u, {col, id, data}) {
   }
   if (col === 'pay') {                                                  // only admins confirm or reject; each M-Pesa code counts once
     if (!u.admin) d.status = live ? old.d.status : 'pending';
-    d.code = String(d.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    d.code = String(d.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
     if (!live && d.code && await env.DB.prepare(`SELECT 1 FROM items WHERE col = 'pay' AND id <> ? AND deleted = 0 AND json_extract(data, '$.code') = ?`).bind(id, d.code).first()) d.status = 'duplicate';
     d.payer = live ? old.d.payer : h; d.email = live ? old.d.email : u.email;
   }
@@ -655,7 +669,7 @@ async function sync(req, env, u) {
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'101', build:104, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'102', build:105, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)));
 
   if (m === 'POST' && p === '/auth/dev' && env.DEV_LOGIN === 'local-test-only' && ['localhost', '127.0.0.1'].includes(url.hostname)) {   // for testing on a computer only; never on the live site
@@ -774,9 +788,25 @@ async function route(req, env, url, ctx) {
     const adult = !u.under13 && (ageOf(u.dob) ?? 0) >= 18;
     if (!adult && (b.data.events || []).some(e => e && e.by === u.handle && e.status !== 'draft' && paidOrSupport(e))) fail(422, 'adults_only');
     const v = (u.state_version || 0) + 1;
+    /* never lose data: before saving, the copy being replaced is kept as a daily backup (the last 4 days) */
+    const before = await store.text(env, `state/${u.id}.json`);
+    if (before) for (const [n, len, ring] of [['bak', 864e5, 4], ['bakh', 36e5, 6]]) {         // one copy a day for 4 days, one an hour for 6 hours
+      const day = Math.floor(now() / len), slot = `state/${u.id}.${n}${day % ring}.json`, have = await store.text(env, slot);
+      let stale = true; try { stale = !have || JSON.parse(have).day !== day; } catch (e) {}
+      if (stale) await store.put(env, slot, JSON.stringify({day, ts:now(), data:JSON.parse(before)}), 'application/json'); }
     await store.put(env, `state/${u.id}.json`, JSON.stringify(b.data), 'application/json');
     await env.DB.prepare(`UPDATE users SET state_version = ? WHERE id = ?`).bind(v, u.id).run();
     return json({version:v});
+  }
+  if (m === 'GET' && p === '/state/backups') {                           // the daily copies a person can bring back
+    const out = [];
+    for (const slot of ['bak0', 'bak1', 'bak2', 'bak3', 'bakh0', 'bakh1', 'bakh2', 'bakh3', 'bakh4', 'bakh5']) { const t = await store.text(env, `state/${u.id}.${slot}.json`); if (!t) continue; try { const o = JSON.parse(t); out.push({slot, ts:o.ts, size:t.length}); } catch (e) {} }
+    return json({backups:out.sort((a, b) => b.ts - a.ts)});
+  }
+  if (m === 'GET' && p === '/state/backup') {
+    const slot = String(url.searchParams.get('slot') || ''); if (!/^bakh?[0-5]$/.test(slot)) fail(400, 'bad_slot');
+    const t = await store.text(env, `state/${u.id}.${slot}.json`);
+    if (!t) fail(404, 'not_found'); const o = JSON.parse(t); return json({ts:o.ts, data:o.data});
   }
   if (m === 'POST' && p === '/me/password') {                           // set or change your password (Google accounts can add one too)
     const b = await body(req, 10000), pw = String(b.password || '');
@@ -869,7 +899,7 @@ async function route(req, env, url, ctx) {
       env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(u.id),
       env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(u.id)
     ]);
-    ctx.waitUntil((async () => { await store.delPrefix(env, `p/${u.id}/`); await store.delPrefix(env, `state/${u.id}.json`); })());
+    ctx.waitUntil((async () => { await store.delPrefix(env, `p/${u.id}/`); await store.delPrefix(env, `state/${u.id}.json`); await store.delPrefix(env, `state/${u.id}.bak`); })());
     return json({ok:true});
   }
   fail(404, 'not_found');

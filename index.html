@@ -3134,6 +3134,50 @@ body:has(#verseSheet.show) #inst85{display:none!important}
 .nt101-ph img{width:26px;height:26px;border-radius:6px;object-fit:cover}
 .entry-card:has(.ec101){padding-right:84px;position:relative;min-height:78px}
 .ec101{position:absolute;right:12px;top:12px;width:62px;height:62px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
+/* ---------- v102 ---------- */
+/* payment sheet */
+.pb102{display:flex;flex-direction:column;gap:8px}
+.pb102-h{display:flex;flex-direction:column;gap:2px}
+.pb102-h b{font-size:17px;font-family:var(--serif)}
+.pb102-h span{font-size:12.5px;color:var(--muted);line-height:1.4}
+.pb102-amt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 16%,var(--card))}
+.pb102-amt b{font-size:28px;font-family:var(--serif);color:var(--ink)}
+.pb102-amt small{font-size:12.5px;color:var(--muted);font-weight:600}
+.pb102-lab{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+.pb102-ways{display:flex;flex-direction:column;gap:6px}
+.pb102-way{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.pb102-way i{flex:0 0 auto;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
+.pb102-way.on{border-color:var(--violet)}
+.pb102-way.on i{border:5px solid var(--violet)}
+.dark-mode .pb102-way.on,.dark-mode .pb102-way.on i{border-color:var(--gold)}
+.pb102-way b{display:block;font-size:14px}
+.pb102-way small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.pb102-panel{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.pb102-panel .pb83-steps{margin:0}
+.pb102 .cta{width:100%;margin:0;text-align:center;justify-content:center;text-decoration:none;display:flex;align-items:center}
+.pp102{background:#0070BA!important;color:#fff!important}
+/* shop: My products chip, and a header that fits every phone */
+.src-chips .mine102{background:var(--gold)!important;color:#1b1400!important;border-color:var(--gold)!important}
+.shop-head .profile-row{display:flex!important;align-items:center;gap:8px;min-width:0}
+.shop-head .profile-row>.icon-btn{flex:0 0 auto}
+.shop-head .search-wrap{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important}
+.shop-head .search-wrap input{min-width:0;width:100%;text-overflow:ellipsis}
+.shop-head .header-icons{flex:0 0 auto!important;gap:4px!important;margin:0!important}
+.shop-head .header-icons .icon-btn{width:38px;height:38px}
+.shop-head .deliver-to{flex-wrap:wrap;row-gap:2px;line-height:1.35;min-width:0}
+.shop-head .deliver-to button{white-space:nowrap}
+.src-chips,.cats{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}
+.promo-slide h3{overflow-wrap:anywhere}
+@media (max-width:360px){
+  .shop-head .search-wrap input::placeholder{font-size:12px}
+  .shop-head .header-icons .icon-btn{width:34px;height:34px}
+  .promo-slide h3{font-size:19px}
+  .promo-slide p{font-size:11.5px}
+}
+/* prayers and thanksgiving: options on top, then a clean page like notes */
+.pr102-opts{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:2px 12px;margin-bottom:6px}
+.pr102-opts .toggle-row{margin:0;padding:9px 0;border:0;background:none;font-size:13.5px}
+.pr102-opts .toggle-row+.toggle-row{border-top:1px solid var(--line)}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -7747,7 +7791,7 @@ A.svTab = el => { VIEW.svTab = el.dataset.t; repaint(); };
 R.txns = () => {
   const mine = Pay.all().filter(t => t.payer === me()).sort((a,b) => b.created - a.created);
   return subHead('Payments & receipts', 'Donations, tickets and ad fees') + `<div class="body">
-    ${Pay.live() ? '' : '<div class="ch-note">Nuru takes M-Pesa payments for its own services (Paybill 522522). Event tickets and fundraising are not switched on yet.</div>'}
+    ${Pay.live() ? '' : '<div class="ch-note">Nuru takes payments for its own services by M-Pesa, PayPal or card, or another way by email. Event tickets and fundraising are not switched on yet.</div>'}
     ${mine.length ? Object.keys(LEDGERS).map(k => { const L = mine.filter(t => t.ledger === k); return L.length ? `<div class="sec-head ev-sec"><h3>${LEDGERS[k]}</h3></div>${L.map(t => txRow(t)).join('')}` : ''; }).join('')
       : '<div class="empty-state"><span class="big">🧾</span>Your receipts for event support, tickets and ad fees appear here.</div>'}</div>`;
 };
@@ -10061,7 +10105,7 @@ R.support = () => { const s = P.sup49 ||= {usd:5, custom:'', name:S.user.name ||
     <textarea id="supMsg" class="field-input" rows="2" placeholder="A message for the team (optional)">${esc(s.msg)}</textarea>
     <label class="gf-agree"><input type="checkbox" id="supAn" ${s.anon ? 'checked' : ''}> Give anonymously</label>
     <button class="cta gold" data-act="supGo49" id="supGo49">Continue · ${s.custom ? esc(curCode()) + ' ' + esc(s.custom) : loc$(s.usd)}</button>
-    <div class="pay-note">A one-time gift. Pay with M-Pesa on the next page. Gifts support the app and are not tax-deductible.</div>
+    <div class="pay-note">A one-time gift. You choose how to pay on the next step. Gifts support the app and are not tax-deductible.</div>
     <div class="sup-uses"><div>🖥️<b>Servers</b><small>Fast, reliable and secure</small></div><div>🌍<b>Translations</b><small>More Bibles and languages</small></div><div>✨<b>Study tools</b><small>Insights for every level</small></div></div>
   </div>`; };
 AFTER.support = el => {
@@ -10117,7 +10161,7 @@ const POLICIES = [
     ['Your account', 'You must be at least 13 years old (or the minimum age in your country) to use Nuru, and 18 to sell, organise paid events or make payments. Keep your sign-in details safe; you are responsible for activity on your account. One person, one account — do not impersonate anyone.'],
     ['Your content', 'You own what you post. You give Nuru a worldwide, non-exclusive, royalty-free licence to host, show and share it inside the app so the service works. Do not post anything you do not have the right to share.'],
     ['Acceptable use', 'Do not break the law, harass people, spread hate or sexual content, spam, scrape the service, try to break our security, or use Nuru to deceive others. We may remove content or suspend accounts that break these Terms.'],
-    ['Payments', 'Some features cost money: seller plans, extra listings, promotions, themes, event tickets and gifts. Prices are shown in your currency before you pay. Payments are made with M-Pesa into Nuru’s KCB account (Paybill 522522). See the Payments & Refunds Policy.'],
+    ['Payments', 'Some features cost money: seller plans, extra listings, promotions, themes, event tickets and gifts. Prices are shown in US dollars and converted to your own currency when you pay. You can pay by M-Pesa (into Nuru’s KCB account, Paybill 522522), by PayPal or card, or another way arranged by email. See the Payments & Refunds Policy.'],
     ['The marketplace and events', 'Nuru is not a party to sales between buyers and sellers, and organisers are responsible for their events. See the Seller Terms and the Events & Tickets Policy.'],
     ['Scripture and insights', 'Bible texts are shown under their own licences. AI-assisted study insights may contain mistakes — read them alongside Scripture, not instead of it.'],
     ['Liability', 'Nuru is provided “as is”. To the extent the law allows, we are not liable for indirect losses, or for items, events or content provided by other users.'],
@@ -10502,7 +10546,7 @@ R.support = () => {
     <textarea id="supMsg" class="field-input" rows="2" placeholder="A message for the team (optional)">${esc(s.msg)}</textarea>
     <label class="gf-agree"><input type="checkbox" id="supAn" ${s.anon ? 'checked' : ''}> Give anonymously</label>
     <button class="cta gold" data-act="supGo49" id="supGo49">${monthly ? esc(ptnBtn50(amtLabel())) : `Give ${esc(amtLabel())} once`}</button>
-    <div class="pay-note">${monthly ? 'Your first monthly gift is taken today.' : 'A one-time gift.'} Pay with M-Pesa on the next page. Gifts are not tax-deductible.</div>
+    <div class="pay-note">${monthly ? 'Your first monthly gift is taken today.' : 'A one-time gift.'} You choose how to pay on the next step. Gifts are not tax-deductible.</div>
   </div>`;
 };
 AFTER.support = el => {
@@ -12296,7 +12340,7 @@ S.lang = 'en'; save(); applyI18n(document.body);
 const _rst63 = R.settings;
 R.settings = () => _rst63()
   .replace(/<div class="settings-item"><span>Language<\/span><select data-set="lang">[\s\S]*?<\/select><\/div>/, '')
-  .replace('Region & language', 'Region & currency')
+  .replace('Region & language', 'Region')
   .replace('Country, language & currency', 'Country & currency')
   .replace(/ · (?:English|Kiswahili|Español|Français) · /, ' · ');
 
@@ -12304,7 +12348,7 @@ function tidyOnboard63(){
   const el = $('#onboard'); if (!el) return;
   $$('.ob-langs', el).forEach(n => n.closest('.ob-f')?.remove());
   $$('.ob-sum > div', el).forEach(r => { if (/^Language/.test(r.textContent.trim())) r.remove(); });
-  const h = $('.ob-top h1', el); if (h && /Region & language/.test(h.textContent)) h.textContent = 'Region & currency';
+  const h = $('.ob-top h1', el); if (h && /Region & language/.test(h.textContent)) h.textContent = 'Region';
   const p = $('.ob-top p', el); if (p) p.textContent = p.textContent.replace('Nuru speaks your language and shows', 'Nuru shows');
 }
 obRender = (prev => function(){ prev(); tidyOnboard63(); })(obRender);
@@ -12686,7 +12730,7 @@ function buildPolicies70(){
     ['Eligibility and your account', [ageTerms, 'You must be 18 or over to organise paid events or take payments for them.', '• Give us true and current information.', '• Keep your sign-in details safe. You are responsible for activity on your account.', '• One person, one account. Do not pretend to be someone else.', '• Tell us straight away if you think someone else is using your account.']],
     ['Your content', ['You own what you post. You give Nuru a worldwide, non-exclusive, royalty-free licence to host, show and share it inside the app so the service works. This licence ends when you delete the content or your account, except where others have already shared it or we must keep a copy by law.', 'You are responsible for what you post. Do not post anything you do not have the right to share.']],
     ['Acceptable use', ['When you use Nuru, you agree not to:', '• break the law or help anyone else to;', '• harass, threaten or bully people, or spread hate or sexual content;', '• spam, scam or mislead others;', '• scrape the service, or try to break, overload or bypass our security;', '• upload viruses or harmful code.', 'We may remove content or suspend accounts that break these Terms.']],
-    ['Payments', 'Some features cost money: seller plans, extra listings, promotions, themes, event tickets and gifts. Prices are shown in your currency before you pay. Payments are made with M-Pesa into Nuru’s KCB account (Paybill 522522). See the Payments & Refunds policy.'],
+    ['Payments', 'Some features cost money: seller plans, extra listings, promotions, themes, event tickets and gifts. Prices are shown in US dollars and converted to your own currency when you pay. You can pay by M-Pesa (into Nuru’s KCB account, Paybill 522522), by PayPal or card, or another way arranged by email. See the Payments & Refunds policy.'],
     ['The marketplace and events', 'Nuru is not a party to sales between buyers and sellers, and organisers are responsible for their own events. See the Seller Terms and the Events & Tickets policy.'],
     ['Scripture and study insights', ['Bible texts are shown under their own licences. AI-assisted study insights may contain mistakes, so read them alongside Scripture, not instead of it.', 'Nuru is for study and encouragement. It is not professional counselling, medical, legal or financial advice.']],
     ['Our property', 'The Nuru name, logo, design and software belong to us or our licensors. We give you a personal, limited, non-transferable right to use the app. Do not copy, sell or reverse-engineer it.'],
@@ -12887,14 +12931,14 @@ showOnboard = function(edit){
   $('#onboard')?.remove();
   const c = S.user.country || guessCountry();
   P.ob = {country:c, cur:S.user.currency || (c ? curOfCountry(c) : 'KES'), curManual:!!(edit && S.user.currency), edit:!!edit};
-  const el = document.createElement('div'); el.id = 'onboard'; el.className = 'ob'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', edit ? 'Region and currency' : 'Welcome to Nuru');
+  const el = document.createElement('div'); el.id = 'onboard'; el.className = 'ob'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', edit ? 'Region' : 'Welcome to Nuru');
   $('#app').appendChild(el); obRender();
 };
 obRender = function(){
   const o = P.ob, el = $('#onboard'); if (!o || !el) return;
-  const top = `<div class="ob-top"><div class="ob-logo">${LOGO_IMG()}</div><h1>${o.edit ? 'Region & currency' : 'Welcome to Nuru'}</h1><p>${o.edit ? 'Choose your country and the currency prices are shown in.' : 'Choose your country to get started.'}</p></div>`;
+  const top = `<div class="ob-top"><div class="ob-logo">${LOGO_IMG()}</div><h1>${o.edit ? 'Region' : 'Welcome to Nuru'}</h1><p>${o.edit ? 'Choose your country. Prices in Nuru are shown in US dollars; when you pay, the amount is converted to your own currency.' : 'Choose your country to get started.'}</p></div>`;
   const country = `<label class="ob-f"><span>Country</span><select id="obCountry" class="field-input" aria-label="Country"><option value="">Choose your country</option>${[...COUNTRIES].sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${k}" ${o.country === k ? 'selected' : ''}>${flagOf(k)}  ${esc(n)}</option>`).join('')}</select></label>`;
-  const cur = o.edit ? `<div class="ob-f"><span>Currency</span><select id="obCur" class="field-input" aria-label="Currency">${Object.keys(CONFIG.FX).sort().map(k => `<option value="${k}" ${o.cur === k ? 'selected' : ''}>${k} - ${esc(curName(k))}</option>`).join('')}</select><small>Prices are shown as an approximate conversion. Pay with M-Pesa.</small></div>` : '';
+  const cur = '';
   const nav = `<div class="ob-nav">${o.edit ? '<button class="cta ghost" data-act="obCancel74">Cancel</button>' : ''}<button class="cta gold" data-act="obFinish">${o.edit ? 'Save' : 'Continue'}</button></div>`;
   el.innerHTML = top + `<div class="ob-body">${country}${cur}${nav}</div>`; el.scrollTop = 0;
   $('#obCountry', el)?.addEventListener('change', e => { o.country = e.target.value; if (o.country && !o.curManual) { o.cur = curOfCountry(o.country); if (o.edit) obRender(); } });
@@ -12902,7 +12946,7 @@ obRender = function(){
 };
 A.obFinish = A.obSave = A.obNext = () => {
   const o = P.ob; if (!o) return; if (!o.country) return toast('Choose your country');
-  Object.assign(S.user, {country:o.country, currency:o.edit ? o.cur : curOfCountry(o.country)});
+  Object.assign(S.user, {country:o.country, currency:'USD'});
   save(); $('#onboard')?.remove(); applyI18n(document.body); applyScheduledVerse(); repaint(); renderNav();
   toast(o.edit ? 'Saved' : 'Welcome to Nuru'); try { if (typeof syncProfile === 'function') syncProfile(); } catch (e) {}
 };
@@ -12927,9 +12971,7 @@ A.curPick74 = el => { P.curFrom74 = el.dataset.from || ''; const c = curCode();
   openSheet(`<div class="sheet-title">Choose your currency</div>${Object.keys(CONFIG.FX).sort().map(k => `<button class="sheet-row" data-act="curSet74" data-c="${k}"><span><b>${k}</b><span class="sub">${esc(curName(k))}</span></span>${k === c ? `<span class="pf-on">${ic('check')}</span>` : ''}</button>`).join('')}`); };
 A.curSet74 = el => { S.user.currency = el.dataset.c; save(); try { if (typeof syncProfile === 'function') syncProfile(); } catch (e) {}
   if (P.curFrom74 === 'checkout') { checkoutSheet(); } else { closeSheet(); repaint(); } toast('Prices now in ' + el.dataset.c); };
-checkoutSheet = (prev => function(){ prev.apply(this, arguments);
-  $('#gsheetBody .sum-line')?.parentElement?.insertAdjacentHTML('afterbegin', `<div class="sum-line"><span>Currency</span><button class="lf-loc" type="button" data-act="curPick74" data-from="checkout">${esc(curCode())} - Change</button></div>`); })(checkoutSheet);
-R.listform = (prev => () => prev().replace(/(<div class="field-label">Price \([A-Z]{3}\))(<\/div>)/, '$1 <button class="lf-loc" type="button" data-act="curPick74">Change currency</button>$2'))(R.listform);
+/* v102: prices are always in US dollars, so there is no currency to change here */
 
 /* ---------- v75: Cloudflare backend (Worker + D1 database + R2 photos) ----------
    Everything here switches on only when CONFIG.CF_API holds the Worker's address (set it in CONFIG near the top of this file).
@@ -14757,7 +14799,7 @@ shMerge80 = (prev => function(st, items){
   return r; })(shMerge80);
 
 /* v89: show the version in the menu, so it is easy to see the phone has the newest update */
-const NURU_VERSION = '101';
+const NURU_VERSION = '102';
 openDrawer = (prev => function(){ const r = prev.apply(this, arguments);
   const d = $('#drawer'); if (d && !$('.ver89', d)) (($('.d-items', d) || $('.drawer-inner', d) || d)).insertAdjacentHTML('beforeend', `<div class="ver89">Nuru version ${NURU_VERSION}</div>`);
   return r; })(openDrawer);
@@ -15200,7 +15242,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 104;
+const NURU_BUILD = 105;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -15411,7 +15453,7 @@ function promoSheet101(kind, id){
   openSheet(`<div class="pr101s"><div class="sheet-title">${kind === 'event' ? 'Feature this event' : kind === 'shop' ? 'Promote my business' : 'Promote'}</div>
     ${it ? `<p class="pl101-intro">${esc(clip(it.name || it.title || '', 60))}${endOf(kind) > now ? ` · featured until ${dShort97(endOf(kind))}` : ''}</p>` : ''}
     ${opts.map((o, i) => `<button class="cpw-opt" data-act="promoPick101" data-i="${i}"><span class="cpw-ic">${o.k === 'shop' ? '🏪' : o.k === 'event' ? '📅' : '⭐'}</span><span class="cpw-tx"><b>${esc(o.t)} · ${o.days} days</b><small>${esc(o.s)}</small></span><b>${usdTxt101(o.usd)}</b></button>`).join('')}
-    <p class="pay-note" style="text-align:left">Promoted items are marked “Sponsored”. Pay by M-Pesa; it starts as soon as you send the code.</p></div>`);
+    <p class="pay-note" style="text-align:left">Promoted items are marked “Sponsored”. Pay in your own currency; it starts as soon as you pay.</p></div>`);
 }
 A.promo101 = el => promoSheet101(el.dataset.k, el.dataset.id);
 A.promoPick101 = el => { const o = (P.pr101 || [])[+el.dataset.i]; if (!o) return;
@@ -15529,6 +15571,272 @@ window.addEventListener('change', e => {
   try { const dt = new DataTransfer(); ok.forEach(f => dt.items.add(f)); inp.files = dt.files; toast('Only photos were added'); } catch (err) {}
 }, true);
 
+/* =====================================================================
+   v102 — 1. prices in US dollars everywhere; converted to the person's own currency only when paying
+          2. one international payment sheet (M-Pesa, PayPal or card, or another way by email)
+          3. the next item is paid for (or a plan chosen) before the form opens
+          4. shop: "My products" at the top, and a header that fits every phone
+          5. prayers and thanksgiving written like notes
+          6. no data loss: changes from two devices are merged, never thrown away; daily backups to restore
+   ===================================================================== */
+
+/* --- 1. one currency: US dollars --- */
+CONFIG.PAYPAL_ME ??= '';                       // the PayPal.Me name, e.g. 'NuruApp' (https://paypal.me/NuruApp)
+const usdOfKes102 = kes => (+kes || 0) / CONFIG.USD_KES;
+function fmtUsd102(v){
+  v = Math.round((+v || 0) * 100) / 100;
+  return '$' + (v >= 1000 || Number.isInteger(v) ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
+}
+ksh = kes => fmtUsd102(usdOfKes102(tk61 && intl61() ? Math.round(kes * xf61()) : kes));
+if (S.user && S.user.currency !== 'USD') S.user.currency = 'USD';
+save = (prev => function(){ if (S.user && S.user.currency !== 'USD') S.user.currency = 'USD'; return prev.apply(this, arguments); })(save);
+kesLine99 = () => ''; kesTag99 = () => '';
+A.curPick74 = () => toast('Prices in Nuru are in US dollars. When you pay, we show the amount in your own currency');
+R.product = (prev => () => prev().replace(/<div class="kes99[^"]*">[\s\S]*?<\/div>/g, '').replace(/ \(KSh [\d,]+\)/g, ''))(R.product);
+/* the person's own currency, used only on the payment sheet */
+const payCur102 = () => { const c = curOfCountry(S.user.country || ''); return CONFIG.FX[c] ? c : 'USD'; };
+function localAmt102(usdV){
+  const c = payCur102(), v = usdV * (CONFIG.FX[c] || 1);
+  if (c === 'USD') return '';
+  if (c === 'KES') return 'KSh ' + Math.ceil(v).toLocaleString('en-KE');
+  try { return new Intl.NumberFormat('en', {style:'currency', currency:c, minimumFractionDigits:0, maximumFractionDigits:v >= 100 ? 0 : 2}).format(v); } catch (e) { return c + ' ' + Math.round(v).toLocaleString(); }
+}
+
+/* --- 2. the payment sheet --- */
+const isKE102 = () => (S.user.country || CONFIG.HOME_COUNTRY) === 'KE';
+const payWays102 = () => [['mpesa', 'M-Pesa', isKE102() ? 'Lipa na M-Pesa · Pay Bill' : 'For phones registered in Kenya'],
+  ...(CONFIG.PAYPAL_ME ? [['paypal', 'PayPal or card', 'Pay in your own currency']] : []),
+  ['other', 'Another way', 'Bank transfer or mobile money: we help you by email']];
+pbSheet101 = function(o){
+  P.pb101 = o; const ways = payWays102(); if (!P.pbWay102 || !ways.some(w => w[0] === P.pbWay102)) P.pbWay102 = isKE102() ? 'mpesa' : ways[1][0];
+  const way = P.pbWay102, loc = localAmt102(o.usd), kes = kesAmt101(o.usd), mail = payMail101();
+  const panel = way === 'mpesa' ? `<ol class="pb83-steps">
+      <li>Open <b>M-Pesa</b> → <b>Lipa na M-Pesa</b> → <b>Pay Bill</b></li>
+      <li><span>Business no.</span><b class="pb83-v">${esc(CONFIG.MPESA_PAYBILL)}</b>${copyBtn83(CONFIG.MPESA_PAYBILL, 'business number')}</li>
+      <li><span>Account no.</span><b class="pb83-v">${esc(CONFIG.MPESA_ACCOUNT)}</b>${copyBtn83(CONFIG.MPESA_ACCOUNT, 'account number')}</li>
+      <li><span>Amount (KSh)</span><b class="pb83-v">${kes.toLocaleString()}</b>${copyBtn83(String(kes), 'amount')}</li></ol>
+    <label class="pb83-lab" for="pb101c">Confirmation code from the M-Pesa SMS</label>
+    <input id="pb101c" class="field-input pb83-code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. TKL4X9ABCD">
+    <button class="cta" data-act="pb101Pay">I’ve paid</button>`
+    : way === 'paypal' ? `<a class="cta pp102" href="https://www.paypal.com/paypalme/${encodeURIComponent(CONFIG.PAYPAL_ME)}/${o.usd}USD" target="_blank" rel="noopener">Pay ${fmtUsd102(o.usd)} with PayPal</a>
+    <p class="pay-note" style="text-align:left;margin:4px 0">PayPal opens in a new tab. You can pay with a PayPal account or a bank card, in your own currency. Then come back here.</p>
+    <label class="pb83-lab" for="pb101c">Transaction ID from your PayPal receipt</label>
+    <input id="pb101c" class="field-input pb83-code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="17 letters and numbers">
+    <button class="cta" data-act="pb101Pay">I’ve paid</button>`
+    : `<p class="pay-note" style="text-align:left;margin:2px 0 8px">Tell us how you would like to pay and we will reply with the details. ${esc(o.head)} starts once your payment arrives.</p>
+    ${mail ? `<a class="cta" href="mailto:${mail}?subject=${encodeURIComponent('Nuru payment: ' + o.head + ' (' + fmtUsd102(o.usd) + ')')}&body=${encodeURIComponent(`Hello Nuru,\n\nI would like to pay for: ${o.what}\nAmount: ${fmtUsd102(o.usd)}${loc ? ' (about ' + loc + ')' : ''}\nMy account: @${me()}\nMy country: ${S.user.country || ''}\n\nThank you`)}">Email us to pay</a>` : ''}`;
+  openSheet(`<div class="pb83 pb102"><div class="pb102-h"><b>${esc(o.head)}</b><span>${esc(o.what)}</span></div>
+    <div class="pb102-amt"><b>${fmtUsd102(o.usd)}</b>${way === 'mpesa' ? `<small>KSh ${kes.toLocaleString()} by M-Pesa</small>` : loc ? `<small>About ${esc(loc)}</small>` : ''}</div>
+    ${o.note ? `<p class="pay-note" style="margin:0 0 4px">${esc(o.note)}</p>` : ''}
+    <div class="pb102-lab">How would you like to pay?</div>
+    <div class="pb102-ways" role="radiogroup" aria-label="Payment method">${ways.map(([k, t, s]) => `<button class="pb102-way ${k === way ? 'on' : ''}" role="radio" aria-checked="${k === way}" data-act="pbWay102" data-w="${k}"><i aria-hidden="true"></i><span><b>${t}</b><small>${esc(s)}</small></span></button>`).join('')}</div>
+    <div class="pb102-panel">${panel}</div>
+    ${o.alt ? '<button class="cta ghost" data-act="plans101" style="margin-top:8px">See seller plans instead</button>' : ''}
+    <button class="pb83-later" data-act="closeSheet">Later</button></div>`);
+};
+A.pbWay102 = el => { P.pbWay102 = el.dataset.w; if (P.pb101) pbSheet101(P.pb101); };
+A.pb101Pay = () => {
+  const o = P.pb101; if (!o) return closeSheet();
+  const way = P.pbWay102 === 'paypal' ? 'paypal' : 'mpesa';
+  const code = ($('#pb101c')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (way === 'mpesa' && (!/^[A-Z0-9]{10}$/.test(code) || !/[A-Z]/.test(code) || !/\d/.test(code))) return toast('Enter the 10-character code from your M-Pesa SMS, e.g. TKL4X9ABCD');
+  if (way === 'paypal' && !/^[A-Z0-9]{17}$/.test(code)) return toast('Enter the 17-character transaction ID from your PayPal receipt');
+  if ((S.payReq83 || []).some(x => x.code === code)) return toast('You already used that code');
+  (S.payReq83 ||= []).unshift({id:'p' + uid(), payer:me(), name:S.user.name || me(), email:S.auth?.email || '', phone:S.seller?.phone || '', code, method:way,
+    amount:kesAmt101(o.usd), usd:o.usd, country:S.user.country || '', what:`${o.head}: ${o.what} · ${way === 'paypal' ? 'PayPal' : 'M-Pesa'}`, plan:o.plan, status:'pending', ts:Date.now()});
+  const shown = relist101(); promoApply101();
+  save(); closeSheet(); P.pb101 = null;
+  if (!NOREP102()) repaint();
+  try { shSync80(); } catch (e) {}
+  const k = o.plan.kind, pl = planNow101();
+  toast(k === 'plan101' ? `🎉 Thank you! You are on ${pl ? pl.name : 'your new plan'}${pl ? ' until ' + dShort97(pl.end) : ''}${shown ? ` · ${shown} item${shown > 1 ? 's' : ''} live` : ''}`
+    : k === 'item101' && o.plan.credit ? '🎉 Thank you! Now add your item' : k === 'item101' ? `🎉 Thank you! Your item ${shown ? 'is live' : 'is paid for'} until ${dShort97(itemEnd101(o.plan.listingId))}`
+    : k === 'promo101' ? '🎉 Thank you! Your promotion is on' : '🎉 Thank you! We have your payment');
+  if (typeof o.then === 'function') setTimeout(o.then, 250);
+};
+const NOREP102 = () => ['listform', 'form', 'eventform'].includes(cur()) || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || document.activeElement?.isContentEditable;
+
+/* prices on the plan and promotion cards: dollars only */
+const planPrice102 = p => p.usd ? `<b>${fmtUsd102(p.usd)}</b><small>a month</small>` : '<b>Free</b>';
+plansHTML101 = (prev => () => prev().replace(/<small>a month · KSh [\d,]+<\/small>/g, '<small>a month</small>'))(plansHTML101);
+A.plans101 = (el, e) => { e?.preventDefault?.();
+  openSheet(`<div class="pl101"><div class="sheet-title">Seller plans</div>
+    <p class="pl101-intro">Individual sellers list one item free for 14 days. Business plans keep many items in the shop for 30 days.</p>
+    ${plansHTML101()}
+    <div class="pl101-or"><b>No plan?</b> Each extra item costs ${fmtUsd102(ITEM_USD101)} and shows for 14 days.</div></div>`); };
+
+/* --- 3. pay first, then post --- */
+function cover102(){
+  const L = myLst88(), now = Date.now(), out = new Map();
+  if (exempt101() || legacy101()) { L.forEach(l => out.set(l.id, true)); return {out, spare:Infinity}; }
+  const pl = planNow101();
+  L.forEach((l, i) => out.set(l.id, (i === 0 && now < freeEnd97()) || !!(pl && i < pl.limit) || now < itemEnd101(l.id)));
+  const used = new Set(); let spare = 0;
+  myPays101('item101').filter(x => x.plan.credit).forEach(c => {
+    const l = L.find(l => !out.get(l.id) && !used.has(l.id) && (l.ts || 0) >= c.ts - 6e5);
+    if (l) { used.add(l.id); out.set(l.id, now < Math.max(c.ts, l.ts || 0) + ITEM_MS101); } else if (now < c.ts + ITEM_MS101) spare++;
+  });
+  return {out, spare};
+}
+feeNeeded88 = l => !!l && !cover102().out.get(l.id);
+/* may this seller start a new item right now? */
+function canAdd102(){
+  if (!S.seller || exempt101() || legacy101()) return true;
+  const n = myLst88().length, pl = planNow101();
+  return !n || !!(pl && n < pl.limit) || cover102().spare > 0;
+}
+A.newListing = (prev => (...a) => {
+  if (P.fee101go || canAdd102()) { P.fee101go = 1; return prev(...a); }
+  return usedSheet101(planNow101());
+})(A.newListing);
+usedSheet101 = function(pl){
+  P.fromUsed102 = Date.now();
+  openSheet(`<div class="fl101" role="dialog" aria-labelledby="fl101t"><div class="fl101-em" aria-hidden="true">🎉</div>
+    <b id="fl101t" class="fl101-t">${pl ? `You’ve used all ${pl.limit} listings in your plan!` : 'You’ve used your free listing!'}</b>
+    <p>Keep growing your shop and reaching more customers. Upgrade your plan or continue with a small listing fee to add your next item.</p>
+    <p class="fl101-s">Choose an option below to continue with a family selling! 🚀</p>
+    <button class="cta gold" data-act="plans101">Upgrade My Plan</button>
+    <button class="cta ghost fl101-fee" data-act="feeGo101">Continue with Listing Fee<small>${fmtUsd102(ITEM_USD101)} per item · shows for 14 days</small></button>
+    <button class="pb83-later" data-act="closeSheet">Not now</button></div>`);
+};
+/* the fee is paid first; the form opens straight after */
+A.feeGo101 = () => pbSheet101({head:'Listing fee', what:'Your next item shows in the shop for 14 days', usd:ITEM_USD101,
+  plan:{kind:'item101', credit:true, days:14}, note:'Pay now, then add your item.', alt:true,
+  then:() => { if (cur() === 'listform') return; P.fee101go = 1; A.newListing(); }});
+/* after choosing a plan from the free-listing message, go straight to the form */
+A.planPick101 = (prev => el => { const r = prev(el); const fromUsed = Date.now() - (P.fromUsed102 || 0) < 6e5; P.fromUsed102 = 0; if (fromUsed && P.pb101 && cur() !== 'listform' && S.seller) P.pb101.then = () => { if (canAdd102() && cur() !== 'listform') { P.fee101go = 1; A.newListing(); } }; return r; })(A.planPick101);
+/* the form cannot publish a new item that is not paid for: the message shows and the form keeps what was typed */
+A.submitListing = (prev => (...a) => {
+  const f = P.sell || {};
+  if (!f.id && S.seller && !canAdd102()) { try { lfSync(); } catch (e) {} return usedSheet101(planNow101()); }
+  return prev(...a);
+})(A.submitListing);
+fee88Sheet = (prev => id => { if (!id) return A.plans101(); return prev(id); })(fee88Sheet);
+/* My products card and the listing form: dollars only */
+planCard101 = (prev => () => prev().replace(/KSh \d[\d,]* \(\$0\.50\)/g, '$0.50').replace(/KSh \d[\d,]*/g, '$0.50'))(planCard101);
+R.listform = (prev => () => { let h = prev();
+  h = h.replace(/Listing fee: [^<]*? for 14 days/, 'Listing fee: $0.50 for 14 days').replace(/Pay [^<]*? \(about \$0\.50\) when you tap Publish, or /, 'Pay before you publish, or ');
+  return h; })(R.listform);
+R.product = (prev => () => prev().replace(/Pay \$?[\d.,]+ to show it for 14 days/, 'Pay $0.50 to show it for 14 days'))(R.product);
+
+/* --- 4. shop: My products at the top --- */
+R.shop = (prev => () => prev().replace('<div class="src-chips">', () => `<div class="src-chips"><button class="mine102" data-go="sell">${S.seller ? '📦 My products' : '🏪 Sell on Nuru'}</button>`))(R.shop);
+
+/* --- 5. prayers and thanksgiving, written like notes --- */
+R.form = (prev => () => {
+  const f = P.form; if (!f || !['prayers', 'thanks'].includes(f.list)) return prev();
+  const x = f.id ? S[f.list].find(i => i.id === f.id) : null, d = f.prefill || {}, kind = x?.kind || d.kind || VIEW.thanksTab || 'thanks';
+  const t = document.createElement('template'); t.innerHTML = prev();
+  const fb = t.content.querySelector('.form-body'); if (!fb) return t.innerHTML;
+  const title = fb.querySelector('#fTitle'); title.classList.remove('std-font');
+  if (f.list === 'thanks') title.setAttribute('placeholder', kind === 'testimony' ? 'What has God done?' : 'What are you thankful for?');
+  const kindSeg = fb.querySelector('#fKind'); if (kindSeg) kindSeg.outerHTML = `<div id="fKind" hidden><button class="on" data-v="${kind === 'testimony' ? 'testimony' : 'thanks'}"></button></div>`;
+  const rows = [...fb.querySelectorAll('.toggle-row')];
+  if (rows.length) { const box = document.createElement('div'); box.className = 'pr102-opts'; rows.forEach(r => box.appendChild(r)); fb.insertBefore(box, fb.firstChild); }
+  const ta = fb.querySelector('#fBody'); if (ta) { const w = document.createElement('div'); ta.replaceWith(w); w.outerHTML = notepadHTML(x, {...d, body:x?.body ?? d.body ?? ''}); }
+  const hd = t.content.querySelector('.profile-name'); if (hd && f.list === 'thanks') hd.textContent = `${x ? 'Edit' : 'Add'} ${kind === 'testimony' ? 'Testimony' : 'Thanksgiving'}`;
+  return t.innerHTML;
+})(R.form);
+/* every change carries a time, so the newest copy wins when two devices meet */
+A.formSave = (prev => (...a) => { const f = P.form, id = f?.id, n0 = f ? (S[f.list] || []).length : 0; const r = prev(...a);
+  const x = f && (id ? (S[f.list] || []).find(i => i.id === id) : ((S[f.list] || []).length > n0 ? S[f.list][0] : null)); if (x) { x.updated = Date.now(); save(); }
+  return r; })(A.formSave);
+
+/* --- 6. no data loss --- */
+try { navigator.storage?.persist?.(); } catch (e) {}                         // ask the phone not to clear Nuru's storage
+const BASE_KEY102 = () => 'nuru_base102:' + (S.auth?.cfid || '');
+const key102 = x => x && typeof x === 'object' ? (x.id != null ? 'i:' + x.id : 'h:' + cfHash(JSON.stringify(x))) : 'v:' + JSON.stringify(x);
+const when102 = x => x && typeof x === 'object' ? (+x.updated || +x.edited || +x.ts || +x.date || 0) : 0;
+function base102(){ try { return JSON.parse(localStorage.getItem(BASE_KEY102()) || 'null'); } catch (e) { return null; } }
+function setBase102(data){ const b = {}; for (const k of Object.keys(data)) if (Array.isArray(data[k])) b[k] = data[k].map(key102); try { localStorage.setItem(BASE_KEY102(), JSON.stringify(b)); } catch (e) {} }
+/* a three-way merge of lists: keep what either side added, drop what either side deleted since the last save, newest edit wins */
+function mergeArr102(L, R, b, preferLocal){
+  const bs = new Set(b || []), lm = new Map(L.map(x => [key102(x), x])), rm = new Map(R.map(x => [key102(x), x])), out = [];
+  for (const x of R) { const k = key102(x); if (!lm.has(k) && bs.has(k)) continue; if (!lm.has(k)) out.push(x); }     // added on the other device
+  for (const x of L) { const k = key102(x);
+    if (rm.has(k)) { const y = rm.get(k), a = when102(x), c = when102(y); out.push(JSON.stringify(x) === JSON.stringify(y) ? x : a > c ? x : c > a ? y : preferLocal ? x : y); }
+    else if (!bs.has(k)) out.push(x); }                                                                                 // added here
+  return out;
+}
+function merge102(local, remote, base, preferLocal){
+  const out = {...remote};
+  for (const k of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+    if (CF_SKIP.has(k)) continue;
+    const L = local[k], R = remote[k];
+    if (!(k in remote)) { out[k] = L; continue; }
+    if (!(k in local)) continue;
+    if (Array.isArray(L) && Array.isArray(R)) out[k] = mergeArr102(L, R, base ? base[k] : null, preferLocal);
+    else if (L && R && typeof L === 'object' && typeof R === 'object' && !Array.isArray(L) && !Array.isArray(R)) out[k] = preferLocal ? {...R, ...L} : {...L, ...R};
+    else out[k] = preferLocal ? L : R;
+  }
+  return out;
+}
+/* saving to the server: if another device saved first, merge both copies and save again (nothing is thrown away) */
+cfPush = async function(force){
+  if (frozen80 || !CF() || !S.auth?.token || cfBusy75) return; cfBusy75 = true;
+  try {
+    await cfExternalize();
+    let data = cfPayload(), h = cfHash(JSON.stringify(data)); const hk = 'nuru_cfh75:' + S.auth.cfid;
+    if (!force && localStorage.getItem(hk) === h) return;
+    const put = (v, d) => cfFetch('/state', {method:'PUT', headers:{'content-type':'application/json'}, body:JSON.stringify({base_version:v || 0, data:d})});
+    let r = await put(S.cfv75, data);
+    for (let tries = 0; r.status === 409 && tries < 3; tries++) {
+      const srv = await r.json(); if (!srv.data) { S.cfv75 = srv.version || 0; r = await put(S.cfv75, data); continue; }
+      const m = merge102(cfPayload(), srv.data, base102(), true);
+      for (const k of Object.keys(m)) S[k] = m[k];
+      S.cfv75 = srv.version; save(); data = cfPayload(); h = cfHash(JSON.stringify(data));
+      r = await put(S.cfv75, data);
+      if (!NOREP102()) { try { repaint(); } catch (e) {} }
+    }
+    if (r.status === 401) return cfExpired();
+    if (r.status === 422) { if (P.cf422 !== h) { P.cf422 = h; toast('Some changes were not saved: paid events and fundraising are for people aged 18 and over'); } return; }
+    if (r.status === 413) { if (!P.cf413) { P.cf413 = 1; toast('Your data is too big to back up. It is still safe on this phone. Remove some large photos from notes to back it up'); } return; }
+    if (r.ok) { const d = await r.json(); S.cfv75 = d.version; try { localStorage.setItem(hk, h); } catch (e) {} setBase102(data); save(); }
+  } catch (e) {} finally { cfBusy75 = false; }
+};
+/* signing in on a phone that already holds this account's notes: add them to the server copy instead of replacing them */
+cfAdopt = (prev => function(d, srv){
+  const b = base102();
+  if (b && d && d.data) { const local = cfPayload(), m = merge102(local, d.data, null, false); /* at sign-in nothing is ever dropped */ d = {...d, data:m}; P.mergedLogin102 = 1; }
+  else if (d && d.data) { try { localStorage.setItem(BASE_KEY102(), JSON.stringify(Object.fromEntries(Object.entries(d.data).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.map(key102)])))); } catch (e) {} }
+  return prev.call(this, d, srv);
+})(cfAdopt);
+/* if the phone's storage is full, say so instead of failing quietly */
+save = (prev => function(){
+  if (frozen80) return;
+  let ok = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { ok = false; }
+  if (!ok) { if (!save.warned102) { save.warned102 = 1; toast('This phone’s storage for Nuru is full. Connect to the internet so photos move online and your work is backed up'); } try { cfPush(true); } catch (e) {} }
+  else save.warned102 = 0;
+  return prev.apply(this, arguments);
+})(save);
+/* bring back a daily backup: it is added to what you have now, nothing is removed */
+A.backups102 = async () => {
+  if (!CF() || !S.auth?.token) return toast('Sign in to use backups');
+  openSheet('<div class="sheet-title">Restore from a backup</div><p class="pl101-intro">Loading…</p>');
+  try { const r = await cfFetch('/state/backups'); const d = await r.json(); const list = d.backups || [];
+    openSheet(`<div class="sheet-title">Restore from a backup</div><p class="pl101-intro">Nuru keeps copies of your notes, prayers and other work: one each hour for the last 6 hours, and one each day for the last 4 days. Restoring adds anything missing back; nothing you have now is removed.</p>
+      ${list.length ? list.map(b => `<button class="sheet-row" data-act="restore102" data-s="${b.slot}"><span><b>${new Date(b.ts).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'short'})}</b><span class="sub">Saved at ${new Date(b.ts).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})}</span></span>${ic('right')}</button>`).join('') : '<p class="pay-note">No backups yet. Nuru makes the first one the next time your work is saved on another day.</p>'}`);
+  } catch (e) { toast('No connection. Try again when you are online'); closeSheet(); }
+};
+A.restore102 = async el => {
+  try { const r = await cfFetch('/state/backup?slot=' + el.dataset.s); if (!r.ok) throw 0; const d = await r.json();
+    const before = JSON.stringify(cfPayload()), m = merge102(cfPayload(), d.data || {}, null, true);
+    for (const k of Object.keys(m)) S[k] = m[k];
+    save(); closeSheet(); repaint(); cfPush(true);
+    toast(JSON.stringify(cfPayload()) === before ? 'Everything in that backup is already here' : 'Restored. Missing items are back');
+  } catch (e) { toast('Could not restore. Try again'); }
+};
+const bkRow102 = () => `<button class="settings-item" data-act="backups102"><span>${ic('download')} Restore from a backup<small class="si-sub">Bring back notes, prayers and other work from the last few days</small></span><span class="chev">${ic('right')}</span></button>`;
+R.policies = (prev => () => prev().replace('<button class="settings-item" data-act="dataDownload">', () => bkRow102() + '<button class="settings-item" data-act="dataDownload">'))(R.policies);
+R.settings = (prev => () => prev().replace('<div class="section-title">Data</div>', () => '<div class="section-title">Data</div><div class="settings-group">' + bkRow102() + '</div>'))(R.settings);
+
+/* every other payment in the app (gifts, themes, post promotions) uses the same international payment sheet */
+payFlow = (prev => function(title, amount, done, plan){
+  if (!(+amount > 0)) return prev.apply(this, arguments);
+  const pl = {...(plan || {}), kind:plan && plan.kind && plan.kind !== 'tier' ? plan.kind : 'other', title};
+  pbSheet101({head:String(title).split(' · ')[0].split(',')[0], what:title, usd:Math.round(amount * 100) / 100, plan:pl,
+    then:() => { try { if (typeof done === 'function') done(); try { attach65(); } catch (e) {} (S.payments ||= []).unshift({id:uid(), what:title, usd:amount, method:'recorded', ts:Date.now()}); save(); } catch (e) {} if (!NOREP102()) repaint(); }});
+})(payFlow);
 /* ---------- boot ---------- */
 
 applyLook();
