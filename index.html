@@ -3166,7 +3166,12 @@ body:has(#verseSheet.show) #inst85{display:none!important}
 .shop-head .header-icons .icon-btn{width:38px;height:38px}
 .shop-head .deliver-to{flex-wrap:wrap;row-gap:2px;line-height:1.35;min-width:0}
 .shop-head .deliver-to button{white-space:nowrap}
-.src-chips,.cats{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}
+.cats{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}
+/* the tabs under the categories always fit the screen: they wrap onto a second line on small phones instead of running off the edge */
+.src-chips{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible!important;gap:7px!important;padding-right:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+.src-chips>button{margin:0!important;min-width:0;width:100%;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px!important;padding-right:6px!important}
+@media (min-width:600px){.src-chips{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.shop-head .deliver-to .dl102{margin-right:6px}
 .promo-slide h3{overflow-wrap:anywhere}
 @media (max-width:360px){
   .shop-head .search-wrap input::placeholder{font-size:12px}
@@ -9810,7 +9815,7 @@ R.shop = () => {
   const browsing = VIEW.cat === 'all' && VIEW.src === 'all' && !q && !VIEW.near;
   const byLvl = k => all.filter(p => lvlOf(p) === k).sort((a, b) => (isPromoted(b) - isPromoted(a)) || (b.ts || 0) - (a.ts || 0));
   const saved = all.filter(p => S.wish.includes(p.id)), seen = (S.recentL || []).map(id => all.find(p => p.id === id)).filter(Boolean);
-  const locLine = S.loc.lat != null ? `${ic('pinMap')} Showing distances from your location · <button data-act="shareLoc" data-why="shop">Update</button>`
+  const locLine = S.loc.lat != null ? `${ic('pinMap')} <span class="dl102">Near you</span><button data-act="shareLoc" data-why="shop">Change location</button>`
     : S.loc.county ? `${ic('pinMap')} ${esc(S.loc.town ? S.loc.town + ', ' : '')}${esc(S.loc.county)} · <button data-act="shareLoc" data-why="shop">Use my exact location</button>`
     : `${ic('pinMap')} <button data-act="shareLoc" data-why="shop">Share your location</button> to see items near you`;
   const head = q ? `Results for “${esc(VIEW.shopQ)}”` : VIEW.near ? 'Nearest to you' : VIEW.src !== 'all' ? LVLS.find(x => x[0] === VIEW.src)[1] : VIEW.cat !== 'all' ? catLabel(VIEW.cat)[1] : 'All listings';
@@ -11712,7 +11717,7 @@ A.evCsv = (prev => el => {
   }
   const sw = CONFIG.SW_URL;
   if (sw && 'serviceWorker' in navigator && !window.Capacitor && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
-    addEventListener('load', () => navigator.serviceWorker.register(sw).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register(sw, {updateViaCache:'none'}).catch(() => {}));
 })();
 
 /* =====================================================================
@@ -13475,7 +13480,7 @@ async function shSync80(){
       if (!d.more) break;
     }
     if (frozen80) return;
-    shSave80(st); save();
+    shSave80(st); shQuiet80 = true; try { save(); } finally { shQuiet80 = false; }   // saving what came from the server does not start another sync
     if (changed) shRepaint80();
   } catch (e) {} finally { shBusy80 = false; }
 }
@@ -13493,7 +13498,8 @@ function shStart80(){
   shSync80();
 }
 /* soon after any change: send it */
-save = (prev => function(){ if (frozen80) return; const r = prev.apply(this, arguments); if (CF() && S.auth?.token && shTimer80) { clearTimeout(shSoon80); shSoon80 = setTimeout(shSync80, 1500); } return r; })(save);
+let shQuiet80 = false;
+save = (prev => function(){ if (frozen80) return; const r = prev.apply(this, arguments); if (CF() && S.auth?.token && shTimer80 && !shQuiet80) { clearTimeout(shSoon80); shSoon80 = setTimeout(shSync80, 1500); } return r; })(save);
 /* a person's own saved copy holds only their own things; everyone else's come from the shared store */
 cfPayload = (prev => (o = S) => {
   const d = prev(o), m = (o.user || {}).handle;
@@ -15242,7 +15248,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 105;
+const NURU_BUILD = 107;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -15720,7 +15726,16 @@ R.listform = (prev => () => { let h = prev();
 R.product = (prev => () => prev().replace(/Pay \$?[\d.,]+ to show it for 14 days/, 'Pay $0.50 to show it for 14 days'))(R.product);
 
 /* --- 4. shop: My products at the top --- */
-R.shop = (prev => () => prev().replace('<div class="src-chips">', () => `<div class="src-chips"><button class="mine102" data-go="sell">${S.seller ? '📦 My products' : '🏪 Sell on Nuru'}</button>`))(R.shop);
+/* v102b: "My products" is the last tab in the row at the top of the shop (All, Community, Sellers, Shops, ... My products) */
+R.shop = (prev => () => { const t = document.createElement('template'); t.innerHTML = prev();
+  if (S.seller) t.content.querySelector('.sell-banner')?.remove();                     // sellers already sell: no need to invite them
+  const row = t.content.querySelector('.src-chips'); if (row) row.insertAdjacentHTML('beforeend', '<button class="mine102" data-go="sell">My products</button>');
+  return t.innerHTML; })(R.shop);
+/* the plus adds a product straight away; My products lives in the top row */
+shopFab65 = function(){
+  return S.seller ? `<div class="fab-dock" id="shopFab"><button class="fab" data-act="newListing" aria-label="Add a product"></button></div>`
+    : `<div class="fab-dock" id="shopFab"><button class="fab" data-go="sell" aria-label="Register to be a seller"></button></div>`;
+};
 
 /* --- 5. prayers and thanksgiving, written like notes --- */
 R.form = (prev => () => {
@@ -15837,6 +15852,65 @@ payFlow = (prev => function(title, amount, done, plan){
   pbSheet101({head:String(title).split(' · ')[0].split(',')[0], what:title, usd:Math.round(amount * 100) / 100, plan:pl,
     then:() => { try { if (typeof done === 'function') done(); try { attach65(); } catch (e) {} (S.payments ||= []).unshift({id:uid(), what:title, usd:amount, method:'recorded', ts:Date.now()}); save(); } catch (e) {} if (!NOREP102()) repaint(); }});
 })(payFlow);
+/* the phone also asks for the newest version each time Nuru is opened again; the helper then reloads it by itself */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker?.getRegistration().then(r => r && r.update()).catch(() => {}); });
+setInterval(() => navigator.serviceWorker?.getRegistration().then(r => r && r.update()).catch(() => {}), 30 * 6e4);
+/* the very old "new version" bar can never appear: if any old timer adds it, it is removed at once */
+new MutationObserver(() => { const b = document.getElementById('upd92'); if (b) b.remove(); }).observe(document.body, {childList:true});
+/* =====================================================================
+   v102c — progress is never lost: not on start-up, not after an update, not when two devices meet
+   ===================================================================== */
+/* progress (reading plan, XP, levels, badges) only ever goes forward when copies are combined.
+   The one exception is "Reset study levels", which stamps the time so the reset wins everywhere. */
+const PROG102 = ['plan', 'badges'];
+function fwd102(a, b){
+  if (a === undefined) return b; if (b === undefined) return a;
+  if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+  if (Array.isArray(a) && Array.isArray(b)) { const seen = new Set(), out = []; for (const x of [...a, ...b]) { const k = JSON.stringify(x); if (!seen.has(k)) { seen.add(k); out.push(x); } } return out; }
+  if (a && b && typeof a === 'object' && typeof b === 'object') { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = fwd102(a[k], b[k]); return o; }
+  if (a === null || a === false || a === '') return b;
+  return a;
+}
+function keepProgress102(out, x, y){
+  const ra = +(x.plan?.resetAt || 0), rb = +(y.plan?.resetAt || 0);
+  if (ra !== rb) { const w = ra > rb ? x : y; out.plan = w.plan; out.badges = w.badges; return out; }   // a deliberate reset wins
+  for (const k of PROG102) if (x[k] || y[k]) out[k] = fwd102(x[k], y[k]);
+  if ((+x.streak || 0) || (+y.streak || 0)) out.streak = Math.max(+x.streak || 0, +y.streak || 0);
+  return out;
+}
+merge102 = (prev => (local, remote, base, preferLocal) => keepProgress102(prev(local, remote, base, preferLocal), local, remote))(merge102);
+A.doResetLevels = () => { S.plan = {day:1, done:[], read:{}, insight:{}, lvlXp:{}, xp:0, log:[], chSeen:{}, pread:{}, pSeen:{}, lastDone:null, resetAt:Date.now()}; S.badges = {}; save(); closeSheet(); stack = ['home']; show(true); toast('Study levels reset. Start again from Day 1'); };
+/* opening the app (also right after an update): changes this phone has not sent yet are kept and sent, never replaced by the server's older copy */
+cfPull = async function(srv){
+  try {
+    const r = await cfFetch('/state'); if (!r.ok) return; const d = await r.json();
+    if (!d.data) { S.cfv75 = d.version || 0; save(); return cfPush(true); }                 // new account: save this device's copy
+    const local = cfPayload(), lh = cfHash(JSON.stringify(local));
+    if (lh === cfHash(JSON.stringify(d.data))) { S.cfv75 = d.version; return save(); }
+    const synced = localStorage.getItem('nuru_cfh75:' + S.auth.cfid);
+    if (!synced) return cfAdopt(d, srv);                                                      // first sign-in on this phone
+    const dirty = synced !== lh;                                                              // this phone has changes the server has not seen
+    const m = merge102(local, d.data, base102(), dirty);                                      // combine both copies: nothing is thrown away
+    for (const k of Object.keys(m)) S[k] = m[k];
+    S.cfv75 = d.version; save();
+    const now = cfPayload();
+    if (cfHash(JSON.stringify(now)) === cfHash(JSON.stringify(d.data))) { try { localStorage.setItem('nuru_cfh75:' + S.auth.cfid, cfHash(JSON.stringify(now))); } catch (e) {} setBase102(now); }
+    else cfPush(true);
+    if (!NOREP102()) { try { repaint(); } catch (e) {} }
+  } catch (e) {}
+};
+/* even when the server's copy is taken as it is, progress on this phone is kept */
+cfAdopt = (prev => function(d, srv){ if (d && d.data) d = {...d, data:keepProgress102({...d.data}, cfPayload(), d.data)}; return prev.call(this, d, srv); })(cfAdopt);
+/* each time Nuru opens or comes back to the screen, it picks up changes made on your other devices */
+let cfPulled102 = 0;
+const cfPullSoon102 = () => { if (!CF() || !S.auth?.token || frozen80 || Date.now() - cfPulled102 < 60000) return; cfPulled102 = Date.now(); cfPull(); };
+setTimeout(cfPullSoon102, 3000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cfPullSoon102(); });
+/* a slow photo upload can never stop the saving */
+cfExternalize = (prev => function(){ return Promise.race([prev.apply(this, arguments), new Promise(r => setTimeout(() => r(false), 15000))]); })(cfExternalize);
+/* save to the server a few seconds after each change too, not only every 20 seconds */
+let cfSoon102 = 0;
+save = (prev => function(){ const r = prev.apply(this, arguments); if (CF() && S.auth?.token && !frozen80) { clearTimeout(cfSoon102); cfSoon102 = setTimeout(() => cfPush(), 4000); } return r; })(save);
 /* ---------- boot ---------- */
 
 applyLook();
