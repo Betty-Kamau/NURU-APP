@@ -2,7 +2,7 @@
    The server's /api is never cached. The saved Bible (cache "nuru-bible") is kept across updates.
    Updates are automatic, like WhatsApp: the phone checks this file by itself. When a new version is uploaded,
    the new helper takes over at once and reloads any open Nuru page with the new files. Nobody taps "Update". */
-const CACHE = 'nuru-b111', KEEP = ['nuru-bible'];
+const CACHE = 'nuru-b113', KEEP = ['nuru-bible'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll([new Request('/', {cache:'no-store'}), '/manifest.webmanifest', '/icon-192.png'])).catch(() => {})); });
 self.addEventListener('activate', e => {
   const ready = (async () => {

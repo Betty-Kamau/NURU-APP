@@ -3211,6 +3211,10 @@ body:has(#verseSheet.show) #inst85{display:none!important}
 .ef102-prev{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--violet) 7%,var(--card));font-size:13px;line-height:1.4;color:var(--ink)}
 .ef102-prev svg{flex:0 0 auto;width:16px;height:16px;margin-top:1px}
 .ef102-hint{display:block;margin:6px 2px 0;font-size:12px;color:var(--muted)}
+.ec-more102{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:-8px -8px -8px 2px;border-radius:50%;background:transparent;color:var(--muted);flex:0 0 auto}
+.ec-more102:hover,.ec-more102:focus-visible{background:color-mix(in srgb,var(--violet) 10%,transparent);color:var(--ink)}
+.ec-more102 svg{width:18px;height:18px}
+.selecting .ec-more102{visibility:hidden}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15276,7 +15280,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 111;
+const NURU_BUILD = 113;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -16268,6 +16272,71 @@ document.addEventListener('input', e => {
 R.event = (prev => () => { let h = prev(); const e = evById(P.eid), pl = e && platOf102(e.platform || guessPlat102(e.onlineLink));
   if (!pl) return h;
   return h.replace('>Join link ↗<', () => `>Join on ${pl[1]} ↗<`).replace(/(Also online\. |Online event\. )/, m => m.replace('. ', ` · ${pl[1]}. `)); })(R.event);
+/* =====================================================================
+   v102g — Prayers and Thanksgiving work exactly like Notes: long-press a card to select it,
+   then ⋮ holds the extra actions (share to the community, mark as answered, copy, share, make a copy).
+   ===================================================================== */
+A.selMore = (prev => () => { prev();
+  if (!sel || !['prayers', 'thanks'].includes(sel.list)) return;
+  const items = selItems(), allPub = items.length && items.every(i => i.public);
+  $('#gsheetBody')?.insertAdjacentHTML('beforeend', `<button class="sheet-row" data-act="selPub102">${ic('users')}${allPub ? 'Stop sharing to the community' : 'Share to the community'}</button>`);
+})(A.selMore);
+A.selPub102 = () => {
+  closeSheet(); const items = selItems(), on = !items.every(i => i.public);
+  items.forEach(x => { x.public = on;
+    if (sel.list === 'prayers') { syncPrayerPost(x); const p = S.posts.find(p => p.prayerOf === x.id); if (p) p.kind = 'prayer'; }
+    else syncThanksPost102(x); });
+  finishSel(on ? 'Shared {n} to the community' : 'Stopped sharing {n}');
+};
+/* the same hint as Notes */
+['prayer', 'thanks'].forEach(scr => { R[scr] = (prev => () => { const h = prev(); if (VIEW.arch[scr] || /empty-state/.test(h)) return h;
+  const t = document.createElement('template'); t.innerHTML = h; t.content.querySelector('.body.lp-list')?.insertAdjacentHTML('beforeend', '<div class="entry-date-subtle" style="text-align:center;margin-top:4px">Long-press a card to select it</div>'); return t.innerHTML; })(R[scr]); });
+/* =====================================================================
+   v102h — a ⋮ on every prayer, thanksgiving and testimony card: tap it for all the actions, no long-press needed
+   ===================================================================== */
+const MORE102 = ['prayers', 'thanks'];
+itemCard = (prev => function(list, x){ const h = prev(list, x);
+  if (!MORE102.includes(list) || !x) return h;
+  return h.replace('<div class="entry-flags">', () => `<div class="entry-flags"><button class="ec-more102" data-act="itemMore102" data-list="${list}" data-id="${x.id}" aria-label="More options for ${esc(x.title || 'this entry')}">${ic('moreV')}</button>`);
+})(itemCard);
+A.itemMore102 = el => {
+  const list = el.dataset.list, x = S[list]?.find(i => i.id === el.dataset.id); if (!x) return;
+  P.more102 = {list, id:x.id};
+  const row = (a, icon, label) => `<button class="sheet-row" data-act="im102" data-a="${a}">${ic(icon)}${label}</button>`;
+  openSheet(`<div class="sheet-title">${esc(clip(x.title || 'Entry', 50))}</div>
+    ${row('open', 'edit', 'Open and edit')}
+    ${row('selCopy', 'copy', 'Copy text')}
+    ${row('selShare', 'share', 'Share')}
+    ${row('selDup', 'plus', 'Make a copy')}
+    ${row('selPin', 'pin', x.pinned ? 'Unpin' : 'Pin to the top')}
+    ${row('selSave', 'star', x.saved ? 'Remove from saved' : 'Save')}
+    ${list === 'prayers' ? row('selAnswered', 'check', x.answered ? 'Answered ✓' : 'Mark as answered') : ''}
+    ${row('selPub102', 'users', x.public ? 'Stop sharing to the community' : 'Share to the community')}
+    ${row('selArchive', 'archive', x.archived ? 'Move out of the archive' : 'Archive')}
+    <button class="sheet-row danger" data-act="im102" data-a="selDelete">${ic('trash')}Delete</button>`);
+};
+A.im102 = el => {
+  const m = P.more102, a = el.dataset.a; if (!m) return closeSheet();
+  if (a === 'open') { closeSheet(); return A.openItem({dataset:{list:m.list, id:m.id}}); }
+  if (a === 'selAnswered') { const x = S[m.list].find(i => i.id === m.id); if (x?.answered) { closeSheet(); return toast('Already marked as answered'); } }
+  sel = {list:m.list, ids:new Set([m.id])};
+  closeSheet(); setTimeout(() => { try { A[a](); } catch (e) { exitSelect(true); } }, 0);
+};
+/* inside an open prayer, thanksgiving or testimony, the ⋮ at the top has the same actions */
+A.fMore102 = () => {
+  const f = P.form, on = $('#fPublic')?.classList.contains('on'), x = f.id ? S[f.list].find(i => i.id === f.id) : null;
+  const what = f.list === 'prayers' ? 'prayer request' : ($('#fKind .on')?.dataset.v === 'testimony' ? 'testimony' : 'thanksgiving');
+  openSheet(`<div class="sheet-title">Options</div>
+    <button class="sheet-row" data-act="fShare102">${ic('users')}<span>${on ? 'Stop sharing to the community' : 'Share to the community'}<span class="sub">${on ? 'It will stay private when you save' : 'Others can see this ' + what + (f.list === 'prayers' ? ' and pray with you' : ' and rejoice with you')}</span></span></button>
+    <button class="sheet-row" data-act="fCopy102">${ic('copy')}Copy text</button>
+    <button class="sheet-row" data-act="fSend102">${ic('share')}Share</button>
+    ${f.list === 'prayers' && $('#fAnswered') ? `<button class="sheet-row" data-act="fAns102">${ic('check')}${$('#fAnswered').classList.contains('on') ? 'Mark as not answered' : 'Mark as answered'}</button>` : ''}
+    ${x ? `<button class="sheet-row danger" data-act="fDel102">${ic('trash')}Delete</button>` : ''}`);
+};
+const fText102 = () => [$('#fTitle')?.value.trim(), ($('#fRich') ? $('#fRich').innerText : $('#fBody')?.value || '').trim()].filter(Boolean).join('\n');
+A.fCopy102 = () => { closeSheet(); const t = fText102(); if (!t) return toast('Nothing to copy yet'); copyText(t, 'Copied'); };
+A.fSend102 = () => { closeSheet(); const t = fText102(); if (!t) return toast('Write something first'); shareText(t); };
+A.fAns102 = () => { closeSheet(); const s = $('#fAnswered'); s.classList.toggle('on'); toast(s.classList.contains('on') ? 'Marked as answered. Save to keep it' : 'Marked as not answered'); };
 /* ---------- boot ---------- */
 
 applyLook();
