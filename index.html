@@ -3183,6 +3183,34 @@ body:has(#verseSheet.show) #inst85{display:none!important}
 .pr102-opts{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:2px 12px;margin-bottom:6px}
 .pr102-opts .toggle-row{margin:0;padding:9px 0;border:0;background:none;font-size:13.5px}
 .pr102-opts .toggle-row+.toggle-row{border-top:1px solid var(--line)}
+/* automatic payments */
+.ps102-wait{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--violet) 8%,var(--card));border:1px solid var(--line)}
+.ps102-wait b{display:block;font-size:14.5px}
+.ps102-wait small{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:2px}
+.ps102-spin{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:3px solid color-mix(in srgb,var(--violet) 25%,transparent);border-top-color:var(--violet);animation:ps102 1s linear infinite}
+@keyframes ps102{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ps102-spin{animation-duration:3s}}
+/* thanksgiving: a short note */
+.th102{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px 22px}
+.th102 textarea{width:100%;border:0;background:transparent;resize:none;font:inherit;font-size:15px;line-height:1.55;color:var(--ink);outline:none;min-height:96px}
+.th102-n{position:absolute;right:12px;bottom:6px;font-size:11px;color:var(--muted)}
+.fm102{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:inherit;background:transparent}
+/* the event form */
+.ef102-card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px 14px 12px;margin:0 0 12px;box-shadow:0 1px 2px rgba(20,10,60,.04)}
+.ef102-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px}
+.ef102-h svg{width:18px;height:18px;color:var(--violet)}
+.dark-mode .ef102-h svg{color:var(--gold)}
+.ef102-card .field-label{margin:12px 2px 6px!important}
+.ef102-card .field{margin:0!important;width:100%;max-width:100%;box-sizing:border-box;min-width:0}
+.ef102-card .ef-2>div{min-width:0}
+@media (max-width:480px){.ef102-card .ef-2.ef102-when{grid-template-columns:1fr}}
+.ef102-card .seg{margin:0}
+.ef102-card .ef-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:360px){.ef102-card .ef-2{grid-template-columns:1fr}}
+.ef102-card .field-label small{font-weight:500;color:var(--muted)}
+.ef102-prev{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--violet) 7%,var(--card));font-size:13px;line-height:1.4;color:var(--ink)}
+.ef102-prev svg{flex:0 0 auto;width:16px;height:16px;margin-top:1px}
+.ef102-hint{display:block;margin:6px 2px 0;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -5768,7 +5796,7 @@ A.memDone = () => {
    can edit group info (admins only or every member).
    ===================================================================== */
 const KINDS = {
-  general:['💬','Reflection','#8B84A6'], testimony:['🙌','Testimony','#C88623'], prayer:['🙏','Prayer request','#7661B6'],
+  general:['💬','Reflection','#8B84A6'], testimony:['🙌','Testimony','#C88623'], thanks:['🎉','Thanksgiving','#B5651D'], prayer:['🙏','Prayer request','#7661B6'],
   encouragement:['🌻','Encouragement','#2E7D32'], verse:['📖','Scripture','#32688A'], event:['📅','Event','#E4667C'],
 };
 const G_CATS = [['bible','📖','Bible study'],['prayer','🙏','Prayer'],['youth','🔥','Youth & young adults'],['women','🌸','Women'],['men','🛡️','Men'],
@@ -5784,7 +5812,7 @@ VIEW.fTab = 'feed'; VIEW.fFilter = 'all'; VIEW.fFeed = 'foryou'; VIEW.gCat = '';
   S.posts.forEach(p => {
     p.praying ??= 0;
     if (!p.kind) p.kind = /join us|saturday|tonight at|register|#youth/i.test(p.text) ? 'event' : /#prayerrequest|pray for|prayer request/i.test(p.text) ? 'prayer'
-      : /#testimony|thankful|answered prayer/i.test(p.text) ? 'testimony' : p.verse ? 'verse' : 'general';
+      : /#thanksgiving|thankful|grateful/i.test(p.text) ? 'thanks' : /#testimony|answered prayer/i.test(p.text) ? 'testimony' : p.verse ? 'verse' : 'general';
   });
   save();
 })();
@@ -5850,7 +5878,7 @@ R.community = () => {
     </div>`;
   }
   const f = VIEW.fFilter === 'following' ? 'all' : VIEW.fFilter, ft = VIEW.fFeed || 'foryou';
-  let posts = S.posts.filter(inFeed).filter(p => ft === 'all' ? ['prayer','testimony','encouragement'].includes(p.kind) : true);   /* v4.1: All posts = prayer + testimonies + encouragement */
+  let posts = S.posts.filter(inFeed).filter(p => ft === 'all' ? ['prayer','testimony','thanks','encouragement'].includes(p.kind) : true);   /* v4.1: All posts = prayer + testimonies + encouragement */
   if (f !== 'all' && ft === 'all') posts = posts.filter(p => p.kind === f);
   posts.sort((a,b)=>b.ts-a.ts);
   posts = [...posts.filter(isPromoted), ...posts.filter(p => !isPromoted(p))];
@@ -5864,7 +5892,7 @@ R.community = () => {
   const prayers = S.posts.filter(p => inFeed(p) && p.kind === 'prayer').sort((a,b)=>b.ts-a.ts).slice(0,8);
   return head + `<div class="f-pinned">
     <div class="f-tabs" role="tablist">${[['foryou','For You'],['following','Following'],['all','All posts']].map(([k,l])=>`<button role="tab" aria-selected="${ft===k}" class="${ft===k?'on':''}" data-act="fFeed" data-t="${k}">${l}</button>`).join('')}</div>
-    <div class="f-chips" ${ft!=='all'?'hidden':''}>${[['all','All'],['testimony','🙌 Testimonies'],['prayer','🙏 Prayer'],['encouragement','🌻 Encouragement']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="fFilter" data-f="${k}">${l}</button>`).join('')}</div>
+    <div class="f-chips" ${ft!=='all'?'hidden':''}>${[['all','All'],['testimony','🙌 Testimonies'],['thanks','🎉 Thanksgiving'],['prayer','🙏 Prayer'],['encouragement','🌻 Encouragement']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="fFilter" data-f="${k}">${l}</button>`).join('')}</div>
   </div>
   <div class="body f-body">
     ${false && prayers.length ? `<div class="f-sec"><b>🤲 Praying together</b><small>${prayers.reduce((a,p)=>a+(p.praying||0),0)} prayers offered</small></div>
@@ -7155,7 +7183,7 @@ function evBody(){
           <div class="ev-rail">${near.slice(0, 8).map(e => evCard(e, true)).join('')}</div></div>`
       : (S.loc.county || S.loc.lat != null)
         ? `<div class="card ev-locate">${ic('pinMap')}<span><b>Nothing close to you yet</b><small>No upcoming events within 60 km. Organise one, or browse the online events below.</small></span><button class="outline-btn" data-act="evNew">Organise</button></div>`
-        : `<button class="card ev-locate" data-act="evLocation">${ic('pinMap')}<span><b>Find events close to you</b><small>Choose your county or share your location once. It stays on this device and is only used to suggest nearby events.</small></span>${ic('right')}</button>`;
+        : `<button class="card ev-locate" data-act="evLocation">${ic('pinMap')}<span><b>Find events close to you</b><small>Choose your country and city, or share your location once. It stays on this device and is only used to suggest nearby events.</small></span>${ic('right')}</button>`;
     body = `${typeof evPromo78 === 'function' ? evPromo78() : ''}${nearBlock}
       ${rail('Featured', all.filter(e => (e.featured || e.featUntil > Date.now()) && !nearIds.has(e.id)))}
       ${rail('Happening today', today)}${rail('This week', week)}
@@ -7207,10 +7235,10 @@ A.evLocation = () => openSheet(`<div class="sheet-title">Your location</div>
   <button class="cta" style="margin-top:10px" data-act="evSetCounty">Save</button>
   ${S.loc.county || S.loc.lat != null ? `<button class="sheet-row danger" data-act="evClearLoc">${ic('x')}Forget my location</button>` : ''}`);
 A.evGeo = () => {
-  if (!navigator.geolocation) return toast('Location is not available here. Choose a county instead.');
+  if (!navigator.geolocation) return toast('Location is not available here. Choose your country and city instead.');
   toast('Asking for your location…');
   navigator.geolocation.getCurrentPosition(p => { S.loc = {lat:+p.coords.latitude.toFixed(3), lng:+p.coords.longitude.toFixed(3), label:'Near you', source:'device'}; save(); closeSheet(); repaint(); toast('Showing events near you'); },
-    () => toast('Location permission was not given. Choose your county instead.'), {timeout:10000, maximumAge:6e5});
+    () => toast('Location permission was not given. Choose your country and city instead.'), {timeout:10000, maximumAge:6e5});
 };
 A.evSetCounty = () => { const c = $('#evCounty').value; if (!c) return toast('Choose a county'); S.loc = {county:c, town:$('#evTown').value.trim(), source:'manual'}; VIEW.ev.near = false; save(); closeSheet(); repaint(); };
 A.evClearLoc = () => { S.loc = {}; VIEW.ev.dist = ''; save(); closeSheet(); repaint(); };
@@ -9981,12 +10009,12 @@ S.privacy ||= {};
 S.privacy.location ??= true;
 function askLocation(why, done){
   if (S.privacy.location === false) { toast('Location sharing is off. Turn it on in Settings → Privacy'); return; }
-  if (!navigator.geolocation) { toast('Location is not available on this device. Choose your county in Events instead.'); return; }
+  if (!navigator.geolocation) { toast('Location is not available on this device. Choose your country and city in Events instead.'); return; }
   toast('Asking for your location…');
   navigator.geolocation.getCurrentPosition(p => {
     S.loc = {...S.loc, lat:+p.coords.latitude.toFixed(3), lng:+p.coords.longitude.toFixed(3), label:'Near you', source:'device', at:Date.now()}; save();
     toast(why === 'shop' ? 'Showing items near you' : why === 'events' ? 'Showing events near you' : 'Location shared'); done ? done() : repaint();
-  }, () => toast('Location permission was not given. You can choose a county instead.'), {timeout:10000, maximumAge:6e5});
+  }, () => toast('Location permission was not given. You can choose your country and city instead.'), {timeout:10000, maximumAge:6e5});
 }
 A.shareLoc = el => askLocation(el?.dataset?.why);
 A.forgetLoc = () => { S.loc = {}; save(); repaint(); toast('Location forgotten'); };
@@ -15248,7 +15276,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 108;
+const NURU_BUILD = 111;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -15294,7 +15322,7 @@ const plan101 = id => PLANS101.find(p => p.id === id);
 const kesAmt101 = u => Math.ceil(kesOf(u));
 const usdTxt101 = u => '$' + (Math.round(u * 100) / 100).toFixed(u % 1 ? 2 : 0);
 const payMail101 = () => esc((CONFIG.ADMIN_EMAILS || [])[0] || '');
-const okPay101 = x => x && x.payer === me() && x.status !== 'rejected' && x.status !== 'duplicate';
+const okPay101 = x => x && x.payer === me() && x.status !== 'rejected' && x.status !== 'awaiting' && x.status !== 'failed' && x.status !== 'duplicate';
 const myPays101 = kind => (S.payReq83 || []).filter(x => okPay101(x) && x.plan?.kind === kind).sort((a, b) => a.ts - b.ts);
 function planNow101(){
   let end = 0, tier = null;
@@ -15610,7 +15638,7 @@ function localAmt102(usdV){
 
 /* --- 2. the payment sheet --- */
 const isKE102 = () => (S.user.country || CONFIG.HOME_COUNTRY) === 'KE';
-const payWays102 = () => [['mpesa', 'M-Pesa', isKE102() ? 'Lipa na M-Pesa · Pay Bill' : 'For phones registered in Kenya'],
+let payWays102 = () => [['mpesa', 'M-Pesa', isKE102() ? 'Lipa na M-Pesa · Pay Bill' : 'For phones registered in Kenya'],
   ...(CONFIG.PAYPAL_ME ? [['paypal', 'PayPal or card', 'Pay in your own currency']] : []),
   ['other', 'Another way', 'Bank transfer or mobile money: we help you by email']];
 pbSheet101 = function(o){
@@ -15911,6 +15939,335 @@ cfExternalize = (prev => function(){ return Promise.race([prev.apply(this, argum
 /* save to the server a few seconds after each change too, not only every 20 seconds */
 let cfSoon102 = 0;
 save = (prev => function(){ const r = prev.apply(this, arguments); if (CF() && S.auth?.token && !frozen80) { clearTimeout(cfSoon102); cfSoon102 = setTimeout(() => cfPush(), 4000); } return r; })(save);
+/* =====================================================================
+   v102d — paying: M-Pesa (a PIN prompt on the phone), Visa/Mastercard, PayPal, bank transfer.
+   With Paystack switched on, M-Pesa and card payments are confirmed automatically: no code to type.
+   Without it, M-Pesa falls back to the Paybill and the code from the SMS.
+   ===================================================================== */
+CONFIG.BANK_NAME ??= 'KCB Bank Kenya';
+CONFIG.BANK_ACCOUNT ??= CONFIG.MPESA_ACCOUNT;      // the same KCB account the Paybill pays into
+CONFIG.BANK_ACCOUNT_NAME ??= '';                    // the name on the account, as KCB prints it
+CONFIG.BANK_BRANCH ??= '';
+let PS102 = (() => { try { return localStorage.getItem('nuru_ps102') === '1'; } catch (e) { return false; } })();
+const psCheck102 = () => { if (!CF() || !CONFIG.PAYSTACK_ON) return; cfFetch('/pay/config').then(r => r.json()).then(d => { PS102 = !!d.paystack; try { localStorage.setItem('nuru_ps102', PS102 ? '1' : '0'); } catch (e) {} }).catch(() => {}); };
+setTimeout(psCheck102, 1500);
+payWays102 = () => [
+  ['mpesa', 'M-Pesa', PS102 ? 'A prompt comes to your phone: enter your PIN' : 'Lipa na M-Pesa · Pay Bill'],
+  ...(PS102 ? [['card', 'Visa or Mastercard', 'Debit or credit card, from any country']] : []),
+  ...(CONFIG.PAYPAL_ME ? [['paypal', 'PayPal', 'Pay with your PayPal account']] : []),
+  ['bank', 'Bank transfer', `${CONFIG.BANK_NAME} · from any bank or PesaLink`],
+  ...(!PS102 && !CONFIG.PAYPAL_ME ? [['other', 'Another way', 'We help you by email']] : [])];
+const myPhone102 = () => (S.seller?.phone || S.user.phone || '').replace(/\s/g, '');
+pbSheet101 = function(o){
+  P.pb101 = o; const ways = payWays102(); if (!P.pbWay102 || !ways.some(w => w[0] === P.pbWay102)) P.pbWay102 = isKE102() || !PS102 ? 'mpesa' : 'card';
+  const way = P.pbWay102, loc = localAmt102(o.usd), kes = kesAmt101(o.usd), mail = payMail101(), wait = P.psWait102;
+  const manual = `<ol class="pb83-steps">
+      <li>Open <b>M-Pesa</b> → <b>Lipa na M-Pesa</b> → <b>Pay Bill</b></li>
+      <li><span>Business no.</span><b class="pb83-v">${esc(CONFIG.MPESA_PAYBILL)}</b>${copyBtn83(CONFIG.MPESA_PAYBILL, 'business number')}</li>
+      <li><span>Account no.</span><b class="pb83-v">${esc(CONFIG.MPESA_ACCOUNT)}</b>${copyBtn83(CONFIG.MPESA_ACCOUNT, 'account number')}</li>
+      <li><span>Amount (KSh)</span><b class="pb83-v">${kes.toLocaleString()}</b>${copyBtn83(String(kes), 'amount')}</li></ol>
+    <label class="pb83-lab" for="pb101c">Confirmation code from the M-Pesa SMS</label>
+    <input id="pb101c" class="field-input pb83-code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. TKL4X9ABCD">
+    <button class="cta" data-act="pb101Pay">I’ve paid</button>`;
+  const waiting = w => `<div class="ps102-wait" role="status"><span class="ps102-spin" aria-hidden="true"></span><div><b>${w.way === 'card' ? 'Finish paying in the card window' : 'Check your phone'}</b><small>${w.way === 'card' ? 'When the bank says it is done, come back here. We confirm it by ourselves.' : `Enter your M-Pesa PIN to pay KSh ${kes.toLocaleString()}. We confirm it by ourselves.`}</small></div></div>
+    <button class="cta ghost" data-act="psCheck102">${w.way === 'card' ? 'I’ve finished paying' : 'I’ve entered my PIN'}</button>
+    <button class="pb83-later" data-act="psCancel102">Start again</button>`;
+  let panel;
+  if (wait && wait.way === way) panel = waiting(wait);
+  else if (way === 'mpesa') panel = PS102 && !P.pbManual102 ? `<label class="pb83-lab" for="ps102p">Your M-Pesa phone number</label>
+    <input id="ps102p" class="field-input" inputmode="tel" autocomplete="tel" placeholder="e.g. 0712 345 678" value="${esc(myPhone102())}">
+    <button class="cta" data-act="psGo102" data-w="mpesa">Pay KSh ${kes.toLocaleString()}</button>
+    <button class="pb83-later" data-act="psManual102">Pay by Paybill and code instead</button>` : manual + (PS102 ? '<button class="pb83-later" data-act="psManual102">Get the PIN prompt instead</button>' : '');
+  else if (way === 'card') panel = `<button class="cta" data-act="psGo102" data-w="card">Pay ${fmtUsd102(o.usd)} by card</button>
+    <p class="pay-note" style="text-align:left;margin:2px 0">A secure Paystack window opens. Your card is charged KSh ${kes.toLocaleString()}${loc && !/^KSh/.test(loc) ? ` (about ${esc(loc)})` : ''}; your bank converts it.</p>`;
+  else if (way === 'paypal') panel = `<a class="cta pp102" href="https://www.paypal.com/paypalme/${encodeURIComponent(CONFIG.PAYPAL_ME)}/${o.usd}USD" target="_blank" rel="noopener">Pay ${fmtUsd102(o.usd)} with PayPal</a>
+    <p class="pay-note" style="text-align:left;margin:4px 0">PayPal opens in a new tab. Then come back here.</p>
+    <label class="pb83-lab" for="pb101c">Transaction ID from your PayPal receipt</label>
+    <input id="pb101c" class="field-input pb83-code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="17 letters and numbers">
+    <button class="cta" data-act="pb101Pay">I’ve paid</button>`;
+  else if (way === 'bank') panel = `<ol class="pb83-steps">
+      <li><span>Bank</span><b class="pb83-v">${esc(CONFIG.BANK_NAME)}</b></li>
+      ${CONFIG.BANK_ACCOUNT_NAME ? `<li><span>Account name</span><b class="pb83-v">${esc(CONFIG.BANK_ACCOUNT_NAME)}</b></li>` : ''}
+      <li><span>Account no.</span><b class="pb83-v">${esc(CONFIG.BANK_ACCOUNT)}</b>${copyBtn83(CONFIG.BANK_ACCOUNT, 'account number')}</li>
+      ${CONFIG.BANK_BRANCH ? `<li><span>Branch</span><b class="pb83-v">${esc(CONFIG.BANK_BRANCH)}</b></li>` : ''}
+      <li><span>Amount (KSh)</span><b class="pb83-v">${kes.toLocaleString()}</b>${copyBtn83(String(kes), 'amount')}</li>
+      <li><span>Reference</span><b class="pb83-v">@${esc(me())}</b>${copyBtn83('@' + me(), 'reference')}</li></ol>
+    <p class="pay-note" style="text-align:left;margin:2px 0">Send it from your bank app, PesaLink or a branch. It starts once we see it in the account, usually the same working day.</p>
+    <label class="pb83-lab" for="pb101c">Transaction reference from your bank</label>
+    <input id="pb101c" class="field-input pb83-code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. FT24123ABCD">
+    <button class="cta" data-act="pb101Pay">I’ve sent it</button>`;
+  else panel = `<p class="pay-note" style="text-align:left;margin:2px 0 8px">Tell us how you would like to pay and we will reply with the details.</p>
+    ${mail ? `<a class="cta" href="mailto:${mail}?subject=${encodeURIComponent('Nuru payment: ' + o.head + ' (' + fmtUsd102(o.usd) + ')')}&body=${encodeURIComponent(`Hello Nuru,\n\nI would like to pay for: ${o.what}\nAmount: ${fmtUsd102(o.usd)}${loc ? ' (about ' + loc + ')' : ''}\nMy account: @${me()}\nMy country: ${S.user.country || ''}\n\nThank you`)}">Email us to pay</a>` : ''}`;
+  openSheet(`<div class="pb83 pb102"><div class="pb102-h"><b>${esc(o.head)}</b><span>${esc(o.what)}</span></div>
+    <div class="pb102-amt"><b>${fmtUsd102(o.usd)}</b>${['mpesa', 'bank'].includes(way) ? `<small>KSh ${kes.toLocaleString()}</small>` : loc ? `<small>About ${esc(loc)}</small>` : ''}</div>
+    ${o.note ? `<p class="pay-note" style="margin:0 0 4px">${esc(o.note)}</p>` : ''}
+    <div class="pb102-lab">How would you like to pay?</div>
+    <div class="pb102-ways" role="radiogroup" aria-label="Payment method">${ways.map(([k, t, s]) => `<button class="pb102-way ${k === way ? 'on' : ''}" role="radio" aria-checked="${k === way}" data-act="pbWay102" data-w="${k}"><i aria-hidden="true"></i><span><b>${t}</b><small>${esc(s)}</small></span></button>`).join('')}</div>
+    <div class="pb102-panel">${panel}</div>
+    ${o.alt && !wait ? '<button class="cta ghost" data-act="plans101" style="margin-top:8px">See seller plans instead</button>' : ''}
+    <button class="pb83-later" data-act="closeSheet">Later</button></div>`);
+};
+A.psManual102 = () => { P.pbManual102 = !P.pbManual102; pbSheet101(P.pb101); };
+A.psCancel102 = () => { clearTimeout(P.psTimer102); P.psWait102 = null; pbSheet101(P.pb101); };
+/* the manual ways (Paybill code, PayPal ID, bank reference) */
+A.pb101Pay = (prev => () => {
+  if (P.pbWay102 !== 'bank') return prev();
+  const o = P.pb101; if (!o) return closeSheet();
+  const code = ($('#pb101c')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length < 6) return toast('Enter the transaction reference from your bank');
+  if ((S.payReq83 || []).some(x => x.code === code)) return toast('You already used that reference');
+  (S.payReq83 ||= []).unshift({id:'p' + uid(), payer:me(), name:S.user.name || me(), email:S.auth?.email || '', code, method:'bank', amount:kesAmt101(o.usd), usd:o.usd, country:S.user.country || '',
+    what:`${o.head}: ${o.what} · Bank transfer`, plan:o.plan, status:'pending', ts:Date.now()});
+  save(); closeSheet(); P.pb101 = null; try { shSync80(); } catch (e) {}
+  toast('Thank you! We will confirm your bank transfer, usually the same working day');
+})(A.pb101Pay);
+/* automatic: start, wait, confirm */
+A.psGo102 = async el => {
+  const o = P.pb101, way = el.dataset.w; if (!o || !CF() || !S.auth?.token) return toast('Sign in to pay');
+  let phone = '';
+  if (way === 'mpesa') { phone = ($('#ps102p')?.value || '').trim(); if (!/^(\+?254|0)?[17]\d{8}$/.test(phone.replace(/[\s-]/g, ''))) return toast('Enter your M-Pesa number, e.g. 0712 345 678'); }
+  const win = way === 'card' ? window.open('', '_blank') : null;
+  el.disabled = true; el.textContent = 'Please wait…';
+  try {
+    const r = await cfFetch('/pay/start', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({way, phone, usd:o.usd, plan:o.plan, what:`${o.head}: ${o.what}`})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { if (win) win.close(); el.disabled = false; return toast(d.error === 'bad_phone' ? 'That M-Pesa number does not look right' : 'Could not start the payment. Try again, or pay by Paybill'); }
+    if (way === 'card') { if (win) win.location = d.url; else { try { sessionStorage.setItem('nuru_psret', JSON.stringify({ref:d.ref, kind:o.plan.kind, credit:!!o.plan.credit})); } catch (e) {} location.href = d.url; return; } }
+    if (way === 'mpesa' && phone && S.seller && !S.seller.phone) { S.seller.phone = phone; save(); }
+    P.psWait102 = {ref:d.ref, way, t0:Date.now()}; pbSheet101(o); psPoll102();
+  } catch (e) { if (win) win.close(); el.disabled = false; toast('No connection. Try again'); }
+};
+async function psStatus102(ref){ const r = await cfFetch('/pay/status?ref=' + encodeURIComponent(ref)); return r.ok ? r.json() : null; }
+async function psPoll102(manual){
+  const w = P.psWait102; if (!w) return; clearTimeout(P.psTimer102);
+  let d = null; try { d = await psStatus102(w.ref); } catch (e) {}
+  if (P.psWait102 !== w) return;
+  if (d && d.status === 'confirmed') return psDone102(d);
+  if (d && d.status === 'failed') { P.psWait102 = null; pbSheet101(P.pb101); return toast(w.way === 'card' ? 'The card payment did not go through. Try again' : 'The M-Pesa payment did not go through. Try again'); }
+  if (manual) toast(w.way === 'card' ? 'Not confirmed yet. Finish in the card window, then try again' : 'Not confirmed yet. Enter your PIN on the prompt, then try again');
+  if (Date.now() - w.t0 < 6 * 6e4) P.psTimer102 = setTimeout(psPoll102, 4000);
+}
+A.psCheck102 = () => psPoll102(true);
+function psDone102(d){
+  const o = P.pb101 || {plan:d.plan, usd:d.usd, head:'Payment', what:d.what};
+  P.psWait102 = null; clearTimeout(P.psTimer102);
+  S.payReq83 ||= []; if (!S.payReq83.some(x => x.id === d.id)) S.payReq83.unshift({...d});
+  else Object.assign(S.payReq83.find(x => x.id === d.id), d);
+  const shown = relist101(); promoApply101(); save();
+  closeSheet(); P.pb101 = null; if (!NOREP102()) repaint();
+  try { shSync80(); } catch (e) {}
+  const k = d.plan?.kind, pl = planNow101();
+  toast(k === 'plan101' ? `🎉 Paid! You are on ${pl ? pl.name : 'your new plan'}${pl ? ' until ' + dShort97(pl.end) : ''}${shown ? ` · ${shown} item${shown > 1 ? 's' : ''} live` : ''}`
+    : k === 'item101' && d.plan.credit ? '🎉 Paid! Now add your item' : k === 'item101' ? '🎉 Paid! Your item is live' : k === 'promo101' ? '🎉 Paid! Your promotion is on' : '🎉 Paid! Thank you');
+  if (typeof o.then === 'function') setTimeout(o.then, 250);
+}
+/* back from the card page (when the card window could not open beside Nuru) */
+setTimeout(async () => {
+  const ref = new URLSearchParams(location.search).get('paid') || (() => { try { return JSON.parse(sessionStorage.getItem('nuru_psret') || 'null')?.ref; } catch (e) { return null; } })();
+  if (!ref || !S.auth?.token) return;
+  try { history.replaceState(null, '', location.pathname); sessionStorage.removeItem('nuru_psret'); } catch (e) {}
+  for (let i = 0; i < 5; i++) { const d = await psStatus102(ref).catch(() => null);
+    if (d && d.status === 'confirmed') { psDone102(d); if (d.plan?.credit && !NOREP102()) setTimeout(() => { P.fee101go = 1; A.newListing(); }, 600); return; }
+    if (d && d.status === 'failed') return toast('The card payment did not go through');
+    await new Promise(r => setTimeout(r, 3000)); }
+  toast('We are still waiting for the bank to confirm your card payment');
+}, 2500);
+ICONS.more ??= '<circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>';
+/* =====================================================================
+   v102e — 1. Paystack set aside for now; no "email us" way to pay
+           2. prayers and thanksgiving: "Share to the community" moves into the ⋮ menu
+           3. thanksgiving (short) and testimony (long) are separate, here and in the community
+           4. the event form, made for the whole world: any country, city, street; any time zone
+   ===================================================================== */
+/* --- 1. payments: M-Pesa (Paybill), bank transfer, and PayPal once its link is added. Paystack stays off until it is switched on here. --- */
+CONFIG.PAYSTACK_ON ??= false;
+PS102 = !!CONFIG.PAYSTACK_ON;
+try { localStorage.removeItem('nuru_ps102'); } catch (e) {}
+payWays102 = () => [
+  ['mpesa', 'M-Pesa', PS102 ? 'A prompt comes to your phone: enter your PIN' : 'Lipa na M-Pesa · Pay Bill'],
+  ...(PS102 ? [['card', 'Visa or Mastercard', 'Debit or credit card, from any country']] : []),
+  ...(CONFIG.PAYPAL_ME ? [['paypal', 'PayPal', 'PayPal account or card']] : []),
+  ['bank', 'Bank transfer', `${CONFIG.BANK_NAME} · from any bank, card app or PesaLink`]];
+
+/* --- 2 & 3. prayers and thanksgiving --- */
+R.form = (prev => () => {
+  const f = P.form; if (!f || !['prayers', 'thanks'].includes(f.list)) return prev();
+  const x = f.id ? S[f.list].find(i => i.id === f.id) : null, d = f.prefill || {}, kind = x?.kind || d.kind || VIEW.thanksTab || 'thanks';
+  const t = document.createElement('template'); t.innerHTML = prev();
+  const fb = t.content.querySelector('.form-body'); if (!fb) return t.innerHTML;
+  /* Share to the community leaves the page (it lives in ⋮); its switch stays, hidden, so saving works the same */
+  const pub = fb.querySelector('#fPublic'), on = f.list === 'thanks' ? !!x?.public : !!pub?.classList.contains('on');
+  pub?.closest('.toggle-row')?.remove();
+  fb.insertAdjacentHTML('beforeend', `<button class="switch ${on ? 'on' : ''}" id="fPublic" hidden aria-hidden="true" tabindex="-1"></button>`);
+  const opts = fb.querySelector('.pr102-opts'); if (opts && !opts.querySelector('.toggle-row')) opts.remove();
+  /* thanksgiving is short: a title and a few lines. A testimony is long, with the full note page. */
+  if (f.list === 'thanks' && kind !== 'testimony') {
+    const pad = fb.querySelector('#fRich')?.closest('.notepad-wrap') || fb.querySelector('#fRich');
+    const dock = fb.querySelector('.np-dock'); dock?.remove();
+    const body = x?.body ?? d.body ?? '';
+    const box = `<div class="th102"><textarea id="fBody" maxlength="300" rows="4" placeholder="Say a little more (optional)">${esc(body.slice(0, 300))}</textarea><small class="th102-n"><span id="th102n">${body.length}</span>/300</small></div>`;
+    if (pad) pad.outerHTML = box; else fb.insertAdjacentHTML('beforeend', box);
+    fb.querySelector('#fTitle')?.setAttribute('maxlength', '120');
+  }
+  /* the ⋮ menu at the top */
+  const right = t.content.querySelector('.header .save-btn')?.parentElement;
+  right?.insertAdjacentHTML('afterbegin', `<button class="icon-btn fm102" data-act="fMore102" aria-label="More options" title="More options">${ic('more')}</button>`);
+  return t.innerHTML;
+})(R.form);
+document.addEventListener('input', e => { if (e.target.id === 'fBody' && $('#th102n')) $('#th102n').textContent = e.target.value.length; });
+A.fMore102 = () => {
+  const f = P.form, on = $('#fPublic')?.classList.contains('on'), what = f.list === 'prayers' ? 'prayer request' : ($('#fKind .on')?.dataset.v === 'testimony' ? 'testimony' : 'thanksgiving');
+  openSheet(`<div class="sheet-title">Options</div>
+    <button class="sheet-row" data-act="fShare102"><span>${on ? '✓ Shared to the community' : 'Share to the community'}<span class="sub">${on ? 'Tap to keep this ' + what + ' private' : 'Others can see this ' + what + (f.list === 'prayers' ? ' and pray with you' : ' and rejoice with you')}</span></span>${on ? `<span class="pf-on">${ic('check')}</span>` : ''}</button>
+    ${f.id ? `<button class="sheet-row danger" data-act="fDel102">${ic('trash')}Delete</button>` : ''}`);
+};
+A.fShare102 = () => { const s = $('#fPublic'); if (!s) return closeSheet(); s.classList.toggle('on'); closeSheet(); toast(s.classList.contains('on') ? 'It will be shared to the community when you save' : 'It will stay private'); };
+A.fDel102 = () => { const f = P.form; closeSheet(); if (!f?.id) return; S[f.list] = S[f.list].filter(i => i.id !== f.id); S.posts = S.posts.filter(p => p.prayerOf !== f.id && p.thanksOf !== f.id); save(); back(); toast('Deleted'); };
+/* sharing thanksgivings and testimonies to the community, each under its own name */
+function syncThanksPost102(x){
+  S.posts = S.posts.filter(p => p.thanksOf !== x.id);
+  if (!x.public) return;
+  const t = x.kind === 'testimony', text = (t ? '🙌 Testimony: ' : '🎉 Thanksgiving: ') + x.title + (x.body ? '\n' + x.body : '');
+  const why = S.mod.banned.includes(me()) ? 'banned' : modBlock(text);
+  if (why) { x.public = false; return toast(why === 'banned' ? 'Your account has been banned from posting.' : why); }
+  S.posts.unshift({id:'th' + x.id, by:me(), text, kind:t ? 'testimony' : 'thanks', ts:Date.now(), likes:0, reposts:0, views:0, replies:[], thanksOf:x.id, praying:0});
+}
+A.formSave = (prev => (...a) => {
+  const f = P.form, list = f?.list, id = f?.id, n0 = list ? (S[list] || []).length : 0, pub = $('#fPublic')?.classList.contains('on'), short = list === 'thanks' && !$('#fRich');
+  const r = prev(...a);
+  if (list === 'thanks') { const x = id ? S.thanks.find(i => i.id === id) : (S.thanks.length > n0 ? S.thanks[0] : null); if (x) { x.public = !!pub; if (short) { delete x.html; delete x.paper; } syncThanksPost102(x); save(); } }
+  if (list === 'prayers') { const p = S.posts.find(p => p.prayerOf && !p.kind); if (p) { p.kind = 'prayer'; save(); } }
+  return r;
+})(A.formSave);
+
+/* --- 4. events for the whole world --- */
+const ISO102 = 'AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI CV KH CM CA KY CF TD CL CN CO KM CG CD CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG MK NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VA VE VN VG VI WF YE ZM ZW'.split(' ');
+const ctryName102 = (() => { let dn = null; try { dn = new Intl.DisplayNames(['en'], {type:'region'}); } catch (e) {} return c => { const row = COUNTRIES.find(r => r[0] === c); if (row) return row[1]; try { return dn ? dn.of(c) : c; } catch (e) { return c; } }; })();
+const ctryList102 = (() => { let L = null; return () => L ||= ISO102.map(c => [c, ctryName102(c)]).sort((a, b) => a[1].localeCompare(b[1])); })();
+const ctryCodeOf102 = name => (ctryList102().find(([, n]) => n === name) || [])[0] || '';
+const myTz102 = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } };
+const tzList102 = () => { let L = []; try { L = Intl.supportedValuesOf('timeZone'); } catch (e) {} if (!L.length) L = ['UTC', 'Africa/Nairobi', 'Africa/Lagos', 'Africa/Johannesburg', 'Europe/London', 'Europe/Berlin', 'America/New_York', 'America/Chicago', 'America/Los_Angeles', 'Asia/Dubai', 'Asia/Kolkata', 'Asia/Singapore', 'Australia/Sydney']; return L; };
+/* where an event is, written out in full: venue, street, city, region, country */
+const placeLine102 = e => [e.venue, e.address, e.city || e.town, e.region, e.country ? ctryName102(e.country) : ''].filter(Boolean).join(', ');
+blankEvent = (prev => () => { const f = prev(); f.tz = myTz102(); f.country = S.user.country || ''; f.city = ''; f.region = ''; f.county = f.country ? ctryName102(f.country) : ''; f.town = ''; return f; })(blankEvent);
+efSync = (prev => function(){
+  const f = P.ef, v = id => $('#' + id)?.value;
+  if ($('#efCity')) { /* the new place fields; the older code still reads town and county from hidden fields */
+    const keep = {venue:(v('efVenue') || '').trim(), address:(v('efAddr') || '').trim(), city:(v('efCity') || '').trim(), region:(v('efRegion') || '').trim(), country:v('efCountry') || ''};
+    prev();
+    Object.assign(f, keep, {town:[keep.city, keep.region].filter(Boolean).join(', '), county:keep.country ? ctryName102(keep.country) : ''});
+  } else prev();
+  if ($('#efGoal')) f.support.goal = v('efGoal') === '' ? '' : String(Math.round((+v('efGoal') || 0) * CONFIG.USD_KES));
+})(efSync);
+evValidate = (prev => (f, full) => {
+  if (f && f.format !== 'online' && (P.efStep || 0) >= 1 && f.country !== undefined) {
+    if (!f.venue) return {step:1, msg:'Add the venue or place name'};
+    if (!f.city) return {step:1, msg:'Add the city or town'};
+    if (!f.country) return {step:1, msg:'Choose the country'};
+  }
+  const r = prev(f, full);
+  if (r && /KSh 1,000/.test(r.msg)) r.msg = 'Set a fundraising goal of at least $10';
+  return r;
+})(evValidate);
+R.eventform = (prev => () => {
+  const f = P.ef, st = P.efStep || 0; let h = prev();
+  if (f.country === undefined) { f.country = ctryCodeOf102(f.county) || ''; f.city ||= f.town || ''; f.region ||= ''; }
+  if (st === 1) {
+    const t = document.createElement('template'); t.innerHTML = h;
+    const body = t.content.querySelector('.form-body'); if (!body) return h;
+    const fmt = body.querySelector('#efFmt'), sv = body.querySelector('#efStart')?.closest('.ef-2'), tzSel = body.querySelector('#efTz');
+    const tzs = tzList102(); if (f.tz && !tzs.includes(f.tz)) tzs.unshift(f.tz);
+    const tzHTML = `<select id="efTz" class="field">${tzs.map(z => `<option value="${z}" ${f.tz === z ? 'selected' : ''}>${z.replace(/_/g, ' ')}</option>`).join('')}</select>`;
+    const online = f.format !== 'in-person' ? [...body.querySelectorAll('#efLink, #efInfo')].map(n => { const lab = n.previousElementSibling; return (lab?.classList.contains('field-label') ? lab.outerHTML : '') + n.outerHTML; }).join('') : '';
+    const inPerson = f.format !== 'online' ? `<div class="ef102-card"><div class="ef102-h">${ic('pinMap')}<b>Where</b></div>
+        <div class="field-label">Venue or place name</div><input id="efVenue" class="field" maxlength="80" value="${esc(f.venue || '')}" placeholder="e.g. Grace Fellowship Hall" autocomplete="organization">
+        <div class="field-label">Street address</div><input id="efAddr" class="field" maxlength="120" value="${esc(f.address || '')}" placeholder="e.g. 1200 K Street NW" autocomplete="street-address">
+        <div class="ef-2"><div><div class="field-label">City or town</div><input id="efCity" class="field" maxlength="60" value="${esc(f.city || '')}" placeholder="e.g. Washington" autocomplete="address-level2"></div>
+          <div><div class="field-label">State or region <small>(optional)</small></div><input id="efRegion" class="field" maxlength="60" value="${esc(f.region || '')}" placeholder="e.g. DC" autocomplete="address-level1"></div></div>
+        <div class="field-label">Country</div><select id="efCountry" class="field"><option value="">Choose the country…</option>${ctryList102().map(([c, n]) => `<option value="${c}" ${f.country === c ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+        <input type="hidden" id="efTown" value=""><input type="hidden" id="efCounty" value="">
+        <div class="ef102-prev" id="ef102p">${ic('pinMap')}<span>${esc(placeLine102(f)) || 'The full address shows here as you type'}</span></div></div>` : '';
+    body.innerHTML = `${body.querySelector('.ef-steps')?.outerHTML || ''}
+      <div class="ef102-card"><div class="ef102-h">${ic('globe')}<b>How people join</b></div>${fmt ? fmt.outerHTML : ''}</div>
+      <div class="ef102-card"><div class="ef102-h">${ic('calendar')}<b>When</b></div>${sv ? sv.outerHTML.replace('class="ef-2"', 'class="ef-2 ef102-when"') : ''}<div class="field-label">Time zone</div>${tzSel ? tzHTML : ''}<small class="pay-note" style="text-align:left">People see the time in their own time zone.</small></div>
+      ${inPerson}
+      ${online ? `<div class="ef102-card"><div class="ef102-h">${ic('link')}<b>Online</b></div>${online}</div>` : ''}
+      ${body.querySelector('.ef-nav')?.outerHTML || ''}`;
+    h = t.innerHTML;
+  }
+  /* dollars in the support step */
+  h = h.replace(/<div class="field-label">Goal \(KSh\)<\/div><input id="efGoal"([^>]*?)value="([^"]*)"/, (m, a, val) => `<div class="field-label">Goal (US dollars)</div><input id="efGoal"${a.replace('min="1000"', 'min="10"')}value="${val === '' ? '' : Math.round(+val / CONFIG.USD_KES)}"`)
+       .replace('Supporters give through M-Pesa.', 'Supporters give by M-Pesa, bank transfer or PayPal.');
+  return h;
+})(R.eventform);
+document.addEventListener('input', e => { if (!['efVenue', 'efAddr', 'efCity', 'efRegion', 'efCountry'].includes(e.target.id) || !$('#ef102p')) return;
+  const v = id => $('#' + id)?.value.trim() || '', line = placeLine102({venue:v('efVenue'), address:v('efAddr'), city:v('efCity'), region:v('efRegion'), country:$('#efCountry')?.value});
+  $('#ef102p span').textContent = line || 'The full address shows here as you type'; });
+document.addEventListener('change', e => { if (e.target.id === 'efCountry') document.dispatchEvent(new Event('input')) || e.target.dispatchEvent(new Event('input', {bubbles:true})); });
+/* the event page: the full address, no "County" */
+R.event = (prev => () => { let h = prev(); const e = evById(P.eid); if (!e || !e.country) return h;
+  return h.replace(`${esc(e.county)} County`, () => esc(e.county)); })(R.event);
+/* choosing your own location for nearby events: any country and city */
+A.evLocation = () => openSheet(`<div class="sheet-title">Your location</div>
+  <p class="pay-note" style="text-align:left;font-size:12px;margin:0 0 10px">Used only to sort and filter events on this device. You can change it any time.</p>
+  <button class="sheet-row" data-act="evGeo">${ic('pinMap')}<span>Use my current location<span class="sub">Your browser will ask for permission</span></span></button>
+  <div class="field-label" style="margin:12px 0 8px">Or choose a place</div>
+  <select class="field-input" id="evCountry102"><option value="">Country…</option>${ctryList102().map(([c, n]) => `<option value="${c}" ${(S.loc.country || (S.loc.lat == null ? ctryCodeOf102(S.loc.county) : '') || S.user.country) === c ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+  <input class="field-input" id="evCity102" style="margin-top:8px" placeholder="City or town (optional)" value="${esc(S.loc.town || '')}">
+  <button class="cta" style="margin-top:10px" data-act="evSetPlace102">Save</button>
+  ${S.loc.county || S.loc.lat != null ? `<button class="sheet-row danger" data-act="evClearLoc">${ic('x')}Forget my location</button>` : ''}`);
+A.evSetPlace102 = () => { const c = $('#evCountry102').value; if (!c) return toast('Choose a country');
+  S.loc = {country:c, county:ctryName102(c), town:$('#evCity102').value.trim(), source:'manual'}; VIEW.ev.near = false; save(); closeSheet(); repaint(); };
+/* =====================================================================
+   v102f — the event form: "How will people attend?" is a drop-down (In person, Online, Hybrid),
+   and only the matching details show. Online events name their platform (YouTube, Zoom, Meet…).
+   ===================================================================== */
+const PLAT102 = [
+  ['youtube', 'YouTube Live', /youtube\.com|youtu\.be/i, 'https://youtube.com/live/…'],
+  ['zoom', 'Zoom', /zoom\.us|zoom\.com/i, 'https://zoom.us/j/…'],
+  ['meet', 'Google Meet', /meet\.google\.com/i, 'https://meet.google.com/…'],
+  ['teams', 'Microsoft Teams', /teams\.(microsoft|live)\.com/i, 'https://teams.microsoft.com/…'],
+  ['facebook', 'Facebook Live', /facebook\.com|fb\.watch/i, 'https://facebook.com/…/live'],
+  ['instagram', 'Instagram Live', /instagram\.com/i, 'https://instagram.com/…'],
+  ['tiktok', 'TikTok Live', /tiktok\.com/i, 'https://tiktok.com/@…/live'],
+  ['x', 'X (Twitter) Live', /(^|\/\/|\.)(x|twitter)\.com/i, 'https://x.com/…'],
+  ['radio', 'Radio or live audio', /mixlr\.com|radio|stream/i, 'https://… (station stream page)'],
+  ['website', 'Our website', null, 'https://…'],
+  ['other', 'Other', null, 'https://…']];
+const platOf102 = k => PLAT102.find(p => p[0] === k);
+const guessPlat102 = url => (PLAT102.find(p => p[2] && p[2].test(url || '')) || [])[0] || '';
+const FMT102 = [['in-person', 'In person', 'People meet at a venue'], ['online', 'Online', 'A live stream, video call or online radio'], ['hybrid', 'Hybrid', 'At a venue, and online at the same time']];
+efSync = (prev => function(){ prev(); const p = $('#efPlat'); if (p && P.ef) P.ef.platform = p.value; })(efSync);
+R.eventform = (prev => () => {
+  const h = prev(), f = P.ef; if ((P.efStep || 0) !== 1) return h;
+  const t = document.createElement('template'); t.innerHTML = h;
+  const seg = t.content.querySelector('#efFmt');
+  if (seg) seg.outerHTML = `<label class="field-label" for="efFmtSel">How will people attend?</label>
+    <select id="efFmtSel" class="field">${FMT102.map(([v, n]) => `<option value="${v}" ${f.format === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <small class="ef102-hint">${esc((FMT102.find(x => x[0] === f.format) || FMT102[0])[2])}</small>`;
+  const link = t.content.querySelector('#efLink');
+  if (link) {
+    if (!f.platform && f.onlineLink) f.platform = guessPlat102(f.onlineLink);
+    const pl = platOf102(f.platform);
+    link.setAttribute('placeholder', pl ? pl[3] : 'https://…'); link.setAttribute('type', 'url');
+    const lab = link.previousElementSibling; if (lab?.classList.contains('field-label')) lab.textContent = 'Link people will use to join';
+    (lab || link).insertAdjacentHTML('beforebegin', `<label class="field-label" for="efPlat">Where is it happening online?</label>
+      <select id="efPlat" class="field"><option value="">Choose a platform…</option>${PLAT102.map(([k, n]) => `<option value="${k}" ${f.platform === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`);
+    const info = t.content.querySelector('#efInfo'); if (info) { info.setAttribute('placeholder', 'Meeting ID, passcode, or how to join (optional)'); const il = info.previousElementSibling; if (il?.classList.contains('field-label')) il.textContent = 'Joining details'; }
+  }
+  return t.innerHTML;
+})(R.eventform);
+document.addEventListener('change', e => {
+  if (e.target.id === 'efFmtSel') { efSync(); P.ef.format = e.target.value; repaint(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'efLink') return; const g = guessPlat102(e.target.value), s = $('#efPlat');
+  if (g && s && (!s.value || s.value === 'website' || s.value === 'other')) s.value = g;
+});
+/* the event page names the platform: "Join on YouTube Live" */
+R.event = (prev => () => { let h = prev(); const e = evById(P.eid), pl = e && platOf102(e.platform || guessPlat102(e.onlineLink));
+  if (!pl) return h;
+  return h.replace('>Join link ↗<', () => `>Join on ${pl[1]} ↗<`).replace(/(Also online\. |Online event\. )/, m => m.replace('. ', ` · ${pl[1]}. `)); })(R.event);
 /* ---------- boot ---------- */
 
 applyLook();

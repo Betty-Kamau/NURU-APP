@@ -392,7 +392,7 @@ const ITEM_USD = 0.5, PROMO101 = {listing:{7:1, 30:3}, shop:{30:5}, event:{7:2, 
 const minKes = usd => Math.floor(usd * USD_KES * 0.95);
 async function paysOf(env, h, kind) {
   const rows = (await env.DB.prepare(`SELECT created, data FROM items WHERE col = 'pay' AND owner = ? AND deleted = 0
-    AND COALESCE(json_extract(data, '$.status'), 'pending') NOT IN ('rejected', 'duplicate') AND json_extract(data, '$.plan.kind') = ? ORDER BY created ASC, rowid ASC`).bind(h, kind).all()).results;
+    AND COALESCE(json_extract(data, '$.status'), 'pending') NOT IN ('rejected', 'duplicate', 'awaiting', 'failed') AND json_extract(data, '$.plan.kind') = ? ORDER BY created ASC, rowid ASC`).bind(h, kind).all()).results;
   const out = []; for (const r of rows) { try { out.push({created:r.created, d:JSON.parse(r.data)}); } catch (e) {} } return out;
 }
 async function planNow(env, h) {
@@ -405,7 +405,7 @@ async function coverage(env, h) {
   const t = now();
   const first = await env.DB.prepare(`SELECT id, created FROM items WHERE col = 'listing' AND owner = ? ORDER BY created ASC, rowid ASC LIMIT 1`).bind(h).first();
   const pass = await passEnd(env, h);
-  const q = `SELECT 1 FROM items WHERE col = 'pay' AND owner = ? AND deleted = 0 AND COALESCE(json_extract(data, '$.status'), 'pending') NOT IN ('rejected', 'duplicate')`;
+  const q = `SELECT 1 FROM items WHERE col = 'pay' AND owner = ? AND deleted = 0 AND COALESCE(json_extract(data, '$.status'), 'pending') NOT IN ('rejected', 'duplicate', 'awaiting', 'failed')`;
   const tier = !!(await env.DB.prepare(q + ` AND json_extract(data, '$.plan.kind') = 'tier' AND created > ?`).bind(h, t - 30 * 864e5).first());
   const plan = await planNow(env, h);
   const rows = (await env.DB.prepare(`SELECT id, created FROM items WHERE col = 'listing' AND owner = ? AND deleted = 0 ORDER BY created ASC, rowid ASC`).bind(h).all()).results;
@@ -553,6 +553,7 @@ async function put(env, u, {col, id, data}) {
     d.featured = live ? !!old.d.featured : false;                                                                       // the old flag is for admins
   }
   if (col === 'pay') {                                                  // only admins confirm or reject; each M-Pesa code counts once
+    if (live && old.d.ps && !u.admin) return {id, skipped:true};          // payments made through Paystack are written by the server only
     if (!u.admin) d.status = live ? old.d.status : 'pending';
     d.code = String(d.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
     if (!live && d.code && await env.DB.prepare(`SELECT 1 FROM items WHERE col = 'pay' AND id <> ? AND deleted = 0 AND json_extract(data, '$.code') = ?`).bind(id, d.code).first()) d.status = 'duplicate';
@@ -665,12 +666,77 @@ async function sync(req, env, u) {
   return json(res);
 }
 
+
+/* ---------- Paystack: M-Pesa prompt (STK push), Visa/Mastercard; every payment is confirmed automatically ----------
+   Switched on by the secret PAYSTACK_SECRET_KEY (Cloudflare → nuru-app → Settings → Variables and Secrets). */
+const PS_API = 'https://api.paystack.co';
+const PRICE_USD = {plan101:{starter:1.99, growth:7.99, enterprise:19.99}, item101:0.5, promo101:{listing:{7:1, 30:3}, shop:{30:5}, event:{7:2, 30:3}}};
+function priceOf(plan, usd) {                                          // the server decides the price of what Nuru sells
+  const k = plan && plan.kind;
+  if (k === 'plan101') return PRICE_USD.plan101[plan.tier] || 0;
+  if (k === 'item101') return PRICE_USD.item101;
+  if (k === 'promo101') return ((PRICE_USD.promo101[plan.target] || {})[plan.days]) || 0;
+  const v = Math.round((+usd || 0) * 100) / 100; return v >= 0.5 && v <= 1000 ? v : 0;   // gifts and other items: what the person chose
+}
+async function psCall(env, path, init) {
+  const r = await fetch((env.PAYSTACK_API_TEST || PS_API) + path, {...init, headers:{authorization:'Bearer ' + env.PAYSTACK_SECRET_KEY, 'content-type':'application/json'}});
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok || d.status === false) fail(502, 'pay_provider: ' + (d.message || r.status));
+  return d.data || {};
+}
+const kenyaPhone = v => { let p = String(v || '').replace(/\D/g, ''); if (/^0[17]\d{8}$/.test(p)) p = '254' + p.slice(1); else if (/^[17]\d{8}$/.test(p)) p = '254' + p; return /^254[17]\d{8}$/.test(p) ? '+' + p : ''; };
+async function psStart(env, u, b, origin) {
+  if (!env.PAYSTACK_SECRET_KEY) fail(400, 'pay_off');
+  const plan = b.plan && typeof b.plan === 'object' ? {...b.plan} : {kind:'other'}, usd = priceOf(plan, b.usd);
+  if (!usd) fail(400, 'bad_amount');
+  const kes = Math.ceil(usd * USD_KES), ref = 'nuru_' + crypto.randomUUID().replace(/-/g, '').slice(0, 20), way = b.way === 'card' ? 'card' : 'mpesa';
+  const rec = {id:ref, payer:u.handle, name:u.name, email:u.email, code:ref, ps:true, method:way, amount:kes, usd, what:clean(b.what || '', 200), plan, status:'awaiting', ts:now()};
+  if (way === 'mpesa') {
+    const phone = kenyaPhone(b.phone); if (!phone) fail(400, 'bad_phone');
+    rec.phone = phone;
+    await writeItem(env, 'pay', ref, u.handle, rec);
+    const d = await psCall(env, '/charge', {method:'POST', body:JSON.stringify({email:u.email, amount:kes * 100, currency:'KES', reference:ref, mobile_money:{phone, provider:'mpesa'}, metadata:{nuru:true, payer:u.handle}})});
+    return {ref, status:d.status || 'pay_offline', text:d.display_text || ''};
+  }
+  await writeItem(env, 'pay', ref, u.handle, rec);
+  const d = await psCall(env, '/transaction/initialize', {method:'POST', body:JSON.stringify({email:u.email, amount:kes * 100, currency:'KES', reference:ref, channels:['card'], callback_url:origin + '/?paid=' + ref, metadata:{nuru:true, payer:u.handle}})});
+  return {ref, url:d.authorization_url};
+}
+/* ask Paystack how a payment went; when it succeeded, mark it paid and switch on what was bought */
+async function psSettle(env, ref) {
+  const it = await getItem(env, 'pay', ref); if (!it || it.deleted || !it.d.ps) return null;
+  if (it.d.status === 'confirmed' || it.d.status === 'failed') return it.d;
+  const t = await psCall(env, '/transaction/verify/' + encodeURIComponent(ref), {method:'GET'});
+  const d = {...it.d};
+  if (t.status === 'success' && +t.amount >= it.d.amount * 100 && String(t.currency || 'KES').toUpperCase() === 'KES') { d.status = 'confirmed'; d.paidAt = now(); d.channel = t.channel || d.method; }
+  else if (['failed', 'abandoned', 'reversed'].includes(t.status) && now() - it.d.ts > 200e3) { d.status = 'failed'; d.reason = clean(t.gateway_response || t.message || '', 120); }
+  else return {...d, providerStatus:t.status};
+  await writeItem(env, 'pay', ref, it.owner, d, it.created);
+  if (d.status === 'confirmed') {
+    if (['pass14', 'plan101', 'item101'].includes(d.plan?.kind)) await sweepSeller(env, it.owner);
+    else if (d.plan?.kind === 'promo101') await applyPromos(env, it.owner);
+    await audit(env, 'paystack', 'payment_confirmed', '@' + it.owner, `${d.what} · KES ${d.amount}`);
+  }
+  return d;
+}
+async function psWebhook(req, env) {
+  if (!env.PAYSTACK_SECRET_KEY) return json({ok:true});
+  const raw = await req.text(), key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.PAYSTACK_SECRET_KEY), {name:'HMAC', hash:'SHA-512'}, false, ['sign']);
+  const sig = [...new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (sig !== (req.headers.get('x-paystack-signature') || '')) return json({ok:false}, 401);
+  let ev = {}; try { ev = JSON.parse(raw); } catch (e) {}
+  const ref = ev.data && ev.data.reference;
+  if (ref && /^nuru_/.test(ref) && /^charge\./.test(ev.event || '')) { try { await psSettle(env, ref); } catch (e) {} }
+  return json({ok:true});
+}
 /* ---------- routes ---------- */
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'102', build:108, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'102', build:111, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)));
+  if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
+  if (m === 'GET' && p === '/pay/config') return json({paystack:!!env.PAYSTACK_SECRET_KEY});
 
   if (m === 'POST' && p === '/auth/dev' && env.DEV_LOGIN === 'local-test-only' && ['localhost', '127.0.0.1'].includes(url.hostname)) {   // for testing on a computer only; never on the live site
     const b = await body(req, 10000); return json(await signIn(env, String(b.email || ''), String(b.name || ''), String(b.dob || '')));
@@ -884,6 +950,12 @@ async function route(req, env, url, ctx) {
     const temp = 'Nuru' + String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0') + rid(2);
     await env.DB.batch([env.DB.prepare(`UPDATE users SET pw = ? WHERE id = ?`).bind(await pwHash(temp), t.id), env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(t.id)]);
     await audit(env, u.actor, 'user_password_reset', email); return json({temp});
+  }
+  if (m === 'POST' && p === '/pay/start') { await limit(env, 'pay:' + u.id, 20, 6e5); return json(await psStart(env, u, await body(req, 20000), url.origin)); }
+  if (m === 'GET' && p === '/pay/status') {
+    const ref = String(url.searchParams.get('ref') || ''), it = await getItem(env, 'pay', ref);
+    if (!it || it.owner !== u.handle) fail(404, 'not_found');
+    return json(await psSettle(env, ref) || it.d);
   }
   if (m === 'POST' && p === '/upload') return upload(req, env, u);
   if (m === 'POST' && p === '/sync') return sync(req, env, u);
