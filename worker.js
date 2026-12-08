@@ -13,7 +13,7 @@ const OWNER_FIELD = {post:'by', listing:'by', event:'by', group:'owner', gmsg:'b
 const SESSION_DAYS = 60;
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil((async () => { await schema(env); await env.DB.prepare(`INSERT OR REPLACE INTO meta (k, v) VALUES ('sweep', ?)`).bind(now()).run(); await sweepAll(env); })()); },
+  async scheduled(event, env, ctx) { ctx.waitUntil((async () => { await schema(env); try { await pushDue(env); } catch (e) {} await maybeSweep(env); })()); },   // every 15 minutes: daily verse reminders; the tidy-up at most hourly
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/manifest.webmanifest') return manifest(req, env);
@@ -94,7 +94,9 @@ async function schema(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS admin_keys (key TEXT PRIMARY KEY, user_id TEXT, expires INTEGER)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, actor TEXT, action TEXT, target TEXT, detail TEXT, ip TEXT)`),
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS audit_ts ON audit (ts)`),
-    env.DB.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('seq', 0)`)
+    env.DB.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('seq', 0)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, user_id TEXT, sub TEXT, at TEXT, tz TEXT, last_day TEXT, created INTEGER)`)
   ]);
   for (const c of ['pw TEXT', 'verified INTEGER', 'handle_set INTEGER', 'handle_changed INTEGER', 'deleted_at INTEGER']) { try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${c}`).run(); } catch (e) {} }   // email + password accounts
   await env.DB.prepare(`UPDATE users SET verified = 1 WHERE verified IS NULL AND pw IS NULL`).run();   // accounts made with Google or an email code
@@ -228,7 +230,7 @@ async function purgeUser(env, u) {                                       // eras
     env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(u.id),
     env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(u.id)
   ]);
-  await store.delPrefix(env, `p/${u.id}/`); await store.delPrefix(env, `state/${u.id}.json`); await store.delPrefix(env, `state/${u.id}.bak`);
+  await store.delPrefix(env, `p/${u.id}/`); await store.delPrefix(env, `v/${u.id}/`); await store.delPrefix(env, `state/${u.id}.json`); await store.delPrefix(env, `state/${u.id}.bak`);
 }
 async function softDelete(env, u) {                                      // hidden now, kept 30 days in case they change their mind
   await env.DB.prepare(`UPDATE users SET deleted_at = ? WHERE id = ?`).bind(now(), u.id).run();
@@ -336,7 +338,39 @@ async function upload(req, env, u) {
   await store.put(env, key, buf, type);
   return json({url:new URL(req.url).origin + '/api/media/' + key});
 }
-async function media(env, key) {
+/* videos in community posts: sent in pieces of up to 1.5 MB (one database row each), joined again when watched.
+   Up to 20 MB per video. Seeking works (the phone asks for parts of the video). */
+const VID = {'video/mp4':'mp4', 'video/webm':'webm', 'video/quicktime':'mov', 'video/3gpp':'3gp'}, VCHUNK = 1536 * 1024, VMAX = 20 * 1024 * 1024;
+async function uploadVideo(req, env, u, url) {
+  const id = url.searchParams.get('id') || '', i = +url.searchParams.get('i'), n = +url.searchParams.get('n'), size = +url.searchParams.get('size');
+  const type = (url.searchParams.get('type') || '').toLowerCase(), ext = VID[type];
+  if (!/^[\w-]{8,40}$/.test(id) || !ext || !(n >= 1 && n <= Math.ceil(VMAX / VCHUNK)) || !(i >= 0 && i < n) || !(size > 0 && size <= VMAX)) fail(400, 'bad_video');
+  if (i === 0) await limit(env, 'vu:' + u.id, 30, 864e5);
+  const buf = await req.arrayBuffer(); if (!buf.byteLength || buf.byteLength > VCHUNK) fail(413, 'too_large');
+  const key = `v/${u.id}/${id}.${ext}`;
+  await store.put(env, `${key}.${i}`, buf, 'application/octet-stream');
+  if (i < n - 1) return json({ok:true});
+  for (let j = 0; j < n - 1; j++) if (!(await env.DB.prepare(`SELECT 1 FROM blobs WHERE k = ?`).bind(`${key}.${j}`).first()) && !env.MEDIA) fail(409, 'missing_part');
+  await store.put(env, key, JSON.stringify({n, size, type}), 'application/json');
+  return json({url:new URL(req.url).origin + '/api/media/' + key});
+}
+async function videoOut(env, key, req) {
+  const meta = await store.text(env, key); if (!meta) fail(404, 'not_found');
+  const {n, size, type} = JSON.parse(meta), rg = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+  let a = 0, b = size - 1;
+  if (rg) { if (rg[1] === '' && rg[2] !== '') { a = Math.max(0, size - +rg[2]); } else { a = +rg[1] || 0; if (rg[2] !== '') b = Math.min(size - 1, +rg[2]); } }
+  if (rg && rg[2] === '') b = Math.min(size - 1, a + 4 * VCHUNK - 1);                // open-ended: send a few pieces at a time
+  if (a > b || a >= size) return new Response(null, {status:416, headers:{'content-range':`bytes */${size}`}});
+  const out = new Uint8Array(b - a + 1);
+  for (let j = Math.floor(a / VCHUNK); j <= Math.min(n - 1, Math.floor(b / VCHUNK)); j++) {
+    const o = await store.get(env, `${key}.${j}`); if (!o) fail(404, 'not_found');
+    const s0 = j * VCHUNK, from = Math.max(a, s0) - s0, to = Math.min(b, s0 + o.bytes.length - 1) - s0;
+    out.set(o.bytes.subarray(from, to + 1), Math.max(a, s0) - a);
+  }
+  return new Response(out, {status:rg ? 206 : 200, headers:{'content-type':type, 'accept-ranges':'bytes', 'content-length':String(out.length), ...(rg ? {'content-range':`bytes ${a}-${b}/${size}`} : {}), 'cache-control':'public, max-age=31536000, immutable', 'x-content-type-options':'nosniff'}});
+}
+async function media(env, key, req) {
+  if (/^v\/[\w-]+\/[\w-]+\.(mp4|webm|mov|3gp)$/.test(key)) return videoOut(env, key, req);
   if (!/^p\/[\w-]+\/[\w-]+\.(jpg|png|webp|gif)$/.test(key)) fail(404, 'not_found');
   const o = await store.get(env, key); if (!o) fail(404, 'not_found');
   return new Response(o.bytes, {headers:{'content-type':o.type || 'image/jpeg', 'cache-control':'public, max-age=31536000, immutable', 'x-content-type-options':'nosniff'}});
@@ -768,12 +802,45 @@ async function psWebhook(req, env) {
   if (ref && /^nuru_/.test(ref) && /^charge\./.test(ev.event || '')) { try { await psSettle(env, ref); } catch (e) {} }
   return json({ok:true});
 }
+
+/* ---------- daily verse reminders (Web Push) ----------
+   Each person picks a time in their own time zone. Every 15 minutes the server sends a reminder to everyone whose time has come
+   today. The message carries no content (nothing to encrypt): the phone's helper shows today's verse, which the app saved for it.
+   The server makes its own signing keys (VAPID) the first time and keeps them in the database: nothing to set up. */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function vapid(env) {
+  const row = await env.DB.prepare(`SELECT v FROM kv WHERE k = 'vapid'`).first();
+  if (row) return JSON.parse(row.v);
+  const kp = await crypto.subtle.generateKey({name:'ECDSA', namedCurve:'P-256'}, true, ['sign', 'verify']);
+  const v = {jwk:await crypto.subtle.exportKey('jwk', kp.privateKey), pub:b64u(await crypto.subtle.exportKey('raw', kp.publicKey))};
+  await env.DB.prepare(`INSERT OR IGNORE INTO kv (k, v) VALUES ('vapid', ?)`).bind(JSON.stringify(v)).run();
+  return JSON.parse((await env.DB.prepare(`SELECT v FROM kv WHERE k = 'vapid'`).first()).v);
+}
+async function pushSend(env, endpoint) {
+  const v = await vapid(env), aud = new URL(endpoint).origin, enc = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const unsigned = enc({typ:'JWT', alg:'ES256'}) + '.' + enc({aud, exp:Math.floor(now() / 1000) + 12 * 3600, sub:'mailto:' + (String(env.ADMIN_EMAILS || '').split(',')[0].trim() || 'support@nuru.app')});
+  const key = await crypto.subtle.importKey('jwk', v.jwk, {name:'ECDSA', namedCurve:'P-256'}, false, ['sign']);
+  const sig = await crypto.subtle.sign({name:'ECDSA', hash:'SHA-256'}, key, new TextEncoder().encode(unsigned));
+  const r = await fetch(endpoint, {method:'POST', headers:{authorization:`vapid t=${unsigned}.${b64u(sig)}, k=${v.pub}`, ttl:'43200', urgency:'normal', 'content-length':'0'}});
+  if (r.status === 404 || r.status === 410) await env.DB.prepare(`DELETE FROM push_subs WHERE endpoint = ?`).bind(endpoint).run();   // the phone unsubscribed
+  return r.status;
+}
+const localNow = tz => { let p; try { p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone:tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date(now())).map(x => [x.type, x.value])); } catch (e) { return localNow('UTC'); } return {day:`${p.year}-${p.month}-${p.day}`, min:+p.hour * 60 + +p.minute}; };
+async function pushDue(env) {
+  for (const s of (await env.DB.prepare(`SELECT endpoint, at, tz, last_day FROM push_subs`).all()).results) {
+    const l = localNow(s.tz || 'UTC'), [h, m] = String(s.at || '07:00').split(':').map(Number), at = (h || 0) * 60 + (m || 0);
+    if (l.day === s.last_day || l.min < at || l.min > at + 180) continue;                // not yet, already sent today, or missed by 3 hours
+    await env.DB.prepare(`UPDATE push_subs SET last_day = ? WHERE endpoint = ?`).bind(l.day, s.endpoint).run();
+    try { await pushSend(env, s.endpoint); } catch (e) {}
+  }
+}
 /* ---------- routes ---------- */
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'102', build:114, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
-  if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)));
+  if (p === '/health') return json({ok:true, version:'105', build:119, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
+  if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
   if (m === 'GET' && p === '/pay/config') return json({paystack:!!env.PAYSTACK_SECRET_KEY});
 
@@ -1000,6 +1067,22 @@ async function route(req, env, url, ctx) {
     if (!it || it.owner !== u.handle) fail(404, 'not_found');
     return json(await psSettle(env, ref) || it.d);
   }
+  if (m === 'POST' && p === '/push/sub') {                              // turn on (or change) the daily verse reminder on this phone
+    const b = await body(req, 5000), sub = b.sub || {}, ep = String(sub.endpoint || '');
+    if (!(/^https:\/\/[^\s]+$/.test(ep) || (env.PUSH_TEST_HTTP === '1' && /^http:\/\/127\.0\.0\.1:\d+\//.test(ep))) || ep.length > 1000) fail(400, 'bad_subscription');
+    const at = /^\d{2}:\d{2}$/.test(b.at || '') ? b.at : '07:00', tz = String(b.tz || 'UTC').slice(0, 64);
+    await env.DB.prepare(`INSERT INTO push_subs (endpoint, user_id, sub, at, tz, last_day, created) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, sub = excluded.sub, at = excluded.at, tz = excluded.tz, last_day = CASE WHEN push_subs.at = excluded.at THEN push_subs.last_day ELSE NULL END`)
+      .bind(ep, u.id, JSON.stringify(sub).slice(0, 2000), at, tz, localNow(tz).min > (+at.slice(0, 2) * 60 + +at.slice(3)) ? localNow(tz).day : null, now()).run();
+    return json({ok:true, at, tz});
+  }
+  if (m === 'POST' && p === '/push/off') { const b = await body(req, 3000); await env.DB.prepare(`DELETE FROM push_subs WHERE endpoint = ? AND user_id = ?`).bind(String(b.endpoint || ''), u.id).run(); return json({ok:true}); }
+  if (m === 'POST' && p === '/push/test') {
+    await limit(env, 'pt:' + u.id, 5, 36e5);
+    const b = await body(req, 3000), row = await env.DB.prepare(`SELECT endpoint FROM push_subs WHERE endpoint = ? AND user_id = ?`).bind(String(b.endpoint || ''), u.id).first();
+    if (!row) fail(404, 'not_found'); return json({status:await pushSend(env, row.endpoint)});
+  }
+  if (m === 'POST' && p === '/upload/video') return uploadVideo(req, env, u, url);
   if (m === 'POST' && p === '/upload') return upload(req, env, u);
   if (m === 'POST' && p === '/sync') return sync(req, env, u);
   if (m === 'POST' && p === '/me/delete') {
