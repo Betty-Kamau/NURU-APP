@@ -3215,6 +3215,20 @@ body:has(#verseSheet.show) #inst85{display:none!important}
 .ec-more102:hover,.ec-more102:focus-visible{background:color-mix(in srgb,var(--violet) 10%,transparent);color:var(--ink)}
 .ec-more102 svg{width:18px;height:18px}
 .selecting .ec-more102{visibility:hidden}
+.rs102{position:fixed;inset:0;z-index:100000;background:rgba(10,6,30,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+@media (min-width:600px){.rs102{align-items:center}}
+.rs102-box{width:100%;max-width:440px;background:var(--card,#fff);color:var(--ink,#111);border-radius:22px;padding:20px 18px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.rs102-em{font-size:38px;text-align:center}
+.rs102-box>b{font-size:19px;text-align:center;font-family:var(--serif)}
+.rs102-box p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted);text-align:center}
+.rs102-opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#111)}
+.rs102-opt>span:first-child{font-size:22px}
+.rs102-opt b{display:block;font-size:14.5px}
+.rs102-opt small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.rs102-opt[data-c="restore"]{border-color:var(--violet)}
+.rs102-opt.warn{border-color:var(--coral,#E5533D)}
+.rs102-opt.warn b{color:var(--coral,#E5533D)}
+.rs102-x{align-self:center;background:none;border:0;color:var(--muted);font-weight:700;padding:8px 16px}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -3494,6 +3508,7 @@ function defaults(){
 const KEY = 'faithkeep_v3';
 let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
 if (!S || S.v !== 3) S = defaults();
+S.mod ||= {banned:[], words:[], products:[]};   /* v102i: a reset copy has no site rules yet; the app must still start */
 let save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -15280,7 +15295,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 113;
+const NURU_BUILD = 114;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -16337,6 +16352,125 @@ const fText102 = () => [$('#fTitle')?.value.trim(), ($('#fRich') ? $('#fRich').i
 A.fCopy102 = () => { closeSheet(); const t = fText102(); if (!t) return toast('Nothing to copy yet'); copyText(t, 'Copied'); };
 A.fSend102 = () => { closeSheet(); const t = fText102(); if (!t) return toast('Write something first'); shareText(t); };
 A.fAns102 = () => { closeSheet(); const s = $('#fAnswered'); s.classList.toggle('on'); toast(s.classList.contains('on') ? 'Marked as answered. Save to keep it' : 'Marked as not answered'); };
+/* =====================================================================
+   v102i — 1. everyone sees everything that is shared (shop, community, events), always
+           2. pictures for events never crash the app; a half-written event is kept
+           3. deleting an account can be undone for 30 days
+   ===================================================================== */
+/* --- 1. shared posts, listings, events, groups and payments come only from the server, never from a saved copy of the app --- */
+['posts', 'listings', 'events', 'groups', 'regs', 'payReq83'].forEach(k => CF_SKIP.add(k));
+cfAdopt = (prev => function(d, srv){ if (d && d.data) { d = {...d, data:{...d.data}}; CF_SKIP.forEach(k => delete d.data[k]); } return prev.call(this, d, srv); })(cfAdopt);
+/* The phone remembers how far it has read the shared list. If its copy of the list was replaced (signing in again, a reset,
+   a restore), it reads everything again instead of thinking it is up to date, and it never mistakes a missing item for one
+   the person deleted. Once a day it also reads everything again, so no phone can fall behind. */
+let seen102 = null;                                                    // shared items this phone had at its last check, in this session
+shCollect80 = (prev => function(st){
+  const out = prev(st), was = seen102;
+  /* a missing item counts as deleted only if it was here a moment ago in this session (the person deleted it);
+     otherwise this phone's copy was replaced, so it reads everything again and deletes nothing */
+  const lost = out.dels.filter(x => !was || !was.has(x.col + ':' + x.id));
+  const gone = Object.keys(st.h).filter(k => !(k in out.next.h) && st.o[k] !== me() && !isAdmin());
+  if (lost.length) { const keep = new Set(lost.map(x => x.col + ':' + x.id)); for (let i = out.dels.length - 1; i >= 0; i--) if (keep.has(out.dels[i].col + ':' + out.dels[i].id)) out.dels.splice(i, 1); }
+  if (lost.length || gone.length || !st.full102 || Date.now() - st.full102 > 864e5) {
+    [...lost.map(x => x.col + ':' + x.id), ...gone].forEach(key => ['h', 'o', 'p', 'r', 'm'].forEach(k => delete st[k][key]));
+    st.seq = 0; st.full102 = Date.now();
+  }
+  seen102 = new Set(Object.keys(out.next.h));
+  return out;
+})(shCollect80);
+/* a phone whose data was reset takes the server copy as it is, instead of treating the empty copy as the newer one */
+cfPull = (prev => async function(srv){ if (!S.cfv75 && S.auth?.cfid) { try { localStorage.removeItem('nuru_cfh75:' + S.auth.cfid); localStorage.removeItem('nuru_base102:' + S.auth.cfid); } catch (e) {} } return prev.call(this, srv); })(cfPull);
+const forgetSync102 = () => { try { Object.keys(localStorage).filter(k => /^nuru_(cfh75|base102|sh80):/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+/* after a reset or a deleted account the app starts again cleanly (a reload), so nothing old is left half-set */
+defaults = (prev => function(){ const d = prev(); d.mod ||= {...(S && S.mod ? S.mod : {}), banned:[...(S?.mod?.banned || [])], words:[...(S?.mod?.words || [])], products:[...(S?.mod?.products || [])]}; return d; })(defaults);
+A.doReset = (prev => (...a) => { forgetSync102(); const keepMod = S.mod; try { prev(...a); } catch (e) {} S.mod ||= keepMod || {banned:[], words:[], products:[]}; save(); frozen80 = true; setTimeout(() => location.reload(), 900); })(A.doReset);
+setTimeout(() => { try { const m = sessionStorage.getItem('nuru_toast102'); if (m) { sessionStorage.removeItem('nuru_toast102'); toast(m); } } catch (e) {} }, 1200);
+
+/* --- 2. pictures --- */
+const IMGOK102 = f => /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(f.name || '');
+/* read a photo at a small size without first opening the full-size picture (phone photos can be 50 MB in memory) */
+async function shrinkImg102(file, max, q){
+  if (!IMGOK102(file)) throw new Error('type');
+  let bmp = null;
+  try { bmp = await createImageBitmap(file); } catch (e) {}
+  if (bmp) {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+    let small = bmp; try { small = await createImageBitmap(file, {resizeWidth:w, resizeHeight:h, resizeQuality:'high'}); bmp.close?.(); } catch (e) {}
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(small, 0, 0, w, h); small.close?.();
+    return c.toDataURL('image/jpeg', q);
+  }
+  return new Promise((res, rej) => { const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', q)); };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); }; img.src = u; });
+}
+AFTER.eventform = (prev => function(el){ prev && prev.apply(this, arguments);
+  const i = $('#efImg', el); if (!i) return;
+  i.onclick = () => { try { efSync(); } catch (e) {} wip102(); };                        // saved before the phone leaves for its gallery
+  i.onchange = async () => { const file = i.files && i.files[0]; i.value = ''; if (!file) return;
+    if (!IMGOK102(file)) return toast('Choose a photo (JPG, PNG or WebP)');
+    toast('Adding your picture…');
+    try { const url = await shrinkImg102(file, 1600, .8); try { efSync(); } catch (e) {} P.ef.coverImg = url; wip102(); repaint(); toast('Picture added'); }
+    catch (e) { toast(/heic|heif/i.test(file.type + file.name) ? 'This phone saved the photo as HEIC. Choose a JPG or PNG photo' : 'That photo could not be opened. Try another one'); }
+  };
+})(AFTER.eventform);
+/* the event being written is kept on the phone, so if Android closes Nuru while the gallery is open, it comes back */
+const WIP102 = 'nuru_efwip102';
+function wip102(){ try { if (P.ef && cur() === 'eventform') localStorage.setItem(WIP102, JSON.stringify({ef:P.ef, step:P.efStep || 0, ts:Date.now(), who:me()})); } catch (e) {} }
+efSync = (prev => function(){ const r = prev.apply(this, arguments); wip102(); return r; })(efSync);
+['efPublish', 'efDraft'].forEach(k => { const f = A[k]; if (f) A[k] = (...a) => { const r = f(...a); if (cur() !== 'eventform') try { localStorage.removeItem(WIP102); } catch (e) {} return r; }; });
+let lastScr102 = '';
+show = (prev => function(){ const r = prev.apply(this, arguments); const now = cur(); if (lastScr102 === 'eventform' && now !== 'eventform') try { localStorage.removeItem(WIP102); } catch (e) {} lastScr102 = now; return r; })(show);
+setTimeout(() => { let w = null; try { w = JSON.parse(localStorage.getItem(WIP102) || 'null'); } catch (e) {}
+  if (!w || w.who !== me() || Date.now() - w.ts > 6 * 36e5 || cur() === 'eventform') return;
+  P.ef = w.ef; P.efStep = w.step; go('eventform'); toast('We kept the event you were writing'); }, 1800);
+
+/* --- 3. deleting an account, and coming back --- */
+A.deleteAccount = () => openSheet(`<div class="sheet-title">Delete your account?</div>
+  <p style="font-size:13px;line-height:1.55;margin:0 0 10px">Your profile, posts, listings, events, notes, prayers and progress are removed from Nuru straight away. Payment receipts are kept as the law requires.</p>
+  <p style="font-size:13px;line-height:1.55;margin:0 0 12px"><b>Changed your mind?</b> Sign in again with the same email within <b>30 days</b> and choose <b>Restore my account</b>. Everything comes back. After 30 days it is erased for good.</p>
+  <input id="delConfirm" class="field-input" placeholder="Type DELETE to confirm" autocapitalize="characters">
+  <button class="cta" style="background:var(--coral);margin-top:10px" data-act="deleteGo">Delete my account</button>
+  <button class="outline-btn" style="align-self:center;margin-top:6px" data-act="dataDownload">Download my data first</button>`);
+A.deleteGo = (prev => async function(){
+  const ok = ($('#delConfirm')?.value || '').trim().toUpperCase() === 'DELETE', cf = S.auth?.cfid, em = (S.auth?.email || '').toLowerCase();
+  if (ok && em) { try { localStorage.removeItem(slotKey(em)); localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles().filter(p => p.email.toLowerCase() !== em))); } catch (e) {} }   // this phone forgets the deleted account too
+  const r = await prev.apply(this, arguments);
+  if (ok && cf) { forgetSync102(); try { sessionStorage.setItem('nuru_toast102', 'Your account was deleted. You can restore it for 30 days by signing in again'); } catch (e) {} }
+  return r;
+})(A.deleteGo);
+/* signing in to a deleted account: ask, then carry on with the answer */
+function askRestore102(d){
+  return new Promise(done => {
+    $('#rs102')?.remove();
+    const day = t => new Date(t).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
+    document.body.insertAdjacentHTML('beforeend', `<div id="rs102" class="rs102" role="dialog" aria-modal="true" aria-labelledby="rs102t"><div class="rs102-box">
+      <div class="rs102-em" aria-hidden="true">👋</div>
+      <b id="rs102t">Welcome back${d.name ? ', ' + esc(String(d.name).split(' ')[0]) : ''}!</b>
+      <p>This account was deleted on ${day(d.deleted_at)}. You can still bring it back until ${day(d.until)}. What would you like to do?</p>
+      <button class="rs102-opt" data-c="restore"><span>♻️</span><span><b>Restore my account</b><small>Get back your profile, posts, listings, notes, prayers and progress</small></span></button>
+      <button class="rs102-opt" data-c="fresh"><span>✨</span><span><b>Start fresh as a new member</b><small>Your old account is erased for good and you begin again</small></span></button>
+      <button class="rs102-x" data-c="">Cancel</button></div></div>`);
+    const el = $('#rs102');
+    el.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; e.stopPropagation(); const c = b.dataset.c;
+      if (c === 'fresh' && !b.dataset.sure) { b.dataset.sure = '1'; b.querySelector('b').textContent = 'Tap again to erase the old account'; b.classList.add('warn'); return; }
+      el.remove(); done(c || null); });
+  });
+}
+CF_MSG.cancelled = 'Sign-in cancelled';
+window.fetch = (orig => async function(input, init){
+  const url = String((input && input.url) || input || '');
+  if (!/\/api\/auth\/(google|login|verify|dev)$/.test(url) || !init || typeof init.body !== 'string') return orig.apply(this, arguments);
+  const r = await orig.apply(this, arguments);
+  if (r.status !== 409) return r;
+  const d = await r.clone().json().catch(() => ({}));
+  if (d.error !== 'account_deleted') return r;
+  const choice = await askRestore102(d);
+  if (!choice) return new Response(JSON.stringify({error:'cancelled'}), {status:400, headers:{'content-type':'application/json'}});
+  let body = {}; try { body = JSON.parse(init.body); } catch (e) {}
+  const again = await orig.call(this, input, {...init, body:JSON.stringify({...body, restore:choice})});
+  if (again.ok) setTimeout(() => toast(choice === 'restore' ? '♻️ Welcome back! Your account is restored' : '✨ Welcome to Nuru! You are starting fresh'), 1500);
+  return again;
+})(window.fetch);
 /* ---------- boot ---------- */
 
 applyLook();

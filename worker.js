@@ -96,7 +96,7 @@ async function schema(env) {
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS audit_ts ON audit (ts)`),
     env.DB.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('seq', 0)`)
   ]);
-  for (const c of ['pw TEXT', 'verified INTEGER', 'handle_set INTEGER', 'handle_changed INTEGER']) { try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${c}`).run(); } catch (e) {} }   // email + password accounts
+  for (const c of ['pw TEXT', 'verified INTEGER', 'handle_set INTEGER', 'handle_changed INTEGER', 'deleted_at INTEGER']) { try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${c}`).run(); } catch (e) {} }   // email + password accounts
   await env.DB.prepare(`UPDATE users SET verified = 1 WHERE verified IS NULL AND pw IS NULL`).run();   // accounts made with Google or an email code
   ready = true;
 }
@@ -214,10 +214,49 @@ async function createUser(env, email, name, dob, extra = {}) {
   await putProfile(env, u);
   return u;
 }
+/* ---------- deleting an account, and changing your mind ----------
+   Deleting hides everything at once. For 30 days, signing in with the same email asks:
+   bring my account back, or start fresh as a new member. After 30 days it is erased for good. */
+const UNDO_MS = 30 * 864e5;
+async function purgeUser(env, u) {                                       // erase for good
+  const h = u.handle;
+  for (const r of (await env.DB.prepare(`SELECT col, id FROM items WHERE owner = ? AND col != 'pay' AND (deleted = 0 OR data IS NOT NULL)`).bind(h).all()).results)
+    await env.DB.prepare(`UPDATE items SET data = NULL, deleted = 1, seq = ? WHERE col = ? AND id = ?`).bind(await nextSeq(env), r.col, r.id).run();
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM reactions WHERE handle = ? OR (col = 'profile' AND id = ?)`).bind(h, h),
+    env.DB.prepare(`DELETE FROM members WHERE handle = ?`).bind(h),
+    env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(u.id),
+    env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(u.id)
+  ]);
+  await store.delPrefix(env, `p/${u.id}/`); await store.delPrefix(env, `state/${u.id}.json`); await store.delPrefix(env, `state/${u.id}.bak`);
+}
+async function softDelete(env, u) {                                      // hidden now, kept 30 days in case they change their mind
+  await env.DB.prepare(`UPDATE users SET deleted_at = ? WHERE id = ?`).bind(now(), u.id).run();
+  await env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(u.id).run();
+  for (const r of (await env.DB.prepare(`SELECT col, id FROM items WHERE owner = ? AND deleted = 0 AND col != 'pay'`).bind(u.handle).all()).results)
+    await env.DB.prepare(`UPDATE items SET deleted = 1, seq = ? WHERE col = ? AND id = ?`).bind(await nextSeq(env), r.col, r.id).run();
+}
+async function restoreUser(env, u) {
+  await env.DB.prepare(`UPDATE users SET deleted_at = NULL WHERE id = ?`).bind(u.id).run();
+  for (const r of (await env.DB.prepare(`SELECT col, id FROM items WHERE owner = ? AND deleted = 1 AND data IS NOT NULL`).bind(u.handle).all()).results)
+    await env.DB.prepare(`UPDATE items SET deleted = 0, seq = ? WHERE col = ? AND id = ?`).bind(await nextSeq(env), r.col, r.id).run();
+  await audit(env, u.email, 'account_restored', '@' + u.handle, '');
+}
+/* signing in to an email whose account was deleted: ask first (409 account_deleted), then do what they chose */
+async function deletedChoice(env, email, choice) {
+  const u = await env.DB.prepare(`SELECT * FROM users WHERE email = ?`).bind(email).first();
+  if (!u || !u.deleted_at) return null;
+  if (now() - u.deleted_at > UNDO_MS) { await purgeUser(env, u); return {fresh:true, name:u.name, dob:u.dob, pw:u.pw}; }
+  if (choice === 'restore') { await restoreUser(env, u); return null; }
+  if (choice === 'fresh') { await purgeUser(env, u); await audit(env, email, 'account_started_fresh', email, ''); return {fresh:true, name:u.name, dob:u.dob, pw:u.pw}; }
+  throw new Http(409, {error:'account_deleted', name:u.name, deleted_at:u.deleted_at, until:u.deleted_at + UNDO_MS});
+}
+async function purgeOld(env) { for (const u of (await env.DB.prepare(`SELECT * FROM users WHERE deleted_at IS NOT NULL AND deleted_at < ?`).bind(now() - UNDO_MS).all()).results) await purgeUser(env, u); }
 /* Google or an emailed code: the email is proven. Find or create the account, then open a session.
    A password someone set on this email without proving it stops working here, so nobody keeps a way into it. */
-async function signIn(env, email, name, dob) {
+async function signIn(env, email, name, dob, choice) {
   email = String(email).toLowerCase().trim();
+  const was = await deletedChoice(env, email, choice); if (was?.fresh && !dob) dob = was.dob || '';
   let u = await env.DB.prepare(`SELECT * FROM users WHERE email = ?`).bind(email).first();
   if (u && u.verified !== 1) {
     await env.DB.batch([env.DB.prepare(`UPDATE users SET verified = 1, pw = NULL WHERE id = ?`).bind(u.id), env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(u.id)]);
@@ -234,7 +273,7 @@ async function signIn(env, email, name, dob) {
 async function auth(req, env) {
   const t = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!t) fail(401, 'signed_out');
-  const r = await env.DB.prepare(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?`).bind(await sha(t), now()).first();
+  const r = await env.DB.prepare(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ? AND u.deleted_at IS NULL`).bind(await sha(t), now()).first();
   if (!r) fail(401, 'signed_out');
   if (r.banned) fail(403, 'banned');
   r.role = await roleOf(env, r.email, r.verified);
@@ -480,7 +519,7 @@ async function maybeSweep(env) {
   const t = now();
   await env.DB.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('sweep', 0)`).run();
   const r = await env.DB.prepare(`UPDATE meta SET v = ? WHERE k = 'sweep' AND v < ?`).bind(t, t - 3600e3).run();
-  if (r.meta && r.meta.changes) await sweepAll(env);
+  if (r.meta && r.meta.changes) { await sweepAll(env); try { await purgeOld(env); } catch (e) {} }
 }
 /* every hour: hide the listings of sellers whose free time or pass has ended */
 async function sweepAll(env) {
@@ -733,18 +772,18 @@ async function psWebhook(req, env) {
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'102', build:113, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'102', build:114, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)));
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
   if (m === 'GET' && p === '/pay/config') return json({paystack:!!env.PAYSTACK_SECRET_KEY});
 
   if (m === 'POST' && p === '/auth/dev' && env.DEV_LOGIN === 'local-test-only' && ['localhost', '127.0.0.1'].includes(url.hostname)) {   // for testing on a computer only; never on the live site
-    const b = await body(req, 10000); return json(await signIn(env, String(b.email || ''), String(b.name || ''), String(b.dob || '')));
+    const b = await body(req, 10000); return json(await signIn(env, String(b.email || ''), String(b.name || ''), String(b.dob || ''), b.restore));
   }
   if (m === 'POST' && p === '/auth/google') {
     await limit(env, 'g:' + ip, 30, 6e5);
     const b = await body(req, 10000), g = await google(env, String(b.access_token || ''));
-    return json(await signIn(env, g.email, g.name || g.given_name, String(b.dob || '')));
+    return json(await signIn(env, g.email, g.name || g.given_name, String(b.dob || ''), b.restore));
   }
   /* email + password */
   if (m === 'POST' && p === '/auth/signup') {
@@ -763,10 +802,12 @@ async function route(req, env, url, ctx) {
     const b = await body(req, 10000), email = String(b.email || '').toLowerCase().trim(), pw = String(b.password || '');
     if (!emailOk(email) || !pw) fail(400, 'wrong_password');
     await limit(env, 'li:' + ip, 30, 9e5); await limit(env, 'le:' + email, 10, 9e5);
-    const u = await env.DB.prepare(`SELECT * FROM users WHERE email = ?`).bind(email).first();
+    let u = await env.DB.prepare(`SELECT * FROM users WHERE email = ?`).bind(email).first();
     if (u && !u.pw) fail(400, 'use_google');
     if (!u || !(await pwCheck(pw, u.pw))) { await audit(env, email, 'sign_in_failed', email, 'wrong password'); fail(401, 'wrong_password'); }
     if (u.banned) { await audit(env, email, 'sign_in_blocked', email, 'banned'); fail(403, 'banned'); }
+    const was = await deletedChoice(env, email, b.restore);                   // a deleted account: restore it, or start fresh with the same email and password
+    if (was?.fresh) { if (!was.dob) fail(428, 'need_birthday'); u = await createUser(env, email, was.name, was.dob, {pw:was.pw}); await audit(env, email, 'sign_up', email, 'fresh start after deleting'); }
     await audit(env, email, 'sign_in', email, 'email and password');
     return json(await newSession(env, u));
   }
@@ -810,8 +851,10 @@ async function route(req, env, url, ctx) {
     if (c.expires < now()) fail(400, 'code_expired');
     if (c.tries >= 5) fail(429, 'too_many');
     if (c.hash !== await sha(email + ':' + code)) { await env.DB.prepare(`UPDATE codes SET tries = tries + 1 WHERE email = ?`).bind(email).run(); fail(400, 'wrong_code'); }
+    const gone = await env.DB.prepare(`SELECT deleted_at FROM users WHERE email = ?`).bind(email).first();
+    if (gone?.deleted_at && now() - gone.deleted_at <= UNDO_MS && !['restore', 'fresh'].includes(b.restore)) await deletedChoice(env, email, null);   // asks first; the code stays valid for the answer
     await env.DB.prepare(`DELETE FROM codes WHERE email = ?`).bind(email).run();
-    return json(await signIn(env, email, c.name, c.dob));
+    return json(await signIn(env, email, c.name, c.dob, b.restore));
   }
 
   const u = await auth(req, env);
@@ -961,18 +1004,9 @@ async function route(req, env, url, ctx) {
   if (m === 'POST' && p === '/sync') return sync(req, env, u);
   if (m === 'POST' && p === '/me/delete') {
     const b = await body(req, 1000); if (b.confirm !== true) fail(400, 'confirm');
-    await audit(env, u.actor, 'account_deleted', '@' + u.handle);
-    const h = u.handle;
-    for (const r of (await env.DB.prepare(`SELECT col, id FROM items WHERE owner = ? AND deleted = 0`).bind(h).all()).results)
-      await env.DB.prepare(`UPDATE items SET data = NULL, deleted = 1, seq = ? WHERE col = ? AND id = ?`).bind(await nextSeq(env), r.col, r.id).run();
-    await env.DB.batch([
-      env.DB.prepare(`DELETE FROM reactions WHERE handle = ? OR (col = 'profile' AND id = ?)`).bind(h, h),
-      env.DB.prepare(`DELETE FROM members WHERE handle = ?`).bind(h),
-      env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(u.id),
-      env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(u.id)
-    ]);
-    ctx.waitUntil((async () => { await store.delPrefix(env, `p/${u.id}/`); await store.delPrefix(env, `state/${u.id}.json`); await store.delPrefix(env, `state/${u.id}.bak`); })());
-    return json({ok:true});
+    await audit(env, u.actor, 'account_deleted', '@' + u.handle, 'can be restored for 30 days');
+    await softDelete(env, u);
+    return json({ok:true, until:now() + UNDO_MS});
   }
   fail(404, 'not_found');
 }
