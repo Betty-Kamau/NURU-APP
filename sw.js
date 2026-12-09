@@ -1,27 +1,39 @@
-/* Nuru offline helper: always tries the internet first, and uses the last saved copy when offline.
-   The server's /api is never cached. The saved Bible (cache "nuru-bible") is kept across updates.
-   Updates are automatic, like WhatsApp: the phone checks this file by itself. When a new version is uploaded,
-   the new helper takes over at once and reloads any open Nuru page with the new files. Nobody taps "Update". */
-const CACHE = 'nuru-b123', KEEP = ['nuru-bible', 'nuru-votd'];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll([new Request('/', {cache:'no-store'}), '/manifest.webmanifest', '/icon-192.png'])).catch(() => {})); });
-self.addEventListener('activate', e => {
-  const ready = (async () => {
-    let old = false;
-    for (const k of await caches.keys()) if (k !== CACHE && !KEEP.includes(k)) { old = true; await caches.delete(k); }
-    await self.clients.claim();
-    return old;
-  })();
-  e.waitUntil(ready);
-  /* an update: once this helper is fully running, open pages reload with the new version */
-  ready.then(old => { if (old) setTimeout(() => self.clients.matchAll({type:'window'}).then(cs => cs.forEach(c => c.navigate(c.url).catch(() => {}))), 300); });
-});
+/* Nuru offline helper.
+   Updates work like WhatsApp: an update never interrupts you while Nuru is open. New versions are fetched in the background,
+   and you get them the next time Nuru starts. Opening Nuru uses the copy saved on the phone, so it opens at once;
+   only when a newer version has been uploaded does it load the new one instead (once, straight away, with no second reload).
+   The server's /api is never cached. The saved Bible ("nuru-bible") and reminders ("nuru-votd") are kept across updates. */
+const CACHE = 'nuru-b124', KEEP = ['nuru-bible', 'nuru-votd'];
+const buildOf = t => ((String(t || '').match(/build\s+(\d+)/i) || [])[1]) || '';
+const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+async function latestBuild(ms) { const r = await timeout(fetch('/version.txt?sw=' + Date.now(), {cache:'no-store'}), ms); return r.ok ? buildOf(await r.text()) : ''; }
+async function freshPage(c) {                       // download the newest app and remember which build it is
+  const [res, b] = await Promise.all([fetch('/', {cache:'no-store', credentials:'same-origin'}), latestBuild(8000).catch(() => '')]);
+  if (res.ok && (res.type === 'basic' || res.type === 'default')) { await c.put('/', res.clone()); if (b) await c.put('/__build', new Response(b)); }
+  return res;
+}
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => Promise.all([freshPage(c), c.addAll(['/manifest.webmanifest', '/icon-192.png'])])).catch(() => {})); });
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k !== CACHE && !KEEP.includes(k)) await caches.delete(k);
+  await self.clients.claim();                       // no reload of open pages: they keep the version they started with
+})()));
+async function openPage(req) {
+  const c = await caches.open(CACHE), saved = await c.match('/'), have = saved ? await (await c.match('/__build'))?.text() : '';
+  if (saved && have) {
+    let now = '';
+    try { now = await latestBuild(2500); } catch (err) {}              // a tiny file; if the internet is slow or off, open the saved copy
+    if (!now || now === have) return saved;
+  }
+  try { return await freshPage(c); } catch (err) { return saved || Response.error(); }
+}
+self.addEventListener('message', e => { if (e.data && e.data.nuru === 'prefetch') e.waitUntil(caches.open(CACHE).then(freshPage).catch(() => {})); });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.startsWith('/bible/')) return;
-  const nav = r.mode === 'navigate', key = nav ? '/' : r;
-  const get = nav ? fetch(r.url, {cache:'no-store', credentials:'same-origin'}) : fetch(r, u.pathname === '/version.txt' ? {cache:'no-store'} : undefined);
-  e.respondWith(get.then(res => { if (res.ok && (res.type === 'basic' || res.type === 'default')) { const c = res.clone(); caches.open(CACHE).then(x => x.put(key, c)); } return res; })
-    .catch(() => caches.match(key).then(m => m || Response.error())));
+  if (r.mode === 'navigate' && (u.pathname === '/' || u.pathname === '/index.html')) return e.respondWith(openPage(r));
+  const get = fetch(r, u.pathname === '/version.txt' ? {cache:'no-store'} : undefined);
+  e.respondWith(get.then(res => { if (res.ok && (res.type === 'basic' || res.type === 'default') && u.pathname !== '/version.txt') { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); } return res; })
+    .catch(() => caches.match(r).then(m => m || Response.error())));
 });
 
 /* reminders. The server's message is empty; this decides what to show:

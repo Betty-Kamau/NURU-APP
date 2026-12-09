@@ -15432,7 +15432,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 123;
+const NURU_BUILD = 124;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -17389,6 +17389,47 @@ A.er109Ok = async () => { const want = $('#er109At'); closeSheet(); if (!want) r
 A.evRem106 = (prev => function(){ prev.apply(this, arguments); const L = $('#gsheet .er106-list'); if (!L) return;
   L.innerHTML = myTix106().slice(0, 8).map(({r, e}) => `<div><b>${esc(e.title)}</b><small>Reminder: ${esc(whenTxt109(remAt109(e, r)))}${S.evRem106.per[ridOf109(r)] ? ' (your time for this event)' : ''}</small></div>`).join(''); })(A.evRem106);
 /* the usual time in Settings changes every ticket that has no time of its own */
+/* =====================================================================
+   v110 — like WhatsApp: an update never interrupts you. While Nuru is open it stays as it is, with no reloads;
+          the new version comes the next time Nuru starts. Switching to another app and back keeps you exactly where you were,
+          and if the phone closed Nuru in the background to save memory, it reopens on the same page.
+   ===================================================================== */
+applyUpd100 = function(){ updReady100 = 0; };                                     // never reload an open app for an update
+updateNow92 = async function(){ try { (await navigator.serviceWorker?.getRegistration())?.update(); } catch (e) {} };
+updCheck92 = async function(){                                                    // a newer version: download it quietly for next time
+  $('#upd92')?.remove(); const v = await latest92(); if (!(v > NURU_BUILD) || updCheck92.got === v) return; updCheck92.got = v;
+  try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); (reg?.active || navigator.serviceWorker?.controller)?.postMessage({nuru:'prefetch'}); } catch (e) {}
+};
+
+/* remember where you are */
+const WHERE110 = 'nuru_where110', NOKEEP110 = ['checkout', 'form', 'eventform', 'compose', 'login', 'onboard'];
+function where110(){
+  try { if (!S.auth) return; const p = {};
+    for (const [k, v] of Object.entries(P)) if ((typeof v === 'string' && v.length < 300) || typeof v === 'number' || typeof v === 'boolean') p[k] = v;
+    const b = $('.screen.active .body, .screen.active .form-body, .screen.active .vi-wrap');
+    localStorage.setItem(WHERE110, JSON.stringify({stack, p, y:b ? Math.round(b.scrollTop) : 0, t:Date.now(), who:me()}));
+  } catch (e) {}
+}
+show = (prev => function(){ const r = prev.apply(this, arguments); clearTimeout(where110.t); where110.t = setTimeout(where110, 400); return r; })(show);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') where110(); });
+window.addEventListener('pagehide', where110);
+document.addEventListener('scroll', () => { clearTimeout(where110.s); where110.s = setTimeout(where110, 800); }, true);
+
+/* starting again: if the phone closed Nuru in the background (or you were here a few minutes ago), go back to the same page */
+(() => {
+  try {
+    const w = JSON.parse(localStorage.getItem(WHERE110) || 'null'); if (!w || !S.auth || w.who !== me()) return;
+    const q = new URLSearchParams(location.search); if (q.get('votd') || q.get('event') || q.get('journey') || location.hash.length > 1) return;
+    const recent = Date.now() - w.t < 30 * 6e4, discarded = document.wasDiscarded === true;
+    if (!(discarded || recent)) return;
+    const st = (w.stack || []).filter(n => R[n] && !NOKEEP110.includes(n)); if (!st.length || (st.length === 1 && st[0] === 'home')) return;
+    const keepP = {...P}; Object.assign(P, w.p || {}); const keepS = stack;
+    stack = st; try { R[cur()](); } catch (e) { stack = keepS; for (const k of Object.keys(P)) delete P[k]; Object.assign(P, keepP); return; }
+    const y = +w.y || 0; if (!y) return;
+    let n = 0; const t = setInterval(() => { const b = $('.screen.active .body, .screen.active .form-body, .screen.active .vi-wrap');
+      if (b && b.scrollHeight > y + 50) { b.scrollTop = y; clearInterval(t); } else if (++n > 25) clearInterval(t); }, 200);
+  } catch (e) {}
+})();
 /* ---------- boot ---------- */
 
 applyLook();
