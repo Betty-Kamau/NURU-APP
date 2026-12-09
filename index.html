@@ -15432,7 +15432,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 122;
+const NURU_BUILD = 123;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -17345,6 +17345,50 @@ A.ed108Save = async () => {
   } catch (e) { if (btn) { btn.disabled = false; btn.textContent = 'Done'; } toast('Could not save the edit. Try again'); }
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#ed108')) A.ed108Close(); });
+/* =====================================================================
+   v109 — every new ticket asks: "We'll remind you the day before at 5:00 PM", with the time easy to change for that event
+   ===================================================================== */
+S.evRem106.per ||= {};                                                            // a time chosen for one ticket only
+const ridOf109 = r => String(r.id).replace(/[^\w-]/g, '').slice(0, 60);
+const atOf109 = r => S.evRem106.per[ridOf109(r)] || S.evRem106.at;
+const remAt109 = (e, r) => { const d = new Date(e.start), [h, m] = atOf109(r).split(':').map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, h || 0, m || 0).getTime(); };
+const whenTxt109 = ms => new Date(ms).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+evRemSync106 = async function(force){
+  const list = myTix106().map(({r, e}) => ({rid:ridOf109(r), eid:e.id, title:e.title, start:e.start, at:remAt109(e, r), when:fmtWhen(e), where:whereLine(e)}));
+  const sig = JSON.stringify([S.evRem106, S.reminders, list.map(x => [x.rid, x.at, x.title])]); if (!force && sig === evRemLast106) return; evRemLast106 = sig;
+  try { if ('caches' in window) await (await caches.open('nuru-votd')).put('/events.json', new Response(JSON.stringify(list), {headers:{'content-type':'application/json'}})); } catch (e) {}
+  if (!S.evRem106.push || !S.auth || !CF()) return;
+  try { const sub = await pushSub106(false);
+    await cfFetch('/push/events', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({endpoint:sub.endpoint, items:list.filter(x => x.at > Date.now()).map(x => ({rid:x.rid, at:x.at}))})});
+  } catch (e) { evRemLast106 = ''; }
+};
+/* right after a ticket: always say when the reminder will come, and let the time be changed */
+evRemOffer106 = function(title){
+  const r = [...S.regs].reverse().find(x => x.user === me() && x.status === 'confirmed' && evById(x.eventId)?.title === title) || [...S.regs].reverse().find(x => x.user === me() && x.status === 'confirmed');
+  const e = r && evById(r.eventId); if (!e) return;
+  const on = S.reminders !== false && S.evRem106.push, at = atOf109(r), soon = remAt109(e, r) <= Date.now();
+  P.er109 = ridOf109(r);
+  openSheet(`<div class="sheet-title">🔔 Event reminder</div>
+    <p class="pl101-intro">${soon ? `${esc(e.title)} is very soon, so there’s no reminder the day before. See you there!` : on
+      ? `We’ll remind you the day before <b>${esc(e.title)}</b>, at <b id="er109T">${hm106(at)}</b>.`
+      : `Shall we remind you the day before <b>${esc(e.title)}</b>? Nuru’s usual time is <b>5:00 PM</b>.`}</p>
+    ${soon ? '' : `<div class="toggle-row"><span>Remind me at<small class="si-sub" style="display:block">You can choose your own time</small></span><input id="er109At" type="time" class="field-input" style="width:auto;margin:0" value="${esc(at)}"></div>
+    <p class="pay-note" style="text-align:left" id="er109W">Reminder: ${esc(whenTxt109(remAt109(e, r)))}</p>
+    ${!pushOk103() ? `<p class="pay-note" style="text-align:left">${/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, reminders work after you add Nuru to your Home Screen (Share → Add to Home Screen).' : 'This browser can’t show reminders. Try Chrome, Edge or Firefox.'}</p>` : ''}`}
+    <button class="cta" data-act="er109Ok" style="margin-top:12px">${soon ? 'OK' : on ? 'OK' : 'Yes, remind me'}</button>
+    ${!soon && !on ? '<button class="cta ghost" data-act="er106No" style="margin-top:8px">No, thanks</button>' : ''}`);
+};
+document.addEventListener('change', e => { if (e.target.id !== 'er109At') return; const v = e.target.value || S.evRem106.at, r = S.regs.find(x => ridOf109(x) === P.er109), ev = r && evById(r.eventId);
+  if (v === S.evRem106.at) delete S.evRem106.per[P.er109]; else S.evRem106.per[P.er109] = v; save();
+  if ($('#er109T')) $('#er109T').textContent = hm106(v); if (ev && $('#er109W')) $('#er109W').textContent = 'Reminder: ' + whenTxt109(remAt109(ev, r));
+  if (S.evRem106.push) { evRemSync106(true); toast(`Reminder time changed to ${hm106(v)}`); } });
+A.er109Ok = async () => { const want = $('#er109At'); closeSheet(); if (!want) return;
+  if (S.reminders !== false && S.evRem106.push) return evRemSync106(true);
+  const r = S.regs.find(x => ridOf109(x) === P.er109); if (await evRemOn106()) toast(`🔔 Done. We’ll remind you the day before at ${hm106(r ? atOf109(r) : S.evRem106.at)}`); };
+/* Settings → Event reminders lists each ticket with its own time */
+A.evRem106 = (prev => function(){ prev.apply(this, arguments); const L = $('#gsheet .er106-list'); if (!L) return;
+  L.innerHTML = myTix106().slice(0, 8).map(({r, e}) => `<div><b>${esc(e.title)}</b><small>Reminder: ${esc(whenTxt109(remAt109(e, r)))}${S.evRem106.per[ridOf109(r)] ? ' (your time for this event)' : ''}</small></div>`).join(''); })(A.evRem106);
+/* the usual time in Settings changes every ticket that has no time of its own */
 /* ---------- boot ---------- */
 
 applyLook();
