@@ -3302,6 +3302,70 @@ body:has(#inst85.on) .vb103{bottom:calc(168px + env(safe-area-inset-bottom))}
 .chap-text.nr106-on .v{opacity:.3}
 .chap-text.nr106-on .v.rd105{opacity:1}
 @media (prefers-reduced-motion:reduce){.chap-text .v{transition:none}}
+/* v107: Bible Journey reminder card */
+.jr107-card{position:sticky;top:10px;z-index:6;display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px 10px 12px 14px;border-radius:16px;background:var(--surface,#fff);color:var(--ink);border:1px solid rgba(91,63,208,.18);box-shadow:0 10px 26px rgba(27,15,77,.18)}
+.jr107-card>span{font-size:22px}
+.jr107-card>div{flex:1;min-width:0}
+.jr107-card b{display:block;font-size:14px}
+.jr107-card small{display:block;font-size:12px;color:var(--muted)}
+.jr107-on{border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;background:var(--violet,#5B3FD0);color:#fff;white-space:nowrap}
+.jr107-x{border:0;background:none;color:var(--muted);width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
+.jr107-x svg{width:15px;height:15px}
+/* v108: Mark as read */
+.mr108{margin:26px auto 8px;max-width:420px;text-align:center}
+.mr108-btn{min-width:200px;height:48px;border-radius:999px;border:2px solid var(--violet,#5B3FD0);background:transparent;color:var(--violet,#5B3FD0);font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 22px}
+.mr108.done .mr108-btn{background:var(--violet,#5B3FD0);color:#fff}
+.mr108-btn svg{width:18px;height:18px}
+.mr108-next{display:inline-flex;align-items:center;gap:4px;margin-left:8px;height:48px;border:0;background:none;color:var(--violet,#5B3FD0);font-weight:700;font-size:14px}
+.mr108-next svg{width:16px;height:16px}
+.mr108-prog{margin-top:12px;font-size:12px;color:var(--muted)}
+.mr108-prog span{display:block;height:4px;border-radius:4px;background:var(--line);margin:6px auto 0;max-width:220px;overflow:hidden}
+.mr108-prog i{display:block;height:100%;background:var(--violet,#5B3FD0)}
+.mr108.pulse108 .mr108-btn{animation:pulse108 1.2s ease-in-out 3}
+@keyframes pulse108{50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(91,63,208,.15)}}
+@media (prefers-reduced-motion:reduce){.mr108.pulse108 .mr108-btn{animation:none}}
+/* v108: photo and video editor */
+.m-ed108{position:absolute;left:6px;bottom:6px;z-index:2;display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;background:rgba(0,0,0,.62);color:#fff}
+.m-ed108 svg{width:13px;height:13px}
+html.ed108-open,html.ed108-open body{overflow:hidden}
+.ed108{position:fixed;inset:0;z-index:10000;background:#0d0b14;color:#fff;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.ed108-top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.ed108-top button{background:none;border:0;color:#fff;font-size:15px;font-weight:600;padding:8px 10px;min-height:44px}
+.ed108-top .ed108-done{background:var(--gold,#E7B53C);color:#1b1400;border-radius:999px;padding:8px 18px;font-weight:800}
+.ed108-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+.ed108-img{position:relative;touch-action:none}
+.ed108-cv{display:block;width:100%;height:100%}
+.ed108-stage video{max-width:100%;max-height:100%;border-radius:8px;background:#000}
+.ed108-crop{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.55);border:2px solid #fff;touch-action:none;cursor:move}
+.ed108-crop i{position:absolute;width:26px;height:26px;border:4px solid #fff;touch-action:none}
+.ed108-crop i[data-h=nw]{left:-6px;top:-6px;border-right:0;border-bottom:0;cursor:nwse-resize}
+.ed108-crop i[data-h=ne]{right:-6px;top:-6px;border-left:0;border-bottom:0;cursor:nesw-resize}
+.ed108-crop i[data-h=sw]{left:-6px;bottom:-6px;border-right:0;border-top:0;cursor:nesw-resize}
+.ed108-crop i[data-h=se]{right:-6px;bottom:-6px;border-left:0;border-top:0;cursor:nwse-resize}
+.ed108-crop .g1,.ed108-crop .g2{position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.35)}
+.ed108-crop .g1{left:33.3%;right:33.3%;top:0;bottom:0;border-top:0;border-bottom:0}
+.ed108-crop .g2{top:33.3%;bottom:33.3%;left:0;right:0;border-left:0;border-right:0}
+.ed108-tabs{display:flex;justify-content:center;gap:6px;padding:8px 12px 0}
+.ed108-tabs button{background:none;border:0;color:rgba(255,255,255,.6);font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;min-height:40px}
+.ed108-tabs button.on{color:#fff;background:rgba(255,255,255,.14)}
+.ed108-panel{padding:12px 14px 16px;min-height:132px}
+.ed108-chips,.ed108-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ed108-chips button{border:1.5px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+.ed108-chips button.on{background:#fff;color:#111;border-color:#fff}
+.ed108-row{margin-top:12px}
+.ed108-tool{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:10px 16px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:14px}
+.ed108-tool svg{width:16px;height:16px}
+.ed108-hint{font-size:12.5px;color:rgba(255,255,255,.65);text-align:center;margin:10px 0 0}
+.ed108-fx{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.ed108-fx button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:rgba(255,255,255,.75);font-size:12px;font-weight:700}
+.ed108-fx button.on{color:#fff}
+.ed108-sw{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#f4c27a,#7a9be8 60%,#3a6b4e);background-size:cover;background-position:center;border:2px solid transparent}
+.ed108-fx button.on .ed108-sw{border-color:var(--gold,#E7B53C)}
+.ed108-sl{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;margin:6px 0;font-size:13px;font-weight:600}
+.ed108-sl input,.ed108-tr-row input{width:100%;accent-color:var(--gold,#E7B53C)}
+.ed108-tr-row{display:grid;grid-template-columns:44px 1fr 58px;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.ed108-tr-row b{text-align:right;font-variant-numeric:tabular-nums}
+.ed108-trim .ed108-tool{display:flex;margin:10px auto 0}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -14925,7 +14989,7 @@ shMerge80 = (prev => function(st, items){
   return r; })(shMerge80);
 
 /* v89: show the version in the menu, so it is easy to see the phone has the newest update */
-const NURU_VERSION = '106';
+const NURU_VERSION = '107';
 openDrawer = (prev => function(){ const r = prev.apply(this, arguments);
   const d = $('#drawer'); if (d && !$('.ver89', d)) (($('.d-items', d) || $('.drawer-inner', d) || d)).insertAdjacentHTML('beforeend', `<div class="ver89">Nuru version ${NURU_VERSION}</div>`);
   return r; })(openDrawer);
@@ -15368,7 +15432,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 120;
+const NURU_BUILD = 122;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -17053,6 +17117,234 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- E. the "Today's verse" offer only shows on the screen where it was offered ---------- */
 go = (prev => function(){ $('#vb103')?.remove(); return prev.apply(this, arguments); })(go);
 listBody = (prev => function(list){ return prev(list).replace('No entrys here yet.', 'Nothing here yet.'); })(listBody);
+/* =====================================================================
+   v107 — Bible Journey reminder: on days you have not done your level, a nudge at your time (7:00 PM unless you choose)
+   ===================================================================== */
+S.jr107 ??= {on:false, at:'19:00', asked:false};
+const jrDone107 = () => S.plan.lastDone === new Date().toDateString();
+let jrLast107 = '';
+async function jrSync107(force){
+  const info = {on:!!S.jr107.on, at:S.jr107.at, day:S.plan.day, streak:S.streak || 0, doneDay:jrDone107() ? (d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'))(new Date()) : ''};
+  const sig = JSON.stringify(info); if (!force && sig === jrLast107) return; jrLast107 = sig;
+  try { if ('caches' in window) await (await caches.open('nuru-votd')).put('/journey.json', new Response(sig, {headers:{'content-type':'application/json'}})); } catch (e) {}
+  if (!S.auth || !CF()) return;
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (!sub) { if (S.jr107.on) throw 0; return; }
+    const r = await cfFetch('/push/journey', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({endpoint:sub.endpoint, on:!!S.jr107.on, at:S.jr107.at, tz:myTz103(), doneToday:jrDone107()})});
+    if (!r.ok) throw 0;
+  } catch (e) { jrLast107 = ''; }
+}
+save = (prev => function(){ const r = prev.apply(this, arguments); clearTimeout(jrSync107.t); jrSync107.t = setTimeout(jrSync107, 2500); return r; })(save);
+/* a level done today: no reminder today, on any phone */
+A.completeLevel = (prev => function(){ const was = jrDone107(); const r = prev.apply(this, arguments);
+  if (!was && jrDone107()) { cfFetch('/push/journey/done', {method:'POST', headers:{'content-type':'application/json'}, body:'{}'}).catch(() => {}); jrSync107(true);
+    if (!S.jr107.on && !S.jr107.asked && pushOk103()) setTimeout(jrOffer107, 4500); }
+  return r; })(A.completeLevel);
+async function jrOn107(){
+  try { await pushSub106(true); S.jr107.on = true; save(); await jrSync107(true); return true; }
+  catch (e) { S.jr107.on = false; save();
+    toast(e.message === 'denied' ? 'Notifications are blocked. Allow them for Nuru in your phone settings' : e.message === 'ios' ? 'On iPhone, add Nuru to your Home Screen first, then turn this on' : e.message === 'unsupported' ? 'This browser cannot show reminders' : 'Could not turn on the reminder. Check your connection and try again'); return false; }
+}
+function jrOffer107(){
+  if (S.jr107.on || $('#gsheet.show')) return; S.jr107.asked = true; save();
+  openSheet(`<div class="sheet-title">🔔 Keep your journey going</div>
+    <p class="pl101-intro">On days you haven’t done your level yet, Nuru can send you a gentle reminder.</p>
+    <div class="toggle-row"><span>Remind me at</span><input id="jr107AtO" type="time" class="field-input" style="width:auto;margin:0" value="${esc(S.jr107.at)}"></div>
+    <button class="cta" data-act="jr107Yes" style="margin-top:12px">Remind me</button><button class="cta ghost" data-act="jr107No" style="margin-top:8px">Not now</button>`);
+}
+A.jr107Yes = async () => { const t = $('#jr107AtO')?.value; if (t) S.jr107.at = t; closeSheet(); if (await jrOn107()) toast(`🔔 Done. If you haven’t done your level, we’ll remind you at ${hm106(S.jr107.at)}`); };
+A.jr107No = () => { closeSheet(); toast('You can turn it on any time in Settings → Bible Journey reminder'); };
+A.jr107 = () => openSheet(`<div class="sheet-title">Bible Journey reminder</div>
+  <p class="pl101-intro">A reminder on days you haven’t done your level yet. On days you have, Nuru stays quiet.</p>
+  <div class="toggle-row"><span>Daily reminder</span><button class="switch ${S.jr107.on ? 'on' : ''}" data-act="jr107Tog" aria-label="Bible Journey reminder"></button></div>
+  <div class="toggle-row"><span>Reminder time<small class="si-sub" style="display:block">Nuru’s usual time is 7:00 PM</small></span><input id="jr107At" type="time" class="field-input" style="width:auto;margin:0" value="${esc(S.jr107.at)}"></div>
+  <p class="pay-note" style="text-align:left;margin-top:10px">${jrDone107() ? '✓ You’ve done today’s level, so there’s no reminder today.' : `You’re on Day ${S.plan.day}.`}</p>`);
+A.jr107Tog = async el => { if (S.jr107.on) { S.jr107.on = false; save(); el.classList.remove('on'); jrSync107(true); return toast('Bible Journey reminder turned off'); }
+  el.classList.add('on'); if (await jrOn107()) toast(`You’ll be reminded at ${hm106(S.jr107.at)} on days you haven’t done your level`); else el.classList.remove('on'); };
+document.addEventListener('change', e => { if (e.target.id !== 'jr107At' && e.target.id !== 'jr107AtO') return; S.jr107.at = e.target.value || '19:00'; save(); jrSync107(true);
+  if (e.target.id === 'jr107At') toast(`Reminder time set to ${hm106(S.jr107.at)}`); });
+R.settings = (prev => () => prev().replace('<div class="section-title">Data</div>', () => `<div class="settings-group"><button class="settings-item" data-act="jr107"><span>📖 Bible Journey reminder<small class="si-sub">${S.jr107.on ? 'At ' + hm106(S.jr107.at) + ' on days you haven’t done your level' : 'Off'}</small></span><span class="chev">${ic('right')}</span></button></div><div class="section-title">Data</div>`))(R.settings);
+/* on the journey page: a small invitation, until it is turned on or dismissed */
+R.journey = (prev => () => { const h = prev(); if (S.jr107.on || S.jr107.hide || !pushOk103()) return h;
+  return h.replace(/(<div class="body[^"]*">)/, `$1<div class="jr107-card"><span aria-hidden="true">🔔</span><div><b>Never miss a day</b><small>Get a reminder when you haven’t done your level.</small></div><button class="jr107-on" data-act="jr107Card">Turn on</button><button class="jr107-x" data-act="jr107Hide" aria-label="Close">${ic('x')}</button></div>`); })(R.journey);
+A.jr107Card = async () => { if (await jrOn107()) { toast(`🔔 Done. Reminder at ${hm106(S.jr107.at)} on days you haven’t done your level`); repaint(); } };
+A.jr107Hide = () => { S.jr107.hide = true; save(); repaint(); };
+/* people who already allowed Nuru's notifications get the reminder switched on for them, once */
+setTimeout(async () => { if (S.jr107.on || S.jr107.auto || !S.auth || !pushOk103() || Notification.permission !== 'granted') return jrSync107(true);
+  S.jr107.auto = true; if (await jrOn107().catch(() => false)) toast(`📖 Bible Journey reminder is on: ${hm106(S.jr107.at)} on days you haven’t done your level. Change it in Settings`); }, 8000);
+/* tapping the reminder opens today's level */
+const openJr107 = () => { try { if (cur() !== 'home') go('home'); A.openStudy({dataset:{day:S.plan.day}}); } catch (e) { go('journey'); } };
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.nuru === 'journey') openJr107(); });
+setTimeout(() => { const q = new URLSearchParams(location.search); if (!q.get('journey')) return; try { history.replaceState(null, '', location.pathname); } catch (e) {} openJr107(); }, 2400);
+ICONS.right ||= '<polyline points="9 18 15 12 9 6"/>';
+ICONS.refresh ||= '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>';
+ICONS.play ||= '<polygon points="6 4 20 12 6 20 6 4"/>';
+/* =====================================================================
+   v108 — audit log opens again; "Mark as read" at the end of every Bible chapter;
+          edit photos (crop, rotate, filters, light) and videos (trim, filter) before posting in Community
+   ===================================================================== */
+
+/* ---------- 1. Audit log: the tap itself was being read as "show older", which stopped it from opening ---------- */
+A.audit86 = (prev => function(el, more){ if (!P.au86rows) P.au86rows = []; return prev.call(this, el, more === true); })(A.audit86);
+
+/* ---------- 2. Bible: Mark as read ---------- */
+S.bread ??= {};
+const brKey108 = () => `${S.reader.book} ${S.reader.ch}`;
+function brBlock108(){
+  const k = brKey108(), done = !!S.bread[k], bi = bookIdx(S.reader.book), last = bi === BOOKS.length - 1 && S.reader.ch >= BOOKS[bi][1];
+  const inBook = Object.keys(S.bread).filter(x => x.startsWith(S.reader.book + ' ') && /^\d+$/.test(x.slice(S.reader.book.length + 1))).length, total = BOOKS[bi]?.[1] || 1;
+  return `<div class="mr108 ${done ? 'done' : ''}" id="mr108">
+    <button class="mr108-btn" data-act="mr108" aria-pressed="${done}">${done ? `${ic('check')} Read` : 'Mark as read'}</button>
+    ${done && !last ? `<button class="mr108-next" data-act="nextCh">Next chapter ${ic('right')}</button>` : ''}
+    <div class="mr108-prog">${esc(S.reader.book)}: ${inBook} of ${total} chapter${total === 1 ? '' : 's'} read<span><i style="width:${Math.round(inBook / total * 100)}%"></i></span></div></div>`;
+}
+loadChapter = (prev => async function(){ const r = await prev.apply(this, arguments);
+  const el = $('#reader'); if (el && chapterVerses.length && !$('#mr108', el)) { const n = $('.reader-note', el); n ? n.insertAdjacentHTML('beforebegin', brBlock108()) : el.insertAdjacentHTML('beforeend', brBlock108()); }
+  return r; })(loadChapter);
+A.mr108 = () => { const k = brKey108();
+  if (S.bread[k]) { delete S.bread[k]; toast('Marked as not read'); }
+  else { S.bread[k] = Date.now(); toast(`✓ ${k} marked as read`); try { navigator.vibrate?.(15); } catch (e) {} }
+  save(); const b = $('#mr108'); if (b) b.outerHTML = brBlock108(); };
+/* when listening reaches the end of the chapter, offer to mark it */
+narrate105 = (prev => function(parts){ prev(parts); const tok = NR105.tok, k = brKey108(), onBible = cur() === 'bible';
+  if (!onBible) return; const t = setInterval(() => { if (tok !== NR105.tok) return clearInterval(t);
+    if (!speaking) { clearInterval(t); if (brKey108() === k && !S.bread[k] && $('#mr108')) { $('#mr108').scrollIntoView({block:'center', behavior:'smooth'}); $('#mr108').classList.add('pulse108'); toast('Finished. Tap “Mark as read” if you’re done with this chapter'); } } }, 700); })(narrate105);
+
+/* ---------- 3. edit photos and videos before posting ---------- */
+const FX108 = [['none', 'Original', []], ['bright', 'Bright', [['brightness', 1.12], ['contrast', 1.05]]], ['warm', 'Warm', [['sepia', .3], ['saturate', 1.25], ['brightness', 1.03]]],
+  ['vivid', 'Vivid', [['saturate', 1.5], ['contrast', 1.1]]], ['soft', 'Soft', [['contrast', .88], ['brightness', 1.08], ['saturate', .85]]],
+  ['vintage', 'Vintage', [['sepia', .55], ['contrast', .95], ['brightness', 1.05]]], ['mono', 'B&W', [['grayscale', 1], ['contrast', 1.1]]], ['drama', 'Drama', [['contrast', 1.3], ['saturate', 1.1], ['brightness', .95]]]];
+const fxOps108 = (id, adj = {}) => [...((FX108.find(f => f[0] === id) || FX108[0])[2]), ...(adj.b && adj.b !== 1 ? [['brightness', adj.b]] : []), ...(adj.c && adj.c !== 1 ? [['contrast', adj.c]] : []), ...(adj.s && adj.s !== 1 ? [['saturate', adj.s]] : [])];
+const fxCss108 = ops => ops.length ? ops.map(([k, v]) => `${k}(${v})`).join(' ') : 'none';
+/* the same filters as exact colour arithmetic, so the saved photo looks like the preview on every phone */
+function fxMat108(ops){
+  let M = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];                               // 3 rows × (3 + offset)
+  const mul = (A, B) => { const R = []; for (let r = 0; r < 3; r++) { for (let c = 0; c < 3; c++) R[r * 4 + c] = A[r * 4] * B[c] + A[r * 4 + 1] * B[4 + c] + A[r * 4 + 2] * B[8 + c]; R[r * 4 + 3] = A[r * 4] * B[3] + A[r * 4 + 1] * B[7] + A[r * 4 + 2] * B[11] + A[r * 4 + 3]; } return R; };
+  for (const [k, v] of ops) { let N;
+    if (k === 'brightness') N = [v, 0, 0, 0, 0, v, 0, 0, 0, 0, v, 0];
+    else if (k === 'contrast') { const o = .5 - .5 * v; N = [v, 0, 0, o, 0, v, 0, o, 0, 0, v, o]; }
+    else if (k === 'saturate' || k === 'grayscale') { const s = k === 'grayscale' ? 1 - v : v; N = [.213 + .787 * s, .715 - .715 * s, .072 - .072 * s, 0, .213 - .213 * s, .715 + .285 * s, .072 - .072 * s, 0, .213 - .213 * s, .715 - .715 * s, .072 + .928 * s, 0]; }
+    else if (k === 'sepia') { const a = 1 - v; N = [.393 + .607 * a, .769 - .769 * a, .189 - .189 * a, 0, .349 - .349 * a, .686 + .314 * a, .168 - .168 * a, 0, .272 - .272 * a, .534 - .534 * a, .131 + .869 * a, 0]; }
+    if (N) M = mul(N, M); }
+  return M;
+}
+function fxApply108(ctx, w, h, ops){ if (!ops.length) return; const M = fxMat108(ops), d = ctx.getImageData(0, 0, w, h), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { const r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255;
+    p[i] = (M[0] * r + M[1] * g + M[2] * b + M[3]) * 255; p[i + 1] = (M[4] * r + M[5] * g + M[6] * b + M[7]) * 255; p[i + 2] = (M[8] * r + M[9] * g + M[10] * b + M[11]) * 255; }
+  ctx.putImageData(d, 0, 0); }
+
+/* the Edit button on each photo or video in the post being written */
+R.compose = (prev => () => prev().replace(/<button class="m-rm" data-act="rmMedia" data-i="(\d+)"/g, `<button class="m-ed108" data-act="ed108" data-i="$1" aria-label="Edit">${ic('edit')} Edit</button>$&`))(R.compose);
+AFTER.compose = (prev => function(el){ prev && prev.apply(this, arguments);
+  $$('.m-grid.editing .m-tile', el).forEach((t, i) => { const v = t.querySelector('video'), m = P.compose?.media?.[i]; if (v && m) vidFx108(v, m); }); })(AFTER.compose);
+function vidFx108(v, m){ const f = FX108.find(x => x[0] === m.fx); v.style.filter = f && f[0] !== 'none' ? fxCss108(f[2]) : '';
+  if (m.trim) { v.dataset.t0 = m.trim[0]; v.dataset.t1 = m.trim[1]; } else { delete v.dataset.t0; delete v.dataset.t1; } }
+/* everyone sees a trimmed video play only the chosen part, with its filter */
+mediaTag = (prev => function(m, i){ const h = prev.apply(this, arguments); if (!m || m.type !== 'video' || (!m.trim && !m.fx)) return h;
+  const f = FX108.find(x => x[0] === m.fx), st = f && f[0] !== 'none' ? ` style="filter:${fxCss108(f[2])}"` : '', tr = m.trim ? ` data-t0="${+m.trim[0] || 0}" data-t1="${+m.trim[1] || 0}"` : '';
+  return h.replace('<video ', `<video${st}${tr} `); })(mediaTag);
+document.addEventListener('loadedmetadata', e => { const v = e.target; if (v.tagName === 'VIDEO' && v.dataset.t0) try { v.currentTime = +v.dataset.t0; } catch (err) {} }, true);
+document.addEventListener('play', e => { const v = e.target; if (v.tagName !== 'VIDEO' || !v.dataset.t1) return; if (v.currentTime < +v.dataset.t0 - .3 || v.currentTime >= +v.dataset.t1 - .05) v.currentTime = +v.dataset.t0; }, true);
+document.addEventListener('timeupdate', e => { const v = e.target; if (v.tagName !== 'VIDEO' || !v.dataset.t1) return; if (v.currentTime >= +v.dataset.t1) { v.pause(); v.currentTime = +v.dataset.t0; } }, true);
+
+const ED108 = {};
+A.ed108 = async el => {
+  const c = P.compose, i = num(el, 'i'), m = c?.media?.[i]; if (!m) return; c.text = $('#composeInput')?.value ?? c.text;
+  const blob = await MediaDB.get(m.key).catch(() => null); if (!blob) return toast('This photo is no longer on your phone. Remove it and add it again');
+  Object.assign(ED108, {i, m, blob, tab:m.type === 'video' ? 'trim' : 'crop', fx:m.fx || 'none', adj:{b:1, c:1, s:1}, rot:0, aspect:0, crop:{x:0, y:0, w:1, h:1}, url:URL.createObjectURL(blob)});
+  document.body.insertAdjacentHTML('beforeend', `<div id="ed108" class="ed108" role="dialog" aria-modal="true" aria-label="Edit ${m.type === 'video' ? 'video' : 'photo'}">
+    <div class="ed108-top"><button data-act="ed108Close">Cancel</button><b>Edit ${m.type === 'video' ? 'video' : 'photo'}</b><button class="ed108-done" data-act="ed108Save">Done</button></div>
+    <div class="ed108-stage" id="ed108Stage"></div><div class="ed108-tabs" id="ed108Tabs"></div><div class="ed108-panel" id="ed108Panel"></div></div>`);
+  document.documentElement.classList.add('ed108-open');
+  if (m.type === 'video') { ED108.trim = m.trim ? [...m.trim] : null; edVideo108(); }
+  else { try { ED108.bmp = await createImageBitmap(blob); } catch (e) { A.ed108Close(); return toast('This photo could not be opened'); } edPaint108(true); }
+};
+A.ed108Close = () => { $('#ed108')?.remove(); document.documentElement.classList.remove('ed108-open'); try { URL.revokeObjectURL(ED108.url); ED108.bmp?.close?.(); } catch (e) {} };
+
+/* photo: stage with the crop frame */
+const edDims108 = () => { const b = ED108.bmp, r = ED108.rot % 180 !== 0; return {w:r ? b.height : b.width, h:r ? b.width : b.height}; };
+function edPaint108(tabsToo){
+  const st = $('#ed108Stage'); if (!st) return; const {w, h} = edDims108(), sw = st.clientWidth - 24, sh = st.clientHeight - 24, k = Math.min(sw / w, sh / h);
+  const cw = Math.round(w * k), ch = Math.round(h * k), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; cv.className = 'ed108-cv';
+  const g = cv.getContext('2d'); g.translate(cw / 2, ch / 2); g.rotate(ED108.rot * Math.PI / 180); const rw = ED108.rot % 180 ? ch : cw, rh = ED108.rot % 180 ? cw : ch; g.drawImage(ED108.bmp, -rw / 2, -rh / 2, rw, rh);
+  cv.style.filter = fxCss108(fxOps108(ED108.fx, ED108.adj));
+  st.innerHTML = `<div class="ed108-img" style="width:${cw}px;height:${ch}px"></div>`; const box = st.firstChild; box.appendChild(cv);
+  if (ED108.tab === 'crop') { box.insertAdjacentHTML('beforeend', `<div class="ed108-crop" id="ed108Crop"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i><span class="g1"></span><span class="g2"></span></div>`); edCropPos108(); edCropDrag108(box); }
+  if (tabsToo) edTabs108();
+}
+function edCropPos108(){ const c = ED108.crop, b = $('#ed108Crop'); if (!b) return; Object.assign(b.style, {left:c.x * 100 + '%', top:c.y * 100 + '%', width:c.w * 100 + '%', height:c.h * 100 + '%'}); }
+function edAspect108(a){ ED108.aspect = a; const {w, h} = edDims108(); if (!a) { ED108.crop = {x:0, y:0, w:1, h:1}; return; }
+  const r = a * h / w; let cw = 1, chh = 1 / r; if (chh > 1) { chh = 1; cw = r; } ED108.crop = {x:(1 - cw) / 2, y:(1 - chh) / 2, w:cw, h:chh}; }
+function edCropDrag108(box){
+  const crop = $('#ed108Crop'); let st = null;
+  crop.addEventListener('pointerdown', e => { e.preventDefault(); crop.setPointerCapture(e.pointerId); st = {h:e.target.dataset.h || 'move', x:e.clientX, y:e.clientY, c:{...ED108.crop}, W:box.clientWidth, H:box.clientHeight}; });
+  crop.addEventListener('pointermove', e => { if (!st) return; const dx = (e.clientX - st.x) / st.W, dy = (e.clientY - st.y) / st.H, c = {...st.c}, min = 48 / Math.min(st.W, st.H);
+    if (st.h === 'move') { c.x = Math.min(1 - c.w, Math.max(0, c.x + dx)); c.y = Math.min(1 - c.h, Math.max(0, c.y + dy)); }
+    else { const L = st.h.includes('w'), T = st.h.includes('n');
+      let x0 = c.x, y0 = c.y, x1 = c.x + c.w, y1 = c.y + c.h;
+      if (L) x0 = Math.min(x1 - min, Math.max(0, x0 + dx)); else x1 = Math.max(x0 + min, Math.min(1, x1 + dx));
+      if (T) y0 = Math.min(y1 - min, Math.max(0, y0 + dy)); else y1 = Math.max(y0 + min, Math.min(1, y1 + dy));
+      if (ED108.aspect) { const r = ED108.aspect * st.H / st.W; let w = x1 - x0, h = w / r; if (h > y1 - y0 || (T ? y1 - h < 0 : y0 + h > 1)) { h = Math.min(y1 - y0, T ? y1 : 1 - y0); w = h * r; }
+        if (L) x0 = x1 - w; else x1 = x0 + w; if (T) y0 = y1 - h; else y1 = y0 + h; }
+      Object.assign(c, {x:x0, y:y0, w:x1 - x0, h:y1 - y0}); }
+    ED108.crop = c; edCropPos108(); });
+  const end = () => { st = null; }; crop.addEventListener('pointerup', end); crop.addEventListener('pointercancel', end);
+}
+function edTabs108(){
+  const v = ED108.m.type === 'video', tabs = v ? [['trim', 'Trim'], ['fx', 'Filters']] : [['crop', 'Crop'], ['fx', 'Filters'], ['adj', 'Light']];
+  $('#ed108Tabs').innerHTML = tabs.map(([k, t]) => `<button class="${ED108.tab === k ? 'on' : ''}" data-act="ed108Tab" data-k="${k}">${t}</button>`).join('');
+  const p = $('#ed108Panel');
+  if (ED108.tab === 'crop') p.innerHTML = `<div class="ed108-chips">${[[0, 'Free'], [1, 'Square'], [4 / 5, '4:5'], [16 / 9, '16:9'], [9 / 16, '9:16']].map(([a, t]) => `<button class="${ED108.aspect === a ? 'on' : ''}" data-act="ed108Asp" data-a="${a}">${t}</button>`).join('')}</div>
+    <div class="ed108-row"><button class="ed108-tool" data-act="ed108Rot">${ic('refresh')} Rotate</button><button class="ed108-tool" data-act="ed108Reset">Reset</button></div><p class="ed108-hint">Drag the corners to crop. Drag inside the frame to move it.</p>`;
+  else if (ED108.tab === 'fx') p.innerHTML = `<div class="ed108-fx">${FX108.map(([k, t]) => `<button class="${ED108.fx === k ? 'on' : ''}" data-act="ed108Fx" data-k="${k}"><span class="ed108-sw" style="filter:${fxCss108(fxOps108(k))}${v ? '' : `;background-image:url(${ED108.url})`}"></span>${t}</button>`).join('')}</div>`;
+  else if (ED108.tab === 'adj') p.innerHTML = [['b', 'Brightness'], ['c', 'Contrast'], ['s', 'Colour']].map(([k, t]) => `<label class="ed108-sl"><span>${t}</span><input type="range" min="0.6" max="1.4" step="0.02" value="${ED108.adj[k]}" data-k="${k}" aria-label="${t}"></label>`).join('');
+  else if (ED108.tab === 'trim') edTrimPanel108();
+}
+A.ed108Tab = el => { ED108.tab = el.dataset.k; if (ED108.m.type === 'video') { edTabs108(); edVidFx108(); } else edPaint108(true); };
+A.ed108Asp = el => { edAspect108(+el.dataset.a); edPaint108(true); };
+A.ed108Rot = () => { ED108.rot = (ED108.rot + 90) % 360; edAspect108(ED108.aspect); edPaint108(true); };
+A.ed108Reset = () => { ED108.rot = 0; ED108.aspect = 0; ED108.crop = {x:0, y:0, w:1, h:1}; ED108.fx = 'none'; ED108.adj = {b:1, c:1, s:1}; edPaint108(true); };
+A.ed108Fx = el => { ED108.fx = el.dataset.k; $$('#ed108Panel .ed108-fx button').forEach(b => b.classList.toggle('on', b === el));
+  if (ED108.m.type === 'video') edVidFx108(); else { const cv = $('#ed108Stage canvas'); if (cv) cv.style.filter = fxCss108(fxOps108(ED108.fx, ED108.adj)); } };
+document.addEventListener('input', e => { if (!e.target.closest?.('#ed108Panel .ed108-sl')) return; ED108.adj[e.target.dataset.k] = +e.target.value; const cv = $('#ed108Stage canvas'); if (cv) cv.style.filter = fxCss108(fxOps108(ED108.fx, ED108.adj)); });
+window.addEventListener('resize', () => { if ($('#ed108') && ED108.m?.type !== 'video') edPaint108(false); });
+
+/* video: trim and filter (the video is kept whole; everyone's phone plays only the chosen part) */
+function edVideo108(){ $('#ed108Stage').innerHTML = `<video id="ed108V" src="${ED108.url}" playsinline controls preload="metadata"></video>`; const v = $('#ed108V');
+  v.addEventListener('loadedmetadata', () => { ED108.dur = v.duration || 0; if (!ED108.trim) ED108.trim = [0, ED108.dur]; edTabs108(); edVidFx108(); }, {once:true}); edTabs108(); }
+function edVidFx108(){ const v = $('#ed108V'); if (!v) return; const f = FX108.find(x => x[0] === ED108.fx); v.style.filter = f && f[0] !== 'none' ? fxCss108(f[2]) : ''; v.dataset.t0 = ED108.trim?.[0] ?? 0; v.dataset.t1 = ED108.trim?.[1] ?? ED108.dur ?? 0; }
+const tfmt108 = s => { s = Math.max(0, s || 0); return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${Math.floor(s * 10 % 10)}`; };
+function edTrimPanel108(){ const d = ED108.dur || 0, [a, b] = ED108.trim || [0, d];
+  $('#ed108Panel').innerHTML = d ? `<div class="ed108-trim"><div class="ed108-tr-row"><span>Start</span><input type="range" id="ed108T0" min="0" max="${d}" step="0.1" value="${a}" aria-label="Start"><b id="ed108L0">${tfmt108(a)}</b></div>
+    <div class="ed108-tr-row"><span>End</span><input type="range" id="ed108T1" min="0" max="${d}" step="0.1" value="${b}" aria-label="End"><b id="ed108L1">${tfmt108(b)}</b></div>
+    <p class="ed108-hint" id="ed108Len">Your video will be ${tfmt108(b - a)} long.</p><button class="ed108-tool" data-act="ed108PlaySel">${ic('play')} Play the chosen part</button></div>` : '<p class="ed108-hint">Loading the video…</p>'; }
+document.addEventListener('input', e => { if (e.target.id !== 'ed108T0' && e.target.id !== 'ed108T1') return; const d = ED108.dur, t = ED108.trim;
+  if (e.target.id === 'ed108T0') { t[0] = Math.min(+e.target.value, t[1] - .5); e.target.value = t[0]; } else { t[1] = Math.max(+e.target.value, t[0] + .5); e.target.value = t[1]; }
+  $('#ed108L0').textContent = tfmt108(t[0]); $('#ed108L1').textContent = tfmt108(t[1]); $('#ed108Len').textContent = `Your video will be ${tfmt108(t[1] - t[0])} long.`;
+  const v = $('#ed108V'); if (v) { v.pause(); v.currentTime = e.target.id === 'ed108T0' ? t[0] : t[1]; edVidFx108(); } });
+A.ed108PlaySel = () => { const v = $('#ed108V'); if (!v) return; edVidFx108(); v.currentTime = ED108.trim[0]; v.play().catch(() => {}); };
+
+/* Done: photos are saved as a new picture; videos keep their trim and filter */
+A.ed108Save = async () => {
+  const c = P.compose, m = c?.media?.[ED108.i]; if (!m) return A.ed108Close();
+  if (m.type === 'video') { const d = ED108.dur || 0, t = ED108.trim;
+    m.trim = t && d && (t[0] > .05 || t[1] < d - .05) ? [Math.round(t[0] * 10) / 10, Math.round(t[1] * 10) / 10] : undefined; if (!m.trim) delete m.trim;
+    if (ED108.fx && ED108.fx !== 'none') m.fx = ED108.fx; else delete m.fx;
+    A.ed108Close(); repaint(); return toast(m.trim ? `Video trimmed to ${tfmt108(m.trim[1] - m.trim[0])}` : 'Video updated'); }
+  const btn = $('#ed108 .ed108-done'); if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  try {
+    const b = ED108.bmp, r = ED108.rot, rw = r % 180 ? b.height : b.width, rh = r % 180 ? b.width : b.height, cr = ED108.crop;
+    const full = document.createElement('canvas'); full.width = rw; full.height = rh; const fg = full.getContext('2d');
+    fg.translate(rw / 2, rh / 2); fg.rotate(r * Math.PI / 180); fg.drawImage(b, -b.width / 2, -b.height / 2);
+    const sx = Math.round(cr.x * rw), sy = Math.round(cr.y * rh), sw = Math.max(1, Math.round(cr.w * rw)), sh = Math.max(1, Math.round(cr.h * rh));
+    const out = document.createElement('canvas'); out.width = sw; out.height = sh; const og = out.getContext('2d'); og.drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh); full.width = full.height = 0;
+    fxApply108(og, sw, sh, fxOps108(ED108.fx, ED108.adj));
+    const blob = await new Promise((res, rej) => out.toBlob(x => x ? res(x) : rej(new Error('encode')), 'image/jpeg', .88)); out.width = out.height = 0;
+    const key = 'm' + uid(); await MediaDB.put(key, blob); const old = m.key; m.key = key; delete m.src; delete m.fx;
+    MediaDB.del(old).catch(() => {}); try { mURL.get(old) && URL.revokeObjectURL(mURL.get(old)); mURL.delete(old); } catch (e) {}
+    A.ed108Close(); repaint(); toast('Photo updated');
+  } catch (e) { if (btn) { btn.disabled = false; btn.textContent = 'Done'; } toast('Could not save the edit. Try again'); }
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#ed108')) A.ed108Close(); });
 /* ---------- boot ---------- */
 
 applyLook();
