@@ -3267,6 +3267,41 @@ body:has(#inst85.on) .vb103{bottom:calc(168px + env(safe-area-inset-bottom))}
 /* v105: reading aloud follows along */
 .v.rd105,.chap-book.rd105{background:rgba(231,181,60,.28);border-radius:6px;box-shadow:0 0 0 3px rgba(231,181,60,.28);transition:background .25s,box-shadow .25s}
 ::highlight(rd105w){background-color:rgba(231,181,60,.75);color:inherit}
+/* v106 */
+.tagpill.th106{background:rgba(231,181,60,.18);color:#8a5a00;border:1px solid rgba(231,181,60,.45)}
+.seg.pk106{margin-bottom:12px}
+.seg.pk106 button{font-weight:700}
+.si106-help{font-size:12.5px;color:var(--muted);margin:-2px 0 8px;line-height:1.45}
+.si106-row{display:grid;grid-template-columns:1fr 118px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.si106-row .field{margin:0}
+.si106-p{display:flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:12px;padding-left:10px;background:var(--surface,#fff)}
+.si106-p span{font-weight:700;color:var(--muted)}
+.si106-p input.field{border:0;padding-left:2px;background:transparent;min-width:0;width:100%}
+.si106-x{width:36px;height:36px;border-radius:50%;border:0;background:var(--line);color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.si106-x svg{width:15px;height:15px}
+.si106-add{margin:2px 0 10px}
+.si106-sum{font-size:13px;line-height:1.5;border-radius:12px;padding:10px 12px;background:var(--line);color:var(--ink)}
+.si106-sum.ok{background:rgba(46,160,67,.12);color:#1b6e2f}
+.si106-sum.warn{background:rgba(231,181,60,.16);color:#7a5200}
+.si106-sum.bad{background:rgba(214,58,58,.12);color:#a32020}
+.si106-bar{height:6px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin-bottom:6px}
+.si106-bar i{display:block;height:100%;background:currentColor;border-radius:6px;transition:width .25s}
+.si106-fit{display:inline-block;margin-top:6px;border:0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;background:var(--violet,#5B3FD0);color:#fff}
+.si106-note{font-size:12.5px;color:var(--muted);margin:8px 0}
+.si106-show{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0 12px;text-align:left}
+.si106-show>b{display:block;margin-bottom:6px}
+.si106-line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.si106-line.tot{border-bottom:0;border-top:1.5px solid var(--ink);margin-top:4px;padding-top:8px;font-weight:700}
+.si106-show small{display:block;color:#1b6e2f;margin-top:4px}
+.er106-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.er106-list>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.er106-list small{display:block;color:var(--muted);margin-top:2px}
+/* Bible read-aloud: the verse being read stays bright, the rest dims */
+.v.rd105,.chap-book.rd105{background:none!important;box-shadow:none!important}
+.chap-text .v{transition:opacity .35s ease}
+.chap-text.nr106-on .v{opacity:.3}
+.chap-text.nr106-on .v.rd105{opacity:1}
+@media (prefers-reduced-motion:reduce){.chap-text .v{transition:none}}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -14890,7 +14925,7 @@ shMerge80 = (prev => function(st, items){
   return r; })(shMerge80);
 
 /* v89: show the version in the menu, so it is easy to see the phone has the newest update */
-const NURU_VERSION = '105';
+const NURU_VERSION = '106';
 openDrawer = (prev => function(){ const r = prev.apply(this, arguments);
   const d = $('#drawer'); if (d && !$('.ver89', d)) (($('.d-items', d) || $('.drawer-inner', d) || d)).insertAdjacentHTML('beforeend', `<div class="ver89">Nuru version ${NURU_VERSION}</div>`);
   return r; })(openDrawer);
@@ -15333,7 +15368,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 119;
+const NURU_BUILD = 120;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -16825,6 +16860,199 @@ A.lvAudio = () => {
 };
 /* leaving the passage stops the reading */
 go = (prev => function(){ if (speaking && NR105.el) stopAudio(); return prev.apply(this, arguments); })(go);
+/* =====================================================================
+   v106 — Thanksgiving is part of the Prayer Journal (the Thanksgiving tab is gone; Testimonies stay);
+          event support with an itemised list that adds up to the goal; ticket reminders the day before;
+          Bible read-aloud: the rest of the page dims, the verse being read stays bright, and the page follows it
+   ===================================================================== */
+
+/* ---------- A. Thanksgiving inside the Prayer Journal ---------- */
+VIEW.thanksTab = 'testimony';
+const isThx106 = x => (x.kind || 'thanks') === 'thanks';
+const thxForPrayer106 = () => { const q = q58('prayers'), words = q ? q.split(/\s+/) : [];
+  return S.thanks.filter(x => isThx106(x) && !!x.archived === !!VIEW.arch.prayer && (!words.length || words.every(w => `${x.title || ''} ${x.body || ''}`.toLowerCase().includes(w)))); };
+visible = (prev => function(list){ if (list !== 'thanks') return prev(list); VIEW.thanksTab = 'testimony';
+  return prev(list).filter(x => !isThx106(x)); })(visible);        // the Testimonies page shows testimonies only (archive too)
+listBody = (prev => function(list){
+  if (list !== 'prayers' || (VIEW.prayerTab === 'answered' && !VIEW.arch.prayer)) return prev(list);
+  const th = thxForPrayer106(); if (!th.length) return prev(list);
+  const all = [...visible('prayers').map(x => ['prayers', x]), ...th.map(x => ['thanks', x])].sort(([, a], [, b]) => (!!b.pinned - !!a.pinned) || (b.date - a.date));
+  const card = ([l, x]) => itemCard(l, x), pin = all.filter(([, x]) => x.pinned), rest = all.filter(([, x]) => !x.pinned);
+  return pin.length && rest.length ? `<div class="list-sub">Pinned</div>${pin.map(card).join('')}<div class="list-sub">Others</div>${rest.map(card).join('')}` : all.map(card).join('');
+})(listBody);
+itemCard = (prev => function(list, x){ const h = prev(list, x);
+  return list === 'thanks' && isThx106(x) ? h.replace(/(<\/div>\s*<div class="entry-flags">)/, '<span class="tagpill th106">🙌 Thanksgiving</span>$1') : h; })(itemCard);
+R.prayer = (prev => () => prev().replace('<div class="profile-salutation">Prayer requests</div>', '<div class="profile-salutation">Prayer requests &amp; thanksgiving</div>')
+  .replace(/placeholder="Search prayer requests…"/, 'placeholder="Search prayers and thanksgiving…"'))(R.prayer);
+R.thanks = (prev => () => { VIEW.thanksTab = 'testimony';
+  return prev().replace(/<div class="profile-name">Thanksgiving<\/div><div class="profile-salutation">[^<]*<\/div>/, '<div class="profile-name">Testimonies</div><div class="profile-salutation">What God has done</div>')
+    .replace(/<div class="tabs"><button class="tab[^"]*" data-act="thanksTab"[\s\S]*?<\/div>/, ''); })(R.thanks);
+openDrawer = (prev => function(){ const r = prev.apply(this, arguments);
+  const b = $('#drawer [data-dgo="thanks"]'); if (b) { for (const n of b.childNodes) if (n.nodeType === 3 && /Thanksgiving/.test(n.data)) n.data = n.data.replace('Thanksgiving', 'Testimonies');
+    const m = b.querySelector('.d-meta'); if (m) m.textContent = S.thanks.filter(t => !t.archived && !isThx106(t)).length; }
+  return r; })(openDrawer);
+/* the form: a new prayer point can be a prayer request or a thanksgiving */
+R.form = (prev => () => { const f = P.form; let h = prev(); if (!f || !['prayers', 'thanks'].includes(f.list)) return h;
+  const x = f.id ? S[f.list].find(i => i.id === f.id) : null, kind = f.list === 'prayers' ? 'prayer' : (x?.kind || f.prefill?.kind || 'testimony');
+  h = h.replace('<div class="seg" id="fKind"', '<div class="seg" id="fKind" hidden');           // testimony or thanksgiving is decided by where you add it
+  if (f.list === 'thanks' && kind === 'testimony') h = h.replace(/(<div class="profile-name">)(Add|Edit) Thanksgiving/, '$1$2 Testimony').replace('placeholder="What are you thankful for?"', 'placeholder="What has God done?"');
+  if (!x && (f.list === 'prayers' || kind === 'thanks')) h = h.replace('<div class="form-body">', `<div class="form-body"><div class="seg pk106" role="radiogroup" aria-label="What kind of prayer point"><button class="${kind === 'prayer' ? 'on' : ''}" role="radio" aria-checked="${kind === 'prayer'}" data-act="pk106" data-v="prayer">🙏 Prayer request</button><button class="${kind === 'thanks' ? 'on' : ''}" role="radio" aria-checked="${kind === 'thanks'}" data-act="pk106" data-v="thanks">🙌 Thanksgiving</button></div>`);
+  return h; })(R.form);
+A.pk106 = el => { const v = el.dataset.v, f = P.form; if ((v === 'prayer') === (f.list === 'prayers')) return;
+  const title = $('#fTitle')?.value || '', body = ($('#fRich') ? $('#fRich').innerText : $('#fBody')?.value) || '';
+  P.form = v === 'thanks' ? {list:'thanks', id:null, prefill:{title, body:body.slice(0, 300), kind:'thanks'}} : {list:'prayers', id:null, prefill:{title, body}};
+  repaint(); };
+
+/* ---------- B. event support: an itemised list that adds up to the goal ---------- */
+const usd106 = n => fmtUsd102(n);
+const goalUsd106 = s => Math.round((+s.goal || 0) / CONFIG.USD_KES);
+const itemsSum106 = items => (items || []).reduce((a, i) => a + (+i.usd || 0), 0);
+function siRows106(items){ return (items.length ? items : [{name:'', usd:''}]).map((it, i) => `<div class="si106-row"><input class="field si106-n" data-i="${i}" maxlength="60" placeholder="Item, e.g. Speakers" value="${esc(it.name || '')}" aria-label="Item ${i + 1}">
+  <label class="si106-p"><span>$</span><input class="field" data-i="${i}" type="number" min="1" step="1" inputmode="numeric" placeholder="Price" value="${it.usd === '' || it.usd == null ? '' : esc(String(it.usd))}" aria-label="Price of item ${i + 1} in US dollars"></label>
+  <button class="si106-x" data-act="si106Del" data-i="${i}" aria-label="Remove item ${i + 1}">${ic('x')}</button></div>`).join(''); }
+function siUse106(items){ return items.filter(i => i.name && +i.usd > 0).map(i => `${i.name}: ${usd106(+i.usd)}`).join('\n'); }
+R.eventform = (prev => () => { let h = prev(); const f = P.ef; if (!f || !h.includes('id="efUse"')) return h;
+  const s = f.support; s.items ||= [];
+  return h.replace(/<div class="field-label">How will the money be used\?<\/div><textarea id="efUse"[^>]*>[\s\S]*?<\/textarea>/,
+    `<div class="field-label">What the money is for</div><p class="si106-help">List each item and its price. Together they must add up to your goal, never more. Supporters see this list when they tap Support.</p>
+     <div id="si106">${siRows106(s.items)}</div><button class="outline-btn si106-add" data-act="si106Add">${ic('plus')} Add another item</button>
+     <div id="si106Sum" class="si106-sum" role="status" aria-live="polite"></div>
+     <textarea id="efUse" hidden>${esc(siUse106(s.items) || s.use || '')}</textarea>`); })(R.eventform);
+function siRead106(){ const f = P.ef; if (!f || !$('#si106')) return; f.support.items = $$('#si106 .si106-row').map(r => ({name:r.querySelector('.si106-n').value.trim(), usd:r.querySelector('.si106-p input').value === '' ? '' : Math.max(0, Math.round(+r.querySelector('.si106-p input').value || 0))})); }
+function siPaint106(){
+  const f = P.ef, box = $('#si106Sum'); if (!f || !box) return; siRead106();
+  const g = Math.round(+($('#efGoal')?.value || 0)), items = f.support.items, sum = itemsSum106(items);
+  const u = $('#efUse'); if (u) u.value = siUse106(items);
+  let cls = '', msg;
+  if (!g) msg = 'Set your goal above first.';
+  else if (sum > g) { cls = 'bad'; msg = `The items come to ${usd106(sum)}. That is ${usd106(sum - g)} more than your goal of ${usd106(g)}. Lower a price or raise the goal.`; }
+  else if (sum < g) { cls = 'warn'; msg = `The items come to ${usd106(sum)} of your ${usd106(g)} goal. ${usd106(g - sum)} still to list.` + (sum > 0 ? ` <button class="si106-fit" data-act="si106Fit">Make my goal ${usd106(sum)}</button>` : ''); }
+  else { cls = 'ok'; msg = `✓ The items add up to your goal of ${usd106(g)}.`; }
+  box.className = 'si106-sum ' + cls; box.innerHTML = `<div class="si106-bar"><i style="width:${g ? Math.min(100, Math.round(sum / g * 100)) : 0}%"></i></div>${msg}`;
+}
+document.addEventListener('input', e => { if (e.target.closest?.('#si106') || e.target.id === 'efGoal') siPaint106(); });
+AFTER.eventform = (prev => function(el){ prev && prev.apply(this, arguments); siPaint106(); })(AFTER.eventform);
+A.si106Add = () => { siRead106(); const it = P.ef.support.items; if (it.length >= 20) return toast('Up to 20 items');
+  it.push({name:'', usd:''}); $('#si106').innerHTML = siRows106(it); $$('#si106 .si106-n').pop()?.focus(); siPaint106(); };
+A.si106Del = el => { siRead106(); const it = P.ef.support.items; it.splice(+el.dataset.i, 1); $('#si106').innerHTML = siRows106(it); siPaint106(); };
+A.si106Fit = () => { const g = $('#efGoal'); if (!g) return; g.value = itemsSum106(P.ef.support.items); g.dispatchEvent(new Event('input', {bubbles:true})); siPaint106(); toast('Goal updated to match the items'); };
+efSync = (prev => function(){ siRead106(); const r = prev.apply(this, arguments); const f = P.ef; if (f?.support?.items) f.support.use = siUse106(f.support.items); return r; })(efSync);
+evValidate = (prev => (f, full) => {
+  const s = f?.support, step = full ? 3 : (P.efStep || 0);
+  if (s && s.on && step >= 3 && s.items) {
+    const items = s.items.filter(i => i.name || i.usd !== ''), g = goalUsd106(s), sum = itemsSum106(items);
+    if (!items.length) return {step:3, msg:'List what the money is for: each item and its price'};
+    const bad = items.find(i => i.name.length < 2 || !(+i.usd > 0)); if (bad) return {step:3, msg:bad.name ? `Add a price for “${bad.name}”` : 'Give every item a name'};
+    if (sum > g) return {step:3, msg:`The items come to ${usd106(sum)}, more than your goal of ${usd106(g)}`};
+    if (sum < g) return {step:3, msg:`The items come to ${usd106(sum)}. They must add up to your goal of ${usd106(g)}`};
+    s.items = items;
+  }
+  return prev(f, full);
+})(evValidate);
+/* the event page shows the goal; the list is shown when someone taps Support */
+evSupportCard = (prev => function(e){ const h = prev(e); return e.support?.items?.length ? h.replace(/<div class="ev-use">[\s\S]*?<\/div>/, `<div class="si106-note">Tap Support to see what the money is for, item by item.</div>`) : h; })(evSupportCard);
+openSheet = (prev => function(html){
+  const e = typeof html === 'string' && html.includes('ev-give') && P.gv?.eid ? evById(P.gv.eid) : null, it = e?.support?.items;
+  if (it?.length && !html.includes('si106-show')) { const sum = itemsSum106(it), g = goalUsd106(e.support);
+    html = html.replace(/(<div class="pay-note" style="text-align:left">[\s\S]*?<\/div>)/, m => m + `<div class="si106-show"><b>Where your support goes</b>
+      ${it.map(i => `<div class="si106-line"><span>${esc(i.name)}</span><b>${usd106(+i.usd)}</b></div>`).join('')}
+      <div class="si106-line tot"><span>Total needed</span><b>${usd106(sum)}</b></div>
+      <small>${sum === g ? '✓ These items add up exactly to the goal shown on the event.' : 'The organiser’s goal is ' + usd106(g) + '.'}</small></div>`); }
+  return prev.call(this, html, ...[].slice.call(arguments, 1)); })(openSheet);
+
+/* ---------- C. ticket reminders: the day before, at 5:00 PM unless you choose another time ---------- */
+S.evRem106 ??= {at:'17:00', push:false};
+const hm106 = hm => { const [h, m] = String(hm || '17:00').split(':').map(Number); return new Date(2000, 0, 1, h || 0, m || 0).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); };
+const remAt106 = e => { const d = new Date(e.start), [h, m] = S.evRem106.at.split(':').map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, h || 0, m || 0).getTime(); };
+const myTix106 = () => S.reminders === false ? [] : S.regs.filter(r => r.user === me() && r.status === 'confirmed').map(r => ({r, e:evById(r.eventId)}))
+  .filter(x => x.e && x.e.status !== 'cancelled' && x.e.start > Date.now());
+async function pushSub106(ask){
+  if (!pushOk103()) throw new Error(/iPhone|iPad/.test(navigator.userAgent) ? 'ios' : 'unsupported');
+  if (Notification.permission !== 'granted') { if (!ask) throw new Error('denied'); if (await Notification.requestPermission() !== 'granted') throw new Error('denied'); }
+  const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+  if (!sub) { const key = (await (await cfFetch('/push/key')).json()).key; sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64key103(key)}); }
+  return sub;
+}
+let evRemLast106 = '';
+async function evRemSync106(force){
+  const list = myTix106().map(({r, e}) => ({rid:String(r.id).replace(/[^\w-]/g, '').slice(0, 60), eid:e.id, title:e.title, start:e.start, at:remAt106(e), when:fmtWhen(e), where:whereLine(e)}));
+  const sig = JSON.stringify([S.evRem106, S.reminders, list.map(x => [x.rid, x.at, x.title])]); if (!force && sig === evRemLast106) return; evRemLast106 = sig;
+  try { if ('caches' in window) await (await caches.open('nuru-votd')).put('/events.json', new Response(JSON.stringify(list), {headers:{'content-type':'application/json'}})); } catch (e) {}
+  if (!S.evRem106.push || !S.auth || !CF()) return;
+  try { const sub = await pushSub106(false);
+    await cfFetch('/push/events', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({endpoint:sub.endpoint, items:list.filter(x => x.at > Date.now()).map(x => ({rid:x.rid, at:x.at}))})});
+  } catch (e) { evRemLast106 = ''; }
+}
+save = (prev => function(){ const r = prev.apply(this, arguments); clearTimeout(evRemSync106.t); evRemSync106.t = setTimeout(evRemSync106, 2500); return r; })(save);
+setTimeout(() => evRemSync106(true), 6000);
+/* turning the daily verse off no longer switches off event reminders on this phone */
+pushOff103 = async function(){ try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (!sub) return;
+  await cfFetch('/push/off', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({endpoint:sub.endpoint})});
+  if (!S.evRem106.push) await sub.unsubscribe(); } catch (e) {} };
+async function evRemOn106(){
+  try { await pushSub106(true); S.evRem106.push = true; S.reminders = true; save(); await evRemSync106(true); return true; }
+  catch (e) { S.evRem106.push = false; save();
+    toast(e.message === 'denied' ? 'Notifications are blocked. Allow them for Nuru in your phone settings' : e.message === 'ios' ? 'On iPhone, add Nuru to your Home Screen first, then turn this on' : e.message === 'unsupported' ? 'This browser cannot show reminders' : 'Could not turn on reminders. Check your connection and try again'); return false; }
+}
+A.evRem106 = () => { const on = S.reminders !== false && S.evRem106.push;
+  openSheet(`<div class="sheet-title">Event reminders</div>
+    <p class="pl101-intro">For events you have a ticket for, Nuru reminds you the day before, even when the app is closed.</p>
+    <div class="toggle-row"><span>Remind me the day before</span><button class="switch ${on ? 'on' : ''}" data-act="evRem106Tog" aria-label="Event reminders"></button></div>
+    <div class="toggle-row"><span>Reminder time<small class="si-sub" style="display:block">Nuru’s usual time is 5:00 PM</small></span><input id="er106At" type="time" class="field-input" style="width:auto;margin:0" value="${esc(S.evRem106.at)}"></div>
+    ${myTix106().length ? `<div class="er106-list">${myTix106().slice(0, 5).map(({e}) => `<div><b>${esc(e.title)}</b><small>Reminder: ${new Date(remAt106(e)).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}</small></div>`).join('')}</div>` : '<p class="pay-note" style="text-align:left">You have no upcoming tickets yet.</p>'}`); };
+A.evRem106Tog = async el => { if (S.reminders !== false && S.evRem106.push) { S.evRem106.push = false; S.reminders = false; save(); el.classList.remove('on');
+    try { await evRemSync106(true); const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      if (sub) await cfFetch('/push/events', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({endpoint:sub.endpoint, items:[]})}); } catch (e) {}
+    return toast('Event reminders turned off'); }
+  el.classList.add('on'); if (await evRemOn106()) toast(`You’ll be reminded the day before at ${hm106(S.evRem106.at)}`); else el.classList.remove('on'); };
+document.addEventListener('change', e => { if (e.target.id !== 'er106At' && e.target.id !== 'er106AtO') return; S.evRem106.at = e.target.value || '17:00'; save(); evRemSync106(true);
+  if (e.target.id === 'er106At') { toast(`Reminders will come at ${hm106(S.evRem106.at)} the day before`); A.evRem106(); } });
+/* right after getting a ticket: offer the reminder */
+function evRemOffer106(title){
+  if (S.reminders === false) return;
+  if (S.evRem106.push) return evRemSync106(true);
+  if (!pushOk103()) return;
+  openSheet(`<div class="sheet-title">📅 Remind you the day before?</div>
+    <p class="pl101-intro">We’ll send you a reminder the day before ${esc(title || 'your event')}.</p>
+    <div class="toggle-row"><span>Remind me at</span><input id="er106AtO" type="time" class="field-input" style="width:auto;margin:0" value="${esc(S.evRem106.at)}"></div>
+    <button class="cta" data-act="er106Yes" style="margin-top:12px">Remind me</button><button class="cta ghost" data-act="er106No" style="margin-top:8px">Not now</button>`);
+}
+A.er106Yes = async () => { const t = $('#er106AtO')?.value; if (t) S.evRem106.at = t; closeSheet(); if (await evRemOn106()) toast(`🔔 Done. We’ll remind you the day before at ${hm106(S.evRem106.at)}`); };
+A.er106No = () => { closeSheet(); toast('You can turn reminders on in Settings → Event reminders'); };
+notify = (prev => function(type, text){ const r = prev.apply(this, arguments);
+  if (type === 'registration' && /^(Ticket confirmed for|Registered for) /.test(text || '')) { const t = String(text).replace(/^(Ticket confirmed for|Registered for) /, '').replace(/ · ref .*$/, ''); setTimeout(() => evRemOffer106(t), 1400); }
+  return r; })(notify);
+A.ntRem = el => { el.classList.toggle('on'); S.reminders = el.classList.contains('on'); save(); if (S.reminders && !S.evRem106.push) evRemOn106(); };
+R.settings = (prev => () => prev().replace('<div class="section-title">Data</div>', () => `<div class="settings-group"><button class="settings-item" data-act="evRem106"><span>📅 Event reminders<small class="si-sub">${S.reminders !== false && S.evRem106.push ? 'The day before at ' + hm106(S.evRem106.at) : 'Off'}</small></span><span class="chev">${ic('right')}</span></button></div><div class="section-title">Data</div>`))(R.settings);
+/* tapping a reminder opens the event */
+const openEv106 = id => { if (id && evById(id)) go('event', {eid:id}); };
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.nuru === 'event') { try { openEv106(new URL(e.data.url, location.href).searchParams.get('event')); } catch (err) {} } });
+setTimeout(() => { const q = new URLSearchParams(location.search), id = q.get('event'); if (!id) return; try { history.replaceState(null, '', location.pathname); } catch (e) {} openEv106(id); }, 2400);
+
+/* ---------- D. Bible read-aloud: dim the rest, keep the verse being read bright, follow it down the page ---------- */
+const NR106 = {userAt:0, lock:null};
+['touchmove', 'wheel'].forEach(ev => window.addEventListener(ev, () => { if (speaking) NR106.userAt = Date.now(); }, {passive:true}));
+const scroller106 = el => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 4) return p; } return document.scrollingElement || document.documentElement; };
+nrWord105 = () => {};                                                          // no word marking: the whole verse is lit instead
+nrClear105 = (prev => function(){ prev(); $$('.nr106-on').forEach(x => x.classList.remove('nr106-on')); try { NR106.lock?.release(); } catch (e) {} NR106.lock = null; })(nrClear105);
+nrFollow105 = function(el){
+  if (!el || !el.isConnected) return;
+  NR105.el?.classList.remove('rd105'); NR105.el = el; el.classList.add('rd105');
+  const box = el.closest('.chap-text'); $$('.nr106-on').forEach(x => x !== box && x.classList.remove('nr106-on')); box?.classList.toggle('nr106-on', el.classList.contains('v'));
+  if (!NR106.lock && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { NR106.lock = l; }).catch(() => {});   // keep the screen on while listening
+  if (Date.now() - NR106.userAt < 4000) return;                                 // the reader is scrolling by hand: follow again in a moment
+  const sc = scroller106(el), root = sc === document.scrollingElement || sc === document.documentElement;
+  const top = root ? 0 : sc.getBoundingClientRect().top, h = root ? innerHeight : sc.clientHeight, r = el.getBoundingClientRect(), y = r.top - top;
+  if (y < h * .12 || y > h * .42 || r.bottom - top > h * .9) {
+    const by = y - h * .25, smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto';
+    if (root) scrollBy({top:by, behavior:smooth}); else sc.scrollBy({top:by, behavior:smooth});
+  }
+};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && speaking && !NR106.lock && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { NR106.lock = l; }).catch(() => {}); });
+
+/* ---------- E. the "Today's verse" offer only shows on the screen where it was offered ---------- */
+go = (prev => function(){ $('#vb103')?.remove(); return prev.apply(this, arguments); })(go);
+listBody = (prev => function(list){ return prev(list).replace('No entrys here yet.', 'Nothing here yet.'); })(listBody);
 /* ---------- boot ---------- */
 
 applyLook();

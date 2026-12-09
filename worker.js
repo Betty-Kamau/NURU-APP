@@ -96,7 +96,8 @@ async function schema(env) {
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS audit_ts ON audit (ts)`),
     env.DB.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('seq', 0)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)`),
-    env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, user_id TEXT, sub TEXT, at TEXT, tz TEXT, last_day TEXT, created INTEGER)`)
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, user_id TEXT, sub TEXT, at TEXT, tz TEXT, last_day TEXT, created INTEGER)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_ev (endpoint TEXT, rid TEXT, user_id TEXT, at INTEGER, sent INTEGER DEFAULT 0, PRIMARY KEY (endpoint, rid))`)
   ]);
   for (const c of ['pw TEXT', 'verified INTEGER', 'handle_set INTEGER', 'handle_changed INTEGER', 'deleted_at INTEGER']) { try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${c}`).run(); } catch (e) {} }   // email + password accounts
   await env.DB.prepare(`UPDATE users SET verified = 1 WHERE verified IS NULL AND pw IS NULL`).run();   // accounts made with Google or an email code
@@ -822,11 +823,18 @@ async function pushSend(env, endpoint) {
   const key = await crypto.subtle.importKey('jwk', v.jwk, {name:'ECDSA', namedCurve:'P-256'}, false, ['sign']);
   const sig = await crypto.subtle.sign({name:'ECDSA', hash:'SHA-256'}, key, new TextEncoder().encode(unsigned));
   const r = await fetch(endpoint, {method:'POST', headers:{authorization:`vapid t=${unsigned}.${b64u(sig)}, k=${v.pub}`, ttl:'43200', urgency:'normal', 'content-length':'0'}});
-  if (r.status === 404 || r.status === 410) await env.DB.prepare(`DELETE FROM push_subs WHERE endpoint = ?`).bind(endpoint).run();   // the phone unsubscribed
+  if (r.status === 404 || r.status === 410) await env.DB.batch([env.DB.prepare(`DELETE FROM push_subs WHERE endpoint = ?`).bind(endpoint), env.DB.prepare(`DELETE FROM push_ev WHERE endpoint = ?`).bind(endpoint)]);   // the phone unsubscribed
   return r.status;
 }
 const localNow = tz => { let p; try { p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone:tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date(now())).map(x => [x.type, x.value])); } catch (e) { return localNow('UTC'); } return {day:`${p.year}-${p.month}-${p.day}`, min:+p.hour * 60 + +p.minute}; };
 async function pushDue(env) {
+  /* event reminders: the day before, at the time each person chose (worked out on their phone, in their time zone) */
+  const t = now();
+  for (const r of (await env.DB.prepare(`SELECT endpoint, rid FROM push_ev WHERE sent = 0 AND at <= ? AND at > ? LIMIT 500`).bind(t, t - 6 * 36e5).all()).results) {
+    await env.DB.prepare(`UPDATE push_ev SET sent = 1 WHERE endpoint = ? AND rid = ?`).bind(r.endpoint, r.rid).run();
+    try { await pushSend(env, r.endpoint); } catch (e) {}
+  }
+  await env.DB.prepare(`DELETE FROM push_ev WHERE at < ?`).bind(t - 14 * 864e5).run();
   for (const s of (await env.DB.prepare(`SELECT endpoint, at, tz, last_day FROM push_subs`).all()).results) {
     const l = localNow(s.tz || 'UTC'), [h, m] = String(s.at || '07:00').split(':').map(Number), at = (h || 0) * 60 + (m || 0);
     if (l.day === s.last_day || l.min < at || l.min > at + 180) continue;                // not yet, already sent today, or missed by 3 hours
@@ -838,7 +846,7 @@ async function pushDue(env) {
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'105', build:119, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'106', build:120, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
@@ -1075,6 +1083,17 @@ async function route(req, env, url, ctx) {
       ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, sub = excluded.sub, at = excluded.at, tz = excluded.tz, last_day = CASE WHEN push_subs.at = excluded.at THEN push_subs.last_day ELSE NULL END`)
       .bind(ep, u.id, JSON.stringify(sub).slice(0, 2000), at, tz, localNow(tz).min > (+at.slice(0, 2) * 60 + +at.slice(3)) ? localNow(tz).day : null, now()).run();
     return json({ok:true, at, tz});
+  }
+  if (m === 'POST' && p === '/push/events') {                           // the reminders for this phone's tickets (the whole list each time)
+    const b = await body(req, 20000), ep = String(b.endpoint || ''), items = (Array.isArray(b.items) ? b.items : []).slice(0, 100)
+      .filter(x => /^[\w-]{1,60}$/.test(String(x.rid || '')) && Number.isFinite(+x.at)).map(x => ({rid:String(x.rid), at:Math.round(+x.at)}));
+    if (!(/^https:\/\/[^\s]+$/.test(ep) || (env.PUSH_TEST_HTTP === '1' && /^http:\/\/127\.0\.0\.1:\d+\//.test(ep))) || ep.length > 1000) fail(400, 'bad_subscription');
+    const keep = new Set(items.map(x => x.rid)), old = (await env.DB.prepare(`SELECT rid, at, sent FROM push_ev WHERE endpoint = ?`).bind(ep).all()).results;
+    const q = old.filter(o => !keep.has(o.rid)).map(o => env.DB.prepare(`DELETE FROM push_ev WHERE endpoint = ? AND rid = ?`).bind(ep, o.rid));
+    for (const x of items) { const o = old.find(o => o.rid === x.rid); if (o && o.at === x.at) continue;
+      q.push(env.DB.prepare(`INSERT OR REPLACE INTO push_ev (endpoint, rid, user_id, at, sent) VALUES (?, ?, ?, ?, 0)`).bind(ep, x.rid, u.id, x.at)); }
+    if (q.length) await env.DB.batch(q);
+    return json({ok:true, n:items.length});
   }
   if (m === 'POST' && p === '/push/off') { const b = await body(req, 3000); await env.DB.prepare(`DELETE FROM push_subs WHERE endpoint = ? AND user_id = ?`).bind(String(b.endpoint || ''), u.id).run(); return json({ok:true}); }
   if (m === 'POST' && p === '/push/test') {
