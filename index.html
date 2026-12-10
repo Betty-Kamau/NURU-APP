@@ -3240,7 +3240,6 @@ body:has(#verseSheet.show) #inst85{display:none!important}
   .navbar>*{max-width:120px}
 }
 /* the daily verse: Listen, and the once-a-day offer */
-.vb60[data-votd]{grid-template-columns:repeat(6,1fr)}
 .vb60[data-votd] .widget-btn .count{white-space:nowrap}
 .vb103{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:9000;width:min(420px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:18px;background:var(--violet-deep,#1B0F4D);color:#fff;box-shadow:0 12px 30px rgba(20,10,60,.35);animation:vb103 .3s ease-out}
 @keyframes vb103{from{opacity:0;transform:translate(-50%,12px)}}
@@ -3366,6 +3365,14 @@ html.ed108-open,html.ed108-open body{overflow:hidden}
 .ed108-tr-row{display:grid;grid-template-columns:44px 1fr 58px;align-items:center;gap:10px;margin:6px 0;font-size:13px}
 .ed108-tr-row b{text-align:right;font-variant-numeric:tabular-nums}
 .ed108-trim .ed108-tool{display:flex;margin:10px auto 0}
+/* v111 */
+.tagpill.an111{background:rgba(46,160,67,.12);color:#1b6e2f;border:1px solid rgba(46,160,67,.35)}
+.fh111{display:flex;gap:4px;align-items:center}
+.fh111 .icon-btn svg{width:21px;height:21px}
+.vr111{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vr111 .verse-ref{margin:0}
+.vl111{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;min-height:34px}
+.vl111 svg{width:16px;height:16px}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15432,7 +15439,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 124;
+const NURU_BUILD = 125;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -16623,7 +16630,6 @@ A.votdListen = () => {
   $('#vb103')?.remove();
   speak(votdSay103()); toast('🔊 Reading today’s verse · tap Listen again to stop');
 };
-vbar60 = (prev => function(ref, kjv, votd){ const h = prev.apply(this, arguments); return votd ? h.replace('<button class="widget-btn" data-act="vbMore60"', `<button class="widget-btn vl103" data-act="votdListen" aria-label="Listen to today's verse">${ic('volume')}<span class="count">Listen</span></button><button class="widget-btn" data-act="vbMore60"`) : h; })(vbar60);
 A.vbMore60 = (prev => function(el){ prev.apply(this, arguments); if (!vbCur60?.votd) return;
   const t = $('#gsheet .vbm60-q'); t && t.insertAdjacentHTML('afterend', `<button class="sheet-row vbm60" data-act="vbListen103"><span class="vbm60-i">${ic('volume')}</span><span><b>Listen</b><span class="sub">Hear today’s verse read aloud</span></span></button><button class="sheet-row vbm60" data-act="vbRemind103"><span class="vbm60-i">🌅</span><span><b>Daily reminder</b><span class="sub">${S.votd103.remind ? 'Every day at ' + esc(S.votd103.at) : 'Get today’s verse at a time you choose'}</span></span></button>`); })(A.vbMore60);
 A.vbListen103 = () => { closeSheet(); setTimeout(A.votdListen, 200); };
@@ -16938,7 +16944,7 @@ const thxForPrayer106 = () => { const q = q58('prayers'), words = q ? q.split(/\
 visible = (prev => function(list){ if (list !== 'thanks') return prev(list); VIEW.thanksTab = 'testimony';
   return prev(list).filter(x => !isThx106(x)); })(visible);        // the Testimonies page shows testimonies only (archive too)
 listBody = (prev => function(list){
-  if (list !== 'prayers' || (VIEW.prayerTab === 'answered' && !VIEW.arch.prayer)) return prev(list);
+  if (list !== 'prayers' || (VIEW.prayerTab !== 'answered' && !VIEW.arch.prayer)) return prev(list);
   const th = thxForPrayer106(); if (!th.length) return prev(list);
   const all = [...visible('prayers').map(x => ['prayers', x]), ...th.map(x => ['thanks', x])].sort(([, a], [, b]) => (!!b.pinned - !!a.pinned) || (b.date - a.date));
   const card = ([l, x]) => itemCard(l, x), pin = all.filter(([, x]) => x.pinned), rest = all.filter(([, x]) => !x.pinned);
@@ -17430,6 +17436,89 @@ document.addEventListener('scroll', () => { clearTimeout(where110.s); where110.s
       if (b && b.scrollHeight > y + 50) { b.scrollTop = y; clearInterval(t); } else if (++n > 25) clearInterval(t); }, 200);
   } catch (e) {}
 })();
+/* =====================================================================
+   v111 — Prayer Journal, as drawn:
+     · tabs are "Prayer requests" and "Thanksgiving" (answered prayers move to Thanksgiving)
+     · no ⋮ on the cards (long-press a card, then ⋮ at the top has everything)
+     · ⋮ starts with "Mark as answered" for a prayer request, "Mark as testimony" for a thanksgiving
+     · inside a prayer: Save and Delete icons at the top, then ⋮ in the corner; the "Mark as answered" row is gone from the page
+   Verse of the Day: 🔊 Listen sits next to the version (KJV), so the actions fit on one row again.
+   ===================================================================== */
+ICONS.save111 ||= '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>';
+ICONS.volume ||= '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+
+/* --- tabs --- */
+R.prayer = (prev => () => prev()
+  .replace(/(data-act="prayerTab" data-t="active">)Active</, '$1Prayer requests<').replace(/(data-act="prayerTab" data-t="answered">)Answered</, '$1Thanksgiving<')
+  .replace(/No answered prayers yet[^<]*/, 'No thanksgiving yet. Tap + to give thanks, or mark a prayer as answered.')
+  .replace(/No active prayers yet[^<]*/, 'No prayer requests yet. Tap + to add one.'))(R.prayer);
+/* + on the Thanksgiving tab starts a thanksgiving */
+A.newItem = (prev => function(el){ if (el?.dataset?.list === 'prayers' && VIEW.prayerTab === 'answered' && !VIEW.arch.prayer) return go('form', {form:{list:'thanks', id:null, prefill:{kind:'thanks'}}}); return prev.apply(this, arguments); })(A.newItem);
+/* each kind has its tag: answered prayers say so */
+itemCard = (prev => function(list, x){ let h = prev(list, x);
+  h = h.replace(/<button class="ec-more102"[^>]*>[\s\S]*?<\/button>/, '');                  // no ⋮ on the cards
+  return h; })(itemCard);
+
+/* --- long-press, then ⋮: everything that is not already on the bar (Pin, Save, Archive and Delete are on the bar) --- */
+A.selMore = (prev => function(){
+  if (!sel || !['prayers', 'thanks'].includes(sel.list)) return prev.apply(this, arguments);
+  const items = selItems(), n = items.length, one = n === 1 ? items[0] : null, row = (a, icon, t) => `<button class="sheet-row" data-act="${a}">${ic(icon)}${t}</button>`;
+  let first = '';
+  if (sel.list === 'prayers') first = items.every(i => i.answered) ? row('selUnans111', 'x', n > 1 ? 'Mark as not answered' : 'Mark as not answered') : row('selAns111', 'check', 'Mark as answered');
+  else if (items.every(i => (i.kind || 'thanks') === 'thanks')) first = row('selTesti111', 'star', 'Mark as testimony');
+  else if (items.every(i => i.kind === 'testimony') && VIEW.thanksTab === 'testimony' && cur() === 'thanks') first = '';
+  const pub = items.every(i => i.public);
+  openSheet(`<div class="sheet-title">${n} selected</div>${first}
+    ${one ? row('selOpen111', 'edit', 'Open and edit') : ''}
+    ${row('selCopy', 'copy', 'Copy text')}${row('selShare', 'share', 'Share')}${row('selDup', 'plus', 'Make a copy')}
+    ${row('selPub102', 'users', pub ? 'Stop sharing to the community' : 'Share to the community')}`);
+})(A.selMore);
+A.selOpen111 = () => { closeSheet(); const i = selItems()[0], l = sel.list; exitSelect(true); A.openItem({dataset:{list:l, id:i.id}}); };
+A.selAns111 = () => { closeSheet(); selItems().forEach(i => { i.answered = true; try { syncPrayerPost(i); } catch (e) {} }); finishSel('🙌 Marked {n} as answered · now in Thanksgiving'); };
+A.selUnans111 = () => { closeSheet(); selItems().forEach(i => { i.answered = false; try { syncPrayerPost(i); } catch (e) {} }); finishSel('Moved {n} back to Prayer requests'); };
+A.selTesti111 = () => { closeSheet(); selItems().forEach(i => { i.kind = 'testimony'; i.date = i.date || Date.now(); try { syncThanksPost102(i); } catch (e) {} }); finishSel('Moved {n} to Testimonies ✨', {label:'Open', fn:() => go('thanks')}); };
+
+/* --- inside a prayer, thanksgiving or testimony --- */
+R.form = (prev => () => { const f = P.form; let h = prev(); if (!f || !['prayers', 'thanks'].includes(f.list)) return h;
+  const x = f.id ? S[f.list].find(i => i.id === f.id) : null, t = document.createElement('template'); t.innerHTML = h;
+  const box = t.content.querySelector('.header .profile-row > div:last-child');
+  if (box) box.outerHTML = `<div class="fh111"><button class="icon-btn" data-act="formSave" aria-label="Save" title="Save">${ic('save111')}</button>
+    <button class="icon-btn" data-act="${x ? 'formRemove' : 'fDiscard111'}" aria-label="Delete" title="Delete">${ic('trash')}</button>
+    <button class="icon-btn fm102" data-act="fMore102" aria-label="More options" title="More options">${ic('moreV')}</button></div>`;
+  const ans = t.content.querySelector('#fAnswered')?.closest('.toggle-row'); if (ans) ans.style.display = 'none';       // the row is gone; ⋮ has it
+  return t.innerHTML; })(R.form);
+A.fDiscard111 = () => { const has = ($('#fTitle')?.value || '').trim() || ($('#fRich')?.innerText || $('#fBody')?.value || '').trim();
+  if (has && !confirm('Delete this and go back?')) return; back(); if (has) toast('Deleted'); };
+A.fMore102 = () => {
+  const f = P.form, x = f.id ? S[f.list].find(i => i.id === f.id) : null, kind = f.list === 'prayers' ? 'prayer' : ($('#fKind .on')?.dataset.v || x?.kind || f.prefill?.kind || 'testimony');
+  const ans = $('#fAnswered')?.classList.contains('on'), pub = $('#fPublic')?.classList.contains('on'), row = (a, icon, t) => `<button class="sheet-row" data-act="${a}">${ic(icon)}${t}</button>`;
+  openSheet(`<div class="sheet-title">Options</div>
+    ${kind === 'prayer' ? row('fAns111', ans ? 'x' : 'check', ans ? 'Mark as not answered' : 'Mark as answered') : kind === 'thanks' ? row('fTesti111', 'star', 'Mark as testimony') : ''}
+    ${row('fCopy102', 'copy', 'Copy text')}${row('fSend102', 'share', 'Share')}
+    ${x ? row('fDup111', 'plus', 'Make a copy') : ''}
+    ${x ? row('fPin111', 'pin', x.pinned ? 'Unpin' : 'Pin to the top') : ''}
+    ${x ? row('fStar111', 'star', x.saved ? 'Remove from saved' : 'Save') : ''}
+    ${$('#fPublic') ? row('fShare102', 'users', pub ? 'Stop sharing to the community' : 'Share to the community') : ''}
+    ${x ? row('fArch111', 'archive', x.archived ? 'Move out of the archive' : 'Archive') : ''}`);
+};
+const fHas111 = () => ($('#fTitle')?.value || '').trim() || ($('#fRich')?.innerText || $('#fBody')?.value || '').trim();
+A.fAns111 = () => { closeSheet(); const s = $('#fAnswered'); if (!s) return; s.classList.toggle('on'); const on = s.classList.contains('on');
+  if (!fHas111()) return toast(on ? 'Marked as answered. Write something, then save' : 'Marked as not answered');
+  A.formSave(); VIEW.prayerTab = on ? 'answered' : 'active'; setTimeout(() => { if (cur() === 'prayer') paint('prayer', false); toast(on ? '🙌 Marked as answered · now in Thanksgiving' : 'Moved back to Prayer requests'); }, 50); };
+A.fTesti111 = () => { closeSheet(); if (!fHas111()) return toast('Write your thanksgiving first');
+  const k = $('#fKind'); if (k) { const bs = $$('button', k), t = bs.find(b => b.dataset.v === 'testimony'); if (t) bs.forEach(b => b.classList.toggle('on', b === t)); else if (bs[0]) { bs[0].dataset.v = 'testimony'; bs[0].classList.add('on'); } }
+  A.formSave(); VIEW.thanksTab = 'testimony'; setTimeout(() => toast('✨ Moved to Testimonies', {label:'Open', fn:() => go('thanks')}), 50); };
+const fItem111 = () => { const f = P.form; return {f, x:f.id ? S[f.list].find(i => i.id === f.id) : null}; };
+A.fDup111 = () => { closeSheet(); const {f, x} = fItem111(); if (!x) return; S[f.list].unshift({...x, id:uid(), title:(x.title || '') + ' (copy)', date:Date.now(), pinned:false, public:false}); save(); toast('Copy made'); };
+A.fPin111 = () => { closeSheet(); const {x} = fItem111(); if (!x) return; x.pinned = !x.pinned; save(); toast(x.pinned ? 'Pinned to the top' : 'Unpinned'); };
+A.fStar111 = () => { closeSheet(); const {x} = fItem111(); if (!x) return; x.saved = !x.saved; save(); toast(x.saved ? 'Saved' : 'Removed from saved'); };
+A.fArch111 = () => { closeSheet(); const {x} = fItem111(); if (!x) return; x.archived = !x.archived; if (x.archived) x.pinned = false; save(); back(); toast(x.archived ? 'Archived' : 'Moved out of the archive'); };
+
+/* --- Verse of the Day: Listen beside the version --- */
+R.home = (prev => () => prev().replace(/(<div class="verse-ref">)([\s\S]*?)(<\/div>)/, (m, a, b, c) => `<div class="vr111">${a}${b}${c}<button class="vl111" data-act="votdListen" aria-label="Listen to today's verse">${ic('volume')}<span>Listen</span></button></div>`))(R.home);
+listBody = (prev => function(list){ const h = prev(list); if (list !== 'prayers' || VIEW.arch.prayer || !/empty-state/.test(h)) return h;
+  return VIEW.prayerTab === 'answered' ? h.replace(/No [^<]*? here yet\.|Nothing here yet\./, 'No thanksgiving yet. Give thanks, or mark a prayer as answered.').replace(/Add your first [^<]*/, 'Give thanks')
+    : h.replace(/No [^<]*? here yet\.|Nothing here yet\./, 'No prayer requests yet.').replace(/Add your first [^<]*/, 'Add a prayer request'); })(listBody);
 /* ---------- boot ---------- */
 
 applyLook();
