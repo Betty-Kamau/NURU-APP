@@ -3369,10 +3369,9 @@ html.ed108-open,html.ed108-open body{overflow:hidden}
 .tagpill.an111{background:rgba(46,160,67,.12);color:#1b6e2f;border:1px solid rgba(46,160,67,.35)}
 .fh111{display:flex;gap:4px;align-items:center}
 .fh111 .icon-btn svg{width:21px;height:21px}
-.vr111{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.vr111 .verse-ref{margin:0}
-.vl111{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;min-height:34px}
-.vl111 svg{width:16px;height:16px}
+.vh111{display:flex;align-items:center;gap:8px}
+.vl111{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;padding:0}
+.vl111 svg{width:17px;height:17px}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15439,7 +15438,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 125;
+const NURU_BUILD = 126;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -17515,7 +17514,8 @@ A.fStar111 = () => { closeSheet(); const {x} = fItem111(); if (!x) return; x.sav
 A.fArch111 = () => { closeSheet(); const {x} = fItem111(); if (!x) return; x.archived = !x.archived; if (x.archived) x.pinned = false; save(); back(); toast(x.archived ? 'Archived' : 'Moved out of the archive'); };
 
 /* --- Verse of the Day: Listen beside the version --- */
-R.home = (prev => () => prev().replace(/(<div class="verse-ref">)([\s\S]*?)(<\/div>)/, (m, a, b, c) => `<div class="vr111">${a}${b}${c}<button class="vl111" data-act="votdListen" aria-label="Listen to today's verse">${ic('volume')}<span>Listen</span></button></div>`))(R.home);
+R.home = (prev => () => prev().replace(/(<div class="card-header"><div class="card-label">Verse of the Day<\/div>)(<button class="tr51-pill[^"]*"[\s\S]*?<\/button>)/,
+  (m, h, pill) => `${h}<div class="vh111">${pill}<button class="vl111" data-act="votdListen" aria-label="Listen to today's verse" title="Listen">${ic('volume')}</button></div>`))(R.home);
 listBody = (prev => function(list){ const h = prev(list); if (list !== 'prayers' || VIEW.arch.prayer || !/empty-state/.test(h)) return h;
   return VIEW.prayerTab === 'answered' ? h.replace(/No [^<]*? here yet\.|Nothing here yet\./, 'No thanksgiving yet. Give thanks, or mark a prayer as answered.').replace(/Add your first [^<]*/, 'Give thanks')
     : h.replace(/No [^<]*? here yet\.|Nothing here yet\./, 'No prayer requests yet.').replace(/Add your first [^<]*/, 'Add a prayer request'); })(listBody);
