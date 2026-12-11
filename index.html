@@ -3372,6 +3372,7 @@ html.ed108-open,html.ed108-open body{overflow:hidden}
 .vh111{display:flex;align-items:center;gap:8px}
 .vl111{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;padding:0}
 .vl111 svg{width:17px;height:17px}
+.tagpill.ts112{background:rgba(91,63,208,.1);color:var(--violet,#5B3FD0);border:1px solid rgba(91,63,208,.3)}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15438,7 +15439,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 126;
+const NURU_BUILD = 128;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -16263,7 +16264,7 @@ R.form = (prev => () => {
   fb.insertAdjacentHTML('beforeend', `<button class="switch ${on ? 'on' : ''}" id="fPublic" hidden aria-hidden="true" tabindex="-1"></button>`);
   const opts = fb.querySelector('.pr102-opts'); if (opts && !opts.querySelector('.toggle-row')) opts.remove();
   /* thanksgiving is short: a title and a few lines. A testimony is long, with the full note page. */
-  if (f.list === 'thanks' && kind !== 'testimony') {
+  if (false) {                                    // v113: thanksgiving now uses the same page as prayers and notes
     const pad = fb.querySelector('#fRich')?.closest('.notepad-wrap') || fb.querySelector('#fRich');
     const dock = fb.querySelector('.np-dock'); dock?.remove();
     const body = x?.body ?? d.body ?? '';
@@ -17519,6 +17520,86 @@ R.home = (prev => () => prev().replace(/(<div class="card-header"><div class="ca
 listBody = (prev => function(list){ const h = prev(list); if (list !== 'prayers' || VIEW.arch.prayer || !/empty-state/.test(h)) return h;
   return VIEW.prayerTab === 'answered' ? h.replace(/No [^<]*? here yet\.|Nothing here yet\./, 'No thanksgiving yet. Give thanks, or mark a prayer as answered.').replace(/Add your first [^<]*/, 'Give thanks')
     : h.replace(/No [^<]*? here yet\.|Nothing here yet\./, 'No prayer requests yet.').replace(/Add your first [^<]*/, 'Add a prayer request'); })(listBody);
+/* =====================================================================
+   v112 — no Testimonies page at all. Everything lives in the Prayer Journal:
+     · Prayer requests tab: every prayer request; answered ones stay here with an "Answered" tag
+     · Thanksgiving tab: every thanksgiving; one marked as a testimony stays here with a "Testimony" tag
+   ===================================================================== */
+LIST_SCREEN.thanks = 'prayer';                                                    // thanksgivings and testimonies belong to the Prayer Journal
+NOKEEP110.push('thanks');
+go = (prev => function(name, p){ if (name === 'thanks') { VIEW.prayerTab = 'answered'; name = 'prayer'; } return prev.call(this, name, p); })(go);
+openDrawer = (prev => function(){ const r = prev.apply(this, arguments); $('#drawer [data-dgo="thanks"]')?.remove(); return r; })(openDrawer);
+/* the Prayer requests tab shows answered and open prayers together */
+visible = (prev => function(list){
+  if (list !== 'prayers' || VIEW.arch.prayer) return prev(list);
+  const t = VIEW.prayerTab; VIEW.prayerTab = 'active'; const open = prev(list); VIEW.prayerTab = 'answered'; const done = prev(list); VIEW.prayerTab = t;
+  return [...open, ...done].sort((a, b) => (!!b.pinned - !!a.pinned) || ((b.date || 0) - (a.date || 0)));
+})(visible);
+const thx112 = () => { const q = q58('prayers'), words = q ? q.split(/\s+/) : [];
+  return S.thanks.filter(x => !!x.archived === !!VIEW.arch.prayer && (!words.length || words.every(w => `${x.title || ''} ${x.body || ''}`.toLowerCase().includes(w))))
+    .sort((a, b) => (!!b.pinned - !!a.pinned) || ((b.date || 0) - (a.date || 0))); };
+listBody = (prev => function(list){
+  if (list !== 'prayers') return prev(list);
+  let rows;
+  if (VIEW.arch.prayer) rows = [...visible('prayers').map(x => ['prayers', x]), ...thx112().map(x => ['thanks', x])].sort(([, a], [, b]) => (!!b.pinned - !!a.pinned) || ((b.date || 0) - (a.date || 0)));
+  else if (VIEW.prayerTab === 'answered') rows = thx112().map(x => ['thanks', x]);
+  else rows = visible('prayers').map(x => ['prayers', x]);
+  if (!rows.length) { const q = q58('prayers');
+    return `<div class="empty-state"><span class="big">${VIEW.arch.prayer ? '🗃️' : VIEW.prayerTab === 'answered' ? '🙌' : '🙏'}</span>${q ? 'Nothing matches your search.' : VIEW.arch.prayer ? 'Nothing archived yet.' : VIEW.prayerTab === 'answered' ? 'No thanksgiving yet.' : 'No prayer requests yet.'}${q || VIEW.arch.prayer ? '' : `<br><button class="cta" data-act="newItem" data-list="prayers">${VIEW.prayerTab === 'answered' ? 'Give thanks' : 'Add a prayer request'}</button>`}</div>`; }
+  const card = ([l, x]) => itemCard(l, x), pin = rows.filter(([, x]) => x.pinned), rest = rows.filter(([, x]) => !x.pinned);
+  return pin.length && rest.length ? `<div class="list-sub">Pinned</div>${pin.map(card).join('')}<div class="list-sub">Others</div>${rest.map(card).join('')}` : rows.map(card).join('');
+})(listBody);
+/* tags: Thanksgiving or Testimony */
+itemCard = (prev => function(list, x){ const h = prev(list, x);
+  return list === 'thanks' && x?.kind === 'testimony' && !h.includes('ts112') ? h.replace(/(<\/div>\s*<div class="entry-flags">)/, '<span class="tagpill ts112">✨ Testimony</span>$1') : h; })(itemCard);
+/* after saving, stay on the right tab: prayers on Prayer requests, thanksgivings on Thanksgiving */
+A.formSave = (prev => function(){ const l = P.form?.list; const r = prev.apply(this, arguments);
+  if (l === 'prayers') VIEW.prayerTab = 'active'; else if (l === 'thanks') VIEW.prayerTab = 'answered';
+  if (cur() === 'prayer') paint('prayer', false); return r; })(A.formSave);
+
+/* long-press ⋮: Mark as answered / not answered; Mark as testimony / back to thanksgiving. Nothing moves away. */
+A.selMore = (prev => function(){ const r = prev.apply(this, arguments); if (!sel || sel.list !== 'thanks') return r;
+  const items = selItems(), t = $('#gsheet .sheet-title'); $('#gsheet [data-act="selTesti111"]')?.remove(); $('#gsheet [data-act="selThx112"]')?.remove();
+  const allT = items.every(i => i.kind === 'testimony');
+  t?.insertAdjacentHTML('afterend', allT ? `<button class="sheet-row" data-act="selThx112">${ic('x')}Remove the testimony mark</button>` : `<button class="sheet-row" data-act="selTesti111">${ic('star')}Mark as testimony</button>`);
+  return r; })(A.selMore);
+A.selAns111 = () => { closeSheet(); selItems().forEach(i => { i.answered = true; try { syncPrayerPost(i); } catch (e) {} }); finishSel('🙌 Marked {n} as answered'); };
+A.selUnans111 = () => { closeSheet(); selItems().forEach(i => { i.answered = false; try { syncPrayerPost(i); } catch (e) {} }); finishSel('Marked {n} as not answered'); };
+A.selTesti111 = () => { closeSheet(); selItems().forEach(i => { i.kind = 'testimony'; try { syncThanksPost102(i); } catch (e) {} }); finishSel('✨ Marked {n} as testimony'); };
+A.selThx112 = () => { closeSheet(); selItems().forEach(i => { i.kind = 'thanks'; try { syncThanksPost102(i); } catch (e) {} }); finishSel('Marked {n} as thanksgiving'); };
+
+/* inside: ⋮ Mark as answered stays on Prayer requests; Mark as testimony stays on Thanksgiving (and can be undone) */
+A.fMore102 = (prev => function(){ prev.apply(this, arguments); const f = P.form; if (f?.list !== 'thanks') return;
+  const k = $('#fKind .on')?.dataset.v || $('#fKind button')?.dataset.v || 'thanks', b = $('#gsheet [data-act="fTesti111"]');
+  if (b) b.innerHTML = k === 'testimony' ? `${ic('x')}Remove the testimony mark` : `${ic('star')}Mark as testimony`;
+  else $('#gsheet .sheet-title')?.insertAdjacentHTML('afterend', `<button class="sheet-row" data-act="fTesti111">${k === 'testimony' ? `${ic('x')}Remove the testimony mark` : `${ic('star')}Mark as testimony`}</button>`); })(A.fMore102);
+A.fAns111 = () => { closeSheet(); const s = $('#fAnswered'); if (!s) return; s.classList.toggle('on'); const on = s.classList.contains('on');
+  if (!fHas111()) return toast(on ? 'Marked as answered. Write something, then save' : 'Marked as not answered');
+  A.formSave(); setTimeout(() => toast(on ? '🙌 Marked as answered' : 'Marked as not answered'), 50); };
+A.fTesti111 = () => { closeSheet(); if (!fHas111()) return toast('Write your thanksgiving first');
+  const bs = $$('#fKind button'), now = ($('#fKind .on') || bs[0])?.dataset.v || 'thanks', want = now === 'testimony' ? 'thanks' : 'testimony';
+  const t = bs.find(b => b.dataset.v === want); if (t) bs.forEach(b => b.classList.toggle('on', b === t)); else if (bs[0]) { bs[0].dataset.v = want; bs[0].classList.add('on'); }
+  A.formSave(); setTimeout(() => toast(want === 'testimony' ? '✨ Marked as testimony' : 'Marked as thanksgiving'), 50); };
+/* a testimony's page title says Thanksgiving, like everything else here */
+R.form = (prev => () => { const f = P.form; let h = prev(); if (f?.list !== 'thanks') return h;
+  return h.replace(/(<div class="profile-name">)(Add|Edit) Testimony/, (m, a, b) => `${a}${b} Thanksgiving`); })(R.form);
+/* =====================================================================
+   v113 — one look for adding and editing: prayer requests, thanksgiving and notes all use the same clean page
+          (big title, writing area, the tool bar at the bottom; Save and Delete icons and ⋮ at the top).
+          The kind switch is gone (the tab you are on decides); Quick Add "Thanks" starts a thanksgiving.
+   ===================================================================== */
+R.form = (prev => () => { const f = P.form; let h = prev(); if (!f) return h;
+  h = h.replace(/<div class="seg pk106"[\s\S]*?<\/div>/, '');                         // no Prayer request / Thanksgiving switch at the top
+  const t = document.createElement('template'); t.innerHTML = h;
+  const opts = t.content.querySelector('.pr102-opts');                                 // the empty box left at the top showed as a line
+  if (opts && ![...opts.querySelectorAll('.toggle-row')].some(r => r.style.display !== 'none')) opts.style.display = 'none';
+  if (f.list === 'notes') { const x = f.id ? S.notes.find(i => i.id === f.id) : null, box = t.content.querySelector('.header .profile-row > div:last-child');
+    if (box && !box.classList.contains('fh111')) box.outerHTML = `<div class="fh111"><button class="icon-btn" data-act="formSave" aria-label="Save" title="Save">${ic('save111')}</button>
+      <button class="icon-btn" data-act="${x ? 'formRemove' : 'fDiscard111'}" aria-label="Delete" title="Delete">${ic('trash')}</button>
+      <button class="icon-btn fm102" data-act="fMore102" aria-label="More options" title="More options">${ic('moreV')}</button></div>`; }
+  return t.innerHTML; })(R.form);
+A.newItem = (prev => function(el){ if (el?.dataset?.list === 'thanks') return go('form', {form:{list:'thanks', id:null, prefill:{kind:'thanks'}}}); return prev.apply(this, arguments); })(A.newItem);
+R.home = (prev => () => prev().replace(/(data-act="newItem" data-list="thanks"[^>]*>[\s\S]*?)>Thanks</, '$1>Thanksgiving<'))(R.home);
 /* ---------- boot ---------- */
 
 applyLook();
