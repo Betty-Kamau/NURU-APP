@@ -891,6 +891,8 @@ async function wcBoard(env, week, me, upto = 5, all = false) {   // all: owners 
 /* ---------- Sparks: the weekly challenge rewards ----------
    1 spark for every 5 points while playing; when a week ends, sparks by final place (everyone who played gets some).
    A theme costs 1,000 sparks. The count lives here on the server, so it cannot be changed on a phone. */
+const WC_PRICES = {'nuru-sage':400, 'nuru-sky':500, 'ocean-peace':650, 'forest-grace':800, 'pink-blossom':1000, 'nuru-berry':1200, sunset:1500, midnight:1800, 'nuru-gold':2200, 'nuru-noir':3000};   // each theme its own price, like a game
+const wcPrice = k => WC_PRICES[k] || 1000;
 const WC_AWARD = rank => rank === 1 ? 300 : rank === 2 ? 200 : rank === 3 ? 150 : rank === 4 ? 100 : rank === 5 ? 80 : rank <= 10 ? 50 : 20, WC_THEME_SPARKS = 1000;
 async function wcAwardWeek(env, week) {
   if (week < 0 || now() < WC_EPOCH + (week + 1) * 6048e5 + 14 * 36e5) return;      // after the week, and after Monday's grace hours for late time zones
@@ -920,7 +922,7 @@ const wcPlanOk = d => { if (!d || typeof d !== 'object') return null; const out 
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'109', build:134, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'109', build:135, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
@@ -1201,15 +1203,15 @@ async function route(req, env, url, ctx) {
     const last = await env.DB.prepare(`SELECT week, rank, sparks FROM wc_awards WHERE user_id = ? ORDER BY week DESC LIMIT 1`).bind(u.id).first();
     const week = await env.DB.prepare(`SELECT COALESCE(SUM(score / 5), 0) AS n FROM wc_scores WHERE user_id = ? AND week = ?`).bind(u.id, cur).first();
     const winners = (await env.DB.prepare(`SELECT a.rank, a.sparks, u.name FROM wc_awards a JOIN users u ON u.id = a.user_id WHERE a.week = ? AND a.rank <= 3 ORDER BY a.rank`).bind(cur - 1).all()).results;
-    return json({balance:await wcSparks(env, u.id), thisWeek:week?.n || 0, last:last || null, winners, themeCost:WC_THEME_SPARKS});
+    return json({balance:await wcSparks(env, u.id), thisWeek:week?.n || 0, last:last || null, winners, prices:WC_PRICES});
   }
   if (m === 'POST' && p === '/wc/unlock') {                             // a theme for 1,000 sparks
     const b = await body(req, 1000), item = String(b.theme || '').replace(/[^\w-]/g, '').slice(0, 40); if (!item) fail(400, 'bad_theme');
     await limit(env, 'wcu:' + u.id, 20, 36e5);
     if (await env.DB.prepare(`SELECT 1 FROM wc_spend WHERE user_id = ? AND item = ?`).bind(u.id, 'theme:' + item).first()) return json({ok:true, already:true, balance:await wcSparks(env, u.id)});
-    const bal = await wcSparks(env, u.id); if (bal < WC_THEME_SPARKS) fail(400, 'not_enough_sparks');
-    await env.DB.prepare(`INSERT INTO wc_spend (user_id, item, sparks, at) VALUES (?, ?, ?, ?)`).bind(u.id, 'theme:' + item, WC_THEME_SPARKS, now()).run();
-    return json({ok:true, balance:bal - WC_THEME_SPARKS});
+    const bal = await wcSparks(env, u.id), cost = wcPrice(item); if (bal < cost) fail(400, 'not_enough_sparks');
+    await env.DB.prepare(`INSERT INTO wc_spend (user_id, item, sparks, at) VALUES (?, ?, ?, ?)`).bind(u.id, 'theme:' + item, cost, now()).run();
+    return json({ok:true, balance:bal - cost, cost});
   }
   if (m === 'POST' && p === '/wc/score') {                               // a day of the weekly challenge, once
     await limit(env, 'wc:' + u.id, 60, 36e5);

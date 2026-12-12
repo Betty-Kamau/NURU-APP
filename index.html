@@ -15556,7 +15556,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 134;
+const NURU_BUILD = 135;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -18003,6 +18003,9 @@ R.home = (prev => () => prev())(R.home);
 /* ---------- ✨ Sparks ---------- */
 S.sparks ??= {balance:0, seenAward:-1};
 const WC_THEME_SPARKS = 1000;
+const WC_PRICES = {'nuru-sage':400, 'nuru-sky':500, 'ocean-peace':650, 'forest-grace':800, 'pink-blossom':1000, 'nuru-berry':1200, sunset:1500, midnight:1800, 'nuru-gold':2200, 'nuru-noir':3000};
+const spPrice = k => WC_PRICES[k] || WC_THEME_SPARKS;
+const lockedByPrice = () => THEMES.filter(t => !themeFree(t[0])).sort((a, b) => spPrice(a[0]) - spPrice(b[0]));
 async function sparksLoad(){ if (!S.auth || !CF()) return; try { const r = await cfFetch('/wc/sparks'); if (!r.ok) return; const j = await r.json();
   const was = S.sparks.balance; S.sparks = {...S.sparks, balance:j.balance, thisWeek:j.thisWeek, winners:j.winners, last:j.last};
   if (j.last && j.last.week > (S.sparks.seenAward ?? -1)) { S.sparks.seenAward = j.last.week; setTimeout(() => toast(`🏆 Last week you finished #${j.last.rank} · +${j.last.sparks} ✨ sparks`), 1500); }
@@ -18012,16 +18015,16 @@ AFTER.wc = (prev => function(el){ prev && prev.apply(this, arguments); sparksLoa
 const _wcSend115 = wcSend; wcSend = async function(){ await _wcSend115(); sparksLoad(); };
 /* the page: sparks at the top right, the week's theme, and a card to win or buy a theme */
 const sparkChip = () => `<button class="sp-chip" data-act="sparksInfo" aria-label="${S.sparks.balance || 0} sparks">✨ ${(S.sparks.balance || 0).toLocaleString()}</button>`;
-function themeCard115(){ const own = S.themesOwned || [], locked = THEMES.filter(t => !themeFree(t[0])), b = S.sparks.balance || 0;
+function themeCard115(){ const locked = lockedByPrice(), b = S.sparks.balance || 0;
   if (!locked.length) return '';
-  return `<div class="wc-th"><div class="wc-th-l"><b>🎨 Win a new look for Nuru</b><small>${locked.length} themes to unlock · ${WC_THEME_SPARKS.toLocaleString()} ✨ each, or buy one</small>
-    <div class="wc-th-bar"><i style="width:${Math.min(100, b / WC_THEME_SPARKS * 100)}%"></i></div><small>${b >= WC_THEME_SPARKS ? 'You have enough sparks for a theme! 🎉' : `You have ${b.toLocaleString()} ✨ · ${(WC_THEME_SPARKS - b).toLocaleString()} to go`}</small></div>
+  const next = locked.find(t => spPrice(t[0]) > b) || locked[locked.length - 1], can = locked.filter(t => spPrice(t[0]) <= b).length, np = spPrice(next[0]);
+  return `<div class="wc-th"><div class="wc-th-l"><b>🎨 Win themes</b><small>${locked.length} themes to unlock, from ${spPrice(locked[0][0]).toLocaleString()} ✨ to ${spPrice(locked[locked.length - 1][0]).toLocaleString()} ✨, or buy one</small>
+    <div class="wc-th-bar"><i style="width:${Math.min(100, b / np * 100)}%"></i></div><small>${can ? `You can unlock ${can} theme${can === 1 ? '' : 's'} now! 🎉` : `Next: <b>${esc(next[1])}</b> · ${b.toLocaleString()} of ${np.toLocaleString()} ✨`}</small></div>
     <button class="cta gold" data-act="wcThemes">See themes</button></div>`; }
 R.wc = (prev => () => { const c = wcCur(), {wd} = wcToday(); let h = prev();
   h = h.replace(/<span class="wcd-i">([^<]*)<\/span>/g, (m, ic, off, all) => ic === '🔒' ? m : `<span class="wcd-i">${c.theme.icon}</span>`);
   h = h.replace('<div class="wcds">', `<div class="wc-theme">${wcPic(c.theme.icon, wd >= 5)}<div><small>This week’s theme</small><b>${esc(c.theme.name)}</b></div></div><div class="wcds">`);
-  h = h.replace(/<button class="cta wcq-go" data-act="wcDash">/, m => themeCard115() + m);
-  if (!/data-act="wcDash"/.test(h)) h = h.replace('<div class="wcb" id="wcBoard">', themeCard115() + '<div class="wcb" id="wcBoard">');
+  h = h.replace('<button class="settings-item wc-rem"', m => themeCard115() + m);       // leaderboard, then win themes, then the reminder
   if (wd > 5 && S.sparks.winners?.length) h = h.replace('<p>A new challenge starts on Monday. Here’s how everyone did.</p>', `<p>A new challenge starts on Monday. Here’s how everyone did.</p>`);
   return h; })(R.wc);
 /* the weekend: last week's winners and the sparks they won */
@@ -18031,23 +18034,23 @@ A.sparksInfo = () => openSheet(`<div class="sheet-title">✨ Your sparks: ${(S.s
   <p class="pl101-intro">Nuru means light, and sparks are its little lights. Collect them in the Weekly Challenge.</p>
   <div class="sp-how"><div><b>While you play</b><span>1 ✨ for every 5 points (up to 11 a day)</span></div>
   <div><b>When the week ends</b><span>#1 300 ✨ · #2 200 · #3 150 · #4 100 · #5 80 · #6–10 50 · everyone who played 20</span></div>
-  <div><b>Spend them</b><span>${WC_THEME_SPARKS.toLocaleString()} ✨ unlock a theme of your choice</span></div></div>
+  <div><b>Spend them</b><span>Win themes: each has its own price, from ${spPrice(lockedByPrice()[0]?.[0]).toLocaleString()} ✨ to ${spPrice(lockedByPrice().slice(-1)[0]?.[0]).toLocaleString()} ✨</span></div></div>
   ${S.sparks.thisWeek ? `<p class="pay-note" style="text-align:left">This week so far: +${S.sparks.thisWeek} ✨ from playing.</p>` : ''}
   <button class="cta" data-act="wcThemes">See themes</button>`);
-A.wcThemes = () => { const locked = THEMES.filter(t => !themeFree(t[0])), b = S.sparks.balance || 0;
-  openSheet(`<div class="sheet-title">🎨 Themes</div><p class="pl101-intro">Win one with ${WC_THEME_SPARKS.toLocaleString()} ✨ sparks, or buy it now. You have <b>${b.toLocaleString()} ✨</b>.</p>
+A.wcThemes = () => { const locked = lockedByPrice(), b = S.sparks.balance || 0;
+  openSheet(`<div class="sheet-title">🎨 Win themes</div><p class="pl101-intro">Each theme has its own price in sparks. The more you play, the more you can win. You have <b>${b.toLocaleString()} ✨</b>.</p>
     <div class="wc-tl">${locked.map(t => `<div class="wc-ti"><span class="wc-tsw" style="background:linear-gradient(135deg,${t[2]},${t[3]})"></span><b>${esc(t[1])}</b>
-      <button class="outline-btn" data-act="spUnlock" data-k="${t[0]}" ${b < WC_THEME_SPARKS ? 'disabled' : ''}>${WC_THEME_SPARKS.toLocaleString()} ✨</button>
+      <button class="outline-btn" data-act="spUnlock" data-k="${t[0]}" ${b < spPrice(t[0]) ? 'disabled' : ''}>${spPrice(t[0]).toLocaleString()} ✨</button>
       <button class="outline-btn" data-act="themePay" data-k="${t[0]}">Buy · ${loc$(CONFIG.THEME_USD)}</button></div>`).join('') || '<p>You have every theme! 🎉</p>'}</div>`); };
-A.spUnlock = async el => { const k = el.dataset.k, th = THEMES.find(t => t[0] === k); if ((S.sparks.balance || 0) < WC_THEME_SPARKS) return toast(`You need ${WC_THEME_SPARKS.toLocaleString()} ✨ sparks for a theme`);
-  if (!confirm(`Unlock ${th[1]} for ${WC_THEME_SPARKS.toLocaleString()} sparks?`)) return; el.disabled = true;
+A.spUnlock = async el => { const k = el.dataset.k, th = THEMES.find(t => t[0] === k), cost = spPrice(k); if ((S.sparks.balance || 0) < cost) return toast(`You need ${cost.toLocaleString()} ✨ sparks for ${th[1]}`);
+  if (!confirm(`Unlock ${th[1]} for ${cost.toLocaleString()} sparks?`)) return; el.disabled = true;
   try { const r = await cfFetch('/wc/unlock', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({theme:k})}); const j = await r.json().catch(() => ({}));
     if (!r.ok) { el.disabled = false; return toast(j.error === 'not_enough_sparks' ? 'Not enough sparks yet' : 'Could not unlock it. Try again'); }
     S.sparks.balance = j.balance; if (!S.themesOwned.includes(k)) S.themesOwned.push(k); S.theme = k; save(); applyLook(); closeSheet(); repaint(); toast(`🎨 ${th[1]} is yours! Bought with sparks`);
   } catch (e) { el.disabled = false; toast('No connection. Try again'); } };
 /* the theme shop in Settings also offers sparks */
 themeBuy = (prev => function(k){ prev(k); const b = S.sparks.balance || 0, btn = $('#gsheet [data-act="themePay"]');
-  btn?.insertAdjacentHTML('afterend', `<button class="outline-btn" style="align-self:center" data-act="spUnlock" data-k="${k}" ${b < WC_THEME_SPARKS ? 'disabled' : ''}>Unlock with ${WC_THEME_SPARKS.toLocaleString()} ✨ sparks (you have ${b.toLocaleString()})</button>`); })(themeBuy);
+  btn?.insertAdjacentHTML('afterend', `<button class="outline-btn" style="align-self:center" data-act="spUnlock" data-k="${k}" ${b < spPrice(k) ? 'disabled' : ''}>Unlock with ${spPrice(k).toLocaleString()} ✨ sparks (you have ${b.toLocaleString()})</button>`); })(themeBuy);
 /* finishing a day: show the sparks earned */
 A.wcA = (prev => function(el){ const d = P.wcDay, before = wcState().score[d]; prev.apply(this, arguments); const sc = wcState().score[d];
   if (before == null && sc != null) setTimeout(() => toast(`+${Math.floor(sc / 5)} ✨ sparks · ${sc} points`), 2400); })(A.wcA);
