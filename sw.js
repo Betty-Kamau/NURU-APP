@@ -3,7 +3,7 @@
    and you get them the next time Nuru starts. Opening Nuru uses the copy saved on the phone, so it opens at once;
    only when a newer version has been uploaded does it load the new one instead (once, straight away, with no second reload).
    The server's /api is never cached. The saved Bible ("nuru-bible") and reminders ("nuru-votd") are kept across updates. */
-const CACHE = 'nuru-b128', KEEP = ['nuru-bible', 'nuru-votd'];
+const CACHE = 'nuru-b129', KEEP = ['nuru-bible', 'nuru-votd'];
 const buildOf = t => ((String(t || '').match(/build\s+(\d+)/i) || [])[1]) || '';
 const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 async function latestBuild(ms) { const r = await timeout(fetch('/version.txt?sw=' + Date.now(), {cache:'no-store'}), ms); return r.ok ? buildOf(await r.text()) : ''; }
@@ -48,8 +48,14 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   const jr = await readJ(c, '/journey.json', null), today = dayKey(new Date()), d0 = new Date(), mins = d0.getHours() * 60 + d0.getMinutes();
   const jAt = jr && jr.on ? (+String(jr.at).slice(0, 2)) * 60 + (+String(jr.at).slice(3, 5)) : 9999;
   const jDue = !due && jr && jr.on && jr.doneDay !== today && shown.jr !== today && mins >= jAt - 20;
+  const wc = await readJ(c, '/wc.json', null), wd = d0.getDay() || 7, wAt = wc && wc.on ? (+String(wc.at).slice(0, 2)) * 60 + (+String(wc.at).slice(3, 5)) : 9999;
+  const wcDue = !due && wc && wc.on && wd <= 5 && shown.wc !== today && !(wc.played || []).includes(wd) && mins >= wAt - 20 && wc.week === Math.floor((Date.now() - Date.UTC(2024, 0, 1)) / 6048e5);
   let title, body, url, tag;
-  if (jDue) {
+  if (wcDue) {
+    const t = (wc.days || [])[wd - 1] || {};
+    shown.wc = today; title = (t.icon || '🏆') + ' Time to play your weekly challenge';
+    body = 'Day ' + wd + (t.topic ? ': ' + t.topic : '') + ' · keep your place on the top 10\nTap to play'; url = '/?wc=1'; tag = 'nuru-wc';
+  } else if (jDue) {
     const lines = ['Your Bible Journey is waiting for you today', 'A few minutes with God’s Word will make your day', 'Pick up where you left off', 'Today’s reading is ready for you'];
     shown.jr = today; title = '📖 Day ' + jr.day + ' of your Bible Journey';
     body = lines[new Date().getDate() % lines.length] + (jr.streak > 0 ? ' · keep your 🔥 ' + jr.streak + '-day streak going' : '') + '\nTap to continue'; url = '/?journey=1'; tag = 'nuru-journey';
@@ -66,6 +72,6 @@ self.addEventListener('push', e => e.waitUntil((async () => {
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
   const url = (e.notification.data && e.notification.data.url) || '/';
-  for (const c of await self.clients.matchAll({type:'window', includeUncontrolled:true})) { if ('focus' in c) { try { c.postMessage({nuru:url.includes('event=') ? 'event' : url.includes('journey=') ? 'journey' : 'votd', url}); await c.focus(); return; } catch (err) {} } }
+  for (const c of await self.clients.matchAll({type:'window', includeUncontrolled:true})) { if ('focus' in c) { try { c.postMessage({nuru:url.includes('event=') ? 'event' : url.includes('journey=') ? 'journey' : url.includes('wc=') ? 'wc' : 'votd', url}); await c.focus(); return; } catch (err) {} } }
   await self.clients.openWindow(url);
 })()); });
