@@ -922,7 +922,7 @@ const wcPlanOk = d => { if (!d || typeof d !== 'object') return null; const out 
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'109', build:135, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'109', build:136, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
@@ -1205,7 +1205,8 @@ async function route(req, env, url, ctx) {
     const winners = (await env.DB.prepare(`SELECT a.rank, a.sparks, u.name FROM wc_awards a JOIN users u ON u.id = a.user_id WHERE a.week = ? AND a.rank <= 3 ORDER BY a.rank`).bind(cur - 1).all()).results;
     return json({balance:await wcSparks(env, u.id), thisWeek:week?.n || 0, last:last || null, winners, prices:WC_PRICES});
   }
-  if (m === 'POST' && p === '/wc/unlock') {                             // a theme for 1,000 sparks
+  if (m === 'POST' && p === '/wc/unlock') fail(410, 'themes_are_bought');   // themes are bought, not won (sparks are points only)
+  if (false) {
     const b = await body(req, 1000), item = String(b.theme || '').replace(/[^\w-]/g, '').slice(0, 40); if (!item) fail(400, 'bad_theme');
     await limit(env, 'wcu:' + u.id, 20, 36e5);
     if (await env.DB.prepare(`SELECT 1 FROM wc_spend WHERE user_id = ? AND item = ?`).bind(u.id, 'theme:' + item).first()) return json({ok:true, already:true, balance:await wcSparks(env, u.id)});
