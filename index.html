@@ -3444,6 +3444,52 @@ html.ed108-open,html.ed108-open body{overflow:hidden}
 .wct-score span{color:var(--muted);font-weight:600}
 .wcd.done small{white-space:nowrap}
 .wc-rem{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--card,#fff)}
+/* v115: weekly themes, sparks, the planner */
+.wcpic{position:relative;display:inline-block;line-height:1}
+.wcpic-t{position:absolute;right:-8px;bottom:-6px;font-size:.55em;font-style:normal;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.wc-theme{display:flex;align-items:center;gap:12px;margin:2px 2px 12px}
+.wc-theme .wcpic{font-size:36px}
+.wc-theme small{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.wc-theme b{font-size:17px}
+.sp-wrap{margin-left:auto}
+.sp-chip{border:0;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
+.wc-th{display:flex;gap:12px;align-items:center;border-radius:18px;padding:14px;margin:12px 0;background:linear-gradient(135deg,rgba(231,181,60,.18),rgba(91,63,208,.12));border:1px solid rgba(231,181,60,.45)}
+.wc-th-l{flex:1;min-width:0}
+.wc-th-l b{display:block;font-size:14.5px}
+.wc-th-l small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.wc-th-bar{height:7px;border-radius:7px;background:rgba(0,0,0,.08);overflow:hidden;margin:8px 0 2px}
+.wc-th-bar i{display:block;height:100%;background:linear-gradient(90deg,#E7B53C,#f5d37a);border-radius:7px}
+.wc-th .cta{width:auto;padding:0 14px;min-height:40px;font-size:13px;white-space:nowrap}
+.wc-prizes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.wc-prizes span{font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px;background:rgba(231,181,60,.16)}
+.sp-how{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px}
+.sp-how div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sp-how b{display:block;font-size:14px}
+.sp-how span{font-size:12.5px;color:var(--muted)}
+.wc-tl{display:flex;flex-direction:column;gap:8px}
+.wc-ti{display:grid;grid-template-columns:36px 1fr auto auto;gap:8px;align-items:center}
+.wc-ti .outline-btn{padding:6px 10px;font-size:12.5px;min-height:34px}
+.wc-ti .outline-btn[disabled]{opacity:.45}
+.wc-tsw{width:36px;height:36px;border-radius:10px;display:block}
+.wca-card,.wca-day{border:1px solid var(--line);border-radius:16px;background:var(--card,#fff);padding:14px;margin-bottom:10px}
+.wca-h{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.wca-h small{display:block;color:var(--muted);font-size:12px}
+.wca-h b{display:block;font-size:16px}
+.wca-row{display:flex;gap:8px}
+.wca-row .field-input{flex:1;margin:0}
+.wca-tip{font-size:12px;color:var(--muted);margin:8px 0 0}
+.wca-dh{display:flex;justify-content:space-between;align-items:center}
+.wca-m{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--line)}
+.wca-m.create{background:rgba(91,63,208,.14);color:var(--violet,#5B3FD0)}
+.wca-m.suggest{background:rgba(231,181,60,.2);color:#7a5200}
+.wca-dt{margin:6px 0 8px;font-weight:600}
+.wca-dt small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.wca-lock{color:var(--muted);font-size:12px}
+.wca-seg{margin-bottom:12px}
+.wca-q{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.wca-q .field-input{margin:0 0 6px}
+.wca-o{display:flex;align-items:center;gap:8px}
+.wca-o input[type=radio]{width:20px;height:20px;accent-color:var(--violet,#5B3FD0);flex:0 0 20px}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15067,7 +15113,7 @@ shMerge80 = (prev => function(st, items){
   return r; })(shMerge80);
 
 /* v89: show the version in the menu, so it is easy to see the phone has the newest update */
-const NURU_VERSION = '108';
+const NURU_VERSION = '109';
 openDrawer = (prev => function(){ const r = prev.apply(this, arguments);
   const d = $('#drawer'); if (d && !$('.ver89', d)) (($('.d-items', d) || $('.drawer-inner', d) || d)).insertAdjacentHTML('beforeend', `<div class="ver89">Nuru version ${NURU_VERSION}</div>`);
   return r; })(openDrawer);
@@ -15510,7 +15556,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 133;
+const NURU_BUILD = 134;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -17719,14 +17765,14 @@ function wcBuild(w){
   return {w, part, days, title};
 }
 const wcMonday = w => new Date(WC_EPOCH + w * 6048e5 + new Date().getTimezoneOffset() * 6e4);
-const wcCur = () => { const t = wcToday(); if (wcCur.c?.w !== t.week) wcCur.c = wcBuild(t.week); return wcCur.c; };
+let wcCur = () => { const t = wcToday(); if (wcCur.c?.w !== t.week) wcCur.c = wcBuild(t.week); return wcCur.c; };
 
 /* your answers: kept per week; an old week is cleared away */
 function wcState(){ const w = wcToday().week; if (!S.wc || S.wc.w !== w) { S.wc = {w, a:{}, sent:{}, score:{}}; } return S.wc; }
 S.wcRem ??= {on:false, at:'08:00', auto:false};
 
 /* ---------- the floating button on Home ---------- */
-const wcFab = () => { if (!S.auth) return ''; const {wd} = wcToday(), c = wcCur(), st = wcState(), weekend = wd > 5, t = c.days[Math.min(wd, 5) - 1];
+let wcFab = () => { if (!S.auth) return ''; const {wd} = wcToday(), c = wcCur(), st = wcState(), weekend = wd > 5, t = c.days[Math.min(wd, 5) - 1];
   const done = !weekend && st.score[wd] != null, icon = weekend ? '🏆' : t?.icon || '🏆';
   const sub = weekend ? 'See the results' : done ? `Day ${wd} · done ✓` : st.score && Object.keys(st.score).length ? `Day ${wd} · play today` : `Day ${wd} · tap to start`;
   return `<div class="wcdock"><button class="wcf-pill ${done ? 'done' : ''}" data-act="wcOpen" aria-label="${weekend ? 'Weekly challenge results' : `Weekly challenge, day ${wd}: ${esc(t?.topic || '')}`}"><span class="wcf-lab"><b>Weekly challenge</b><small>${sub}</small></span><span class="fab wcf ${done ? 'done' : ''}" aria-hidden="true"><span class="wcf-ic">${icon}</span>${done ? '<span class="wcf-d">✓</span>' : ''}</span></button></div>`; };
@@ -17787,7 +17833,7 @@ R.wc = () => {
         : `<button class="cta wcq-go" data-act="wcStart">Start the questions · ${qs.length} questions</button><p class="wcq-tip">Read the passage and take notes first. Your first answers are the ones that count.</p>`}
       ${played && st.sent[sel] === false ? '<p class="wcq-tip">Your points will be sent when you are back online.</p>' : ''}`;
   }
-  return subHead('Weekly Challenge', weekend ? 'Results' : `${fmt(mon)} – ${fmt(new Date(mon.getTime() + 4 * 864e5))} · ${esc(c.title)}`) + `<div class="body wc-body">
+  return subHead('Weekly Challenge', weekend ? 'Results' : `${fmt(mon)} – ${fmt(new Date(mon.getTime() + 4 * 864e5))} · ${esc(c.title)}`, typeof sparkChip === 'function' ? sparkChip() : '') + `<div class="body wc-body">
     <div class="wcds">${chips}</div>${main}${wcBoardHTML()}
     <button class="settings-item wc-rem" data-act="wcRem"><span>🔔 Daily reminder<small class="si-sub">${S.wcRem.on ? 'Monday to Friday at ' + hm106(S.wcRem.at) + ', on days you haven’t played' : 'Off'}</small></span><span class="chev">${ic('right')}</span></button></div>`;
 };
@@ -17853,6 +17899,290 @@ R.settings = (prev => () => prev().replace('<div class="section-title">Data</div
 /* tapping the reminder opens the challenge */
 navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.nuru === 'wc') A.wcOpen(); });
 setTimeout(() => { const q = new URLSearchParams(location.search); if (!q.get('wc')) return; try { history.replaceState(null, '', location.pathname); } catch (e) {} A.wcOpen(); }, 2400);
+/* =====================================================================
+   v115 — Weekly Challenge, part 2
+   · one THEME for the whole week (Noah's Ark, Peace, Forgiveness …) with a different subtopic and passage each day;
+     the theme's picture is on the Home button all week, and on Friday (the day the winner is known) it wears a trophy
+   · Christmas, Easter and New Year weeks choose their theme by themselves
+   · owners and admins can plan a week: suggest a theme, suggest a day's subtopic, or write a day completely
+   · ✨ Sparks: earned while playing and by your place when the week ends; 1,000 sparks unlock a theme (or buy it)
+   ===================================================================== */
+const WC_THEMES = [
+  ['ark', 'Noah’s Ark', '🚢', 'noah ark flood rainbow covenant'], ['creation', 'In the Beginning', '🌍', 'creation created beginning light earth heavens'],
+  ['peace', 'Peace in a Troubled World', '🌿', 'peace peacemakers war sword nations quiet rest'], ['forgive', 'Forgiveness', '🤗', 'forgive forgiveness mercy pardon reconcile'],
+  ['courage', 'Be Strong and Courageous', '🦁', 'courage strong fear afraid brave'], ['humble', 'Humility', '🙇', 'humble humility pride lowly servant meek'],
+  ['joseph', 'Joseph: From the Pit to the Palace', '🧥', 'joseph brothers egypt dream pharaoh'], ['exodus', 'Out of Egypt', '🌊', 'moses exodus pharaoh red sea passover wilderness'],
+  ['david', 'David and Goliath', '🪨', 'david goliath giant sling saul'], ['daniel', 'Daniel in the Lions’ Den', '🦁', 'daniel lions babylon king decree'],
+  ['jonah', 'Jonah and the Great Fish', '🐋', 'jonah nineveh fish whale'], ['esther', 'Esther: For Such a Time as This', '👑', 'esther mordecai haman queen'],
+  ['ruth', 'Ruth: Faithful Love', '🌾', 'ruth naomi boaz harvest'], ['elijah', 'Elijah and the Fire', '🔥', 'elijah baal fire prophet carmel'],
+  ['hope', 'Hope That Holds', '⚓', 'hope wait promise future'], ['faith', 'Faith', '🛡️', 'faith believe trust'],
+  ['love', 'Love One Another', '❤️', 'love beloved charity neighbour neighbor'], ['prayer', 'Learning to Pray', '🙏', 'pray prayer ask seek knock'],
+  ['wisdom', 'Wisdom for Life', '🦉', 'wisdom wise understanding knowledge fool'], ['grief', 'Comfort in Sorrow', '🌧️', 'grief mourn weep sorrow comfort tears death'],
+  ['honest', 'Truth and Honesty', '⚖️', 'truth honest lie lying deceit justice'], ['family', 'Family', '👨‍👩‍👧', 'family father mother children household'],
+  ['money', 'Money and Contentment', '💰', 'money rich riches wealth treasure content'], ['anger', 'Slow to Anger', '🌡️', 'anger wrath angry patience'],
+  ['serve', 'Serving Others', '🤲', 'serve servant wash feet help'], ['thanks', 'A Thankful Heart', '🙌', 'thank thanks thanksgiving praise grateful'],
+  ['shepherd', 'The Lord Is My Shepherd', '🐑', 'shepherd sheep flock lamb'], ['miracles', 'Miracles of Jesus', '✨', 'miracle healed blind lame leper water wine'],
+  ['parables', 'Stories Jesus Told', '🌱', 'parable seed sower kingdom like'], ['cross', 'The Cross', '✝️', 'cross crucified blood sacrifice lamb'],
+  ['risen', 'He Is Risen', '🌅', 'risen resurrection tomb raised life'], ['spirit', 'The Holy Spirit', '🔥', 'spirit pentecost power tongues'],
+  ['church', 'The Early Church', '⛪', 'church believers apostles together'], ['paul', 'Paul’s Journeys', '⛵', 'paul ship journey gentiles'],
+  ['temptation', 'Standing Firm in Temptation', '🛡️', 'temptation tempted devil sin flee'], ['grace', 'Amazing Grace', '💛', 'grace gift saved mercy'],
+  ['justice', 'Doing Justice', '⚖️', 'justice poor oppressed widow orphan righteous'], ['work', 'Work and Rest', '🔨', 'work labour labor rest sabbath'],
+  ['friend', 'Friendship', '🤝', 'friend friends jonathan companion'], ['words', 'The Power of Words', '💬', 'tongue words speak mouth'],
+  ['patience', 'Waiting on God', '⏳', 'wait patience endure perseverance'], ['identity', 'Who You Are in God', '🪞', 'image created children sons daughters chosen'],
+  ['obey', 'Obedience', '👣', 'obey obedience commandments listen follow'], ['generous', 'Generosity', '🎁', 'give giving generous offering poor'],
+  ['abraham', 'Abraham: A Journey of Faith', '✨', 'abraham abram sarah isaac promise stars'], ['kings', 'Kings Who Followed God', '👑', 'king reign throne kingdom'],
+  ['psalms', 'Songs of the Heart', '🎵', 'psalm song sing praise heart'], ['light', 'Light of the World', '💡', 'light darkness lamp shine'],
+];
+let WC_SEASON = d => { const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+  if ((m === 11 && day >= 20) || (m === 11 && day <= 26)) return {id:'birth', name:'The Birth of Jesus', icon:'⭐', kw:'born birth bethlehem manger shepherds angel mary joseph wise star'};
+  if (m === 0 && day <= 7) return {id:'new', name:'A New Beginning', icon:'🌅', kw:'new beginning renew fresh morning'};
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - dd - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451), em = Math.floor((h + l - 7 * mm + 114) / 31) - 1, ed = (h + l - 7 * mm + 114) % 31 + 1;
+  const easter = new Date(y, em, ed), diff = (d - easter) / 864e5;
+  if (diff >= -6 && diff <= 1) return {id:'easter', name:'The Cross and the Empty Tomb', icon:'✝️', kw:'cross crucified tomb risen resurrection passover'};
+  return null; };
+const WC_STOP = new Set('the a an and or of to in on for with about is are be our we my me you your this that at by from as it its people being their them they week'.split(' '));
+const WC_SYN = {war:'peace sword nations enemies', wars:'peace sword nations', killed:'violence blood murder justice mourn', killing:'violence blood murder justice', violence:'violence blood justice peace',
+  university:'young youth wisdom learning', school:'young youth wisdom learning', students:'young youth wisdom', politics:'king rulers nations justice', election:'king rulers choose leader', corruption:'justice bribe honest',
+  flood:'flood waters rain', drought:'rain famine water', hunger:'famine bread hunger feed', sickness:'heal healed sick', disease:'heal healed sick plague', death:'death mourn comfort resurrection',
+  money:'money riches wealth', jobs:'work labour provide', fear:'fear afraid courage', anxiety:'anxious worry care peace', depression:'sorrow comfort hope', loneliness:'alone friend comfort'};
+let wcWords = txt => { const w = String(txt || '').toLowerCase().replace(/[’']s\b/g, '').split(/[^a-z]+/).filter(x => x.length > 2 && !WC_STOP.has(x));
+  return [...new Set([...w, ...w.flatMap(x => (WC_SYN[x] || '').split(' ').filter(Boolean))])]; };
+let WC_IDX = null;
+const wcIndex = () => WC_IDX ||= Object.keys(PLAN_DATA.ins).filter(k => (TRIVIA[k] || []).length >= 2 && PLAN_DATA.ins[k]?.t).map(k => { const x = PLAN_DATA.ins[k];
+  return {k, t:String(x.t).toLowerCase(), th:(x.th || []).join(' ').toLowerCase(), sum:String(x.sum || '').toLowerCase(), app:String(x.app || '').toLowerCase(), ref:refOfKey58(k).toLowerCase()}; });
+function wcSearch(words, skip = new Set()){
+  const res = [];
+  for (const e of wcIndex()) { if (skip.has(e.k)) continue; let s = 0;
+    for (const w of words) { const re = new RegExp('\\b' + w); if (re.test(e.t)) s += 6; if (re.test(e.ref)) s += 5; if (re.test(e.th)) s += 3; if (re.test(e.sum)) s += 2; if (re.test(e.app)) s += 1; }
+    if (s) res.push([s, e.k]); }
+  return res.sort((a, b) => b[0] - a[0] || (+a[1].split('.')[0] - +b[1].split('.')[0]));
+}
+let wcThemeOf = (w, txt) => { if (txt) { const lt = String(txt).toLowerCase(), hit = WC_THEMES.find(t => lt.includes(t[1].toLowerCase()) || lt === t[0]);
+    return hit ? {id:hit[0], name:hit[1], icon:hit[2], kw:hit[3] + ' ' + txt} : {id:'custom', name:txt.replace(/^\w/, c => c.toUpperCase()), icon:wcIcon(txt, 0) === '📜' ? '✨' : wcIcon(txt, 0), kw:txt}; }
+  const s = WC_SEASON(wcMonday(w)); if (s) return s; const t = WC_THEMES[((w * 7) % WC_THEMES.length + WC_THEMES.length) % WC_THEMES.length]; return {id:t[0], name:t[1], icon:t[2], kw:t[3]}; };
+const wcDayOf = (k, icon) => { const x = PLAN_DATA.ins[k]; return {k, ref:refOfKey58(k), topic:String(x.t).split(' · ')[0], sum:x.sum || '', x, qs:(TRIVIA[k] || []).slice(0, 5), icon}; };
+/* the week: a theme, five days. A day can be automatic, suggested by an admin (a subtopic) or written by an admin */
+S.wcPlans ||= {};
+wcBuild = function(w){
+  const plan = S.wcPlans[w]?.plan || {}, th = wcThemeOf(w, plan.theme), cycle = Math.floor(w / WC_THEMES.length);
+  const found = wcSearch(wcWords(th.kw)), used = new Set(), picks = [];
+  const pool = found.slice(0, 40), start = pool.length > 10 ? (cycle * 5) % Math.max(1, pool.length - 5) : 0;
+  for (const [, k] of [...pool.slice(start), ...pool.slice(0, start)]) { const ref = refOfKey58(k); if (picks.some(p => refOfKey58(p) === ref)) continue; picks.push(k); if (picks.length === 5) break; }
+  if (picks.length < 5) { const base = picks[0] ? +picks[0].split('.')[0] : (w * 211) % 1091 + 1, part = picks[0] ? +picks[0].split('.')[1] : w % 3;
+    for (let i = 0; picks.length < 5 && i < 80; i++) { const k = `${(base + i) % 1095 + 1}.${part}`; if ((TRIVIA[k] || []).length >= 2 && PLAN_DATA.ins[k]?.t && !picks.includes(k)) picks.push(k); } }
+  picks.sort((a, b) => +a.split('.')[0] - +b.split('.')[0]); picks.forEach(k => used.add(k));
+  const days = [];
+  for (let i = 0; i < 5; i++) { const dp = plan.days?.[i + 1];
+    if (dp?.mode === 'create') { days.push({k:'c' + (i + 1), ref:dp.ref || '', topic:dp.title, sum:dp.story || '', x:{}, custom:true, icon:th.icon, qs:dp.qs.map(q => ['c', q.a, q.o, q.q])}); continue; }
+    if (dp?.mode === 'suggest') { const hit = wcSearch(wcWords(dp.text), used)[0]; if (hit) { used.add(hit[1]); days.push({...wcDayOf(hit[1], th.icon), suggested:dp.text}); continue; } }
+    days.push(wcDayOf(picks[i], th.icon)); }
+  return {w, theme:th, days, title:th.name};
+};
+wcCur = () => { const t = wcToday(), sig = t.week + ':' + JSON.stringify(S.wcPlans[t.week]?.plan || null); if (wcCur.sig !== sig) { wcCur.sig = sig; wcCur.c = wcBuild(t.week); } return wcCur.c; };
+/* everyone gets the same week: the admins' plan is fetched from the server */
+async function wcPlanFetch(w){ try { const r = await cfFetch('/wc/plan?week=' + w); if (!r.ok) return; const j = await r.json();
+  const had = JSON.stringify(S.wcPlans[w] || null); S.wcPlans[w] = {plan:j.plan, updated:j.updated}; for (const k of Object.keys(S.wcPlans)) if (+k < wcToday().week) delete S.wcPlans[k];
+  if (JSON.stringify(S.wcPlans[w]) !== had) { save(); if (['wc', 'home', 'wcadmin'].includes(cur())) paint(cur(), false); } } catch (e) {} }
+setTimeout(() => S.auth && wcPlanFetch(wcToday().week), 3500);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.auth) wcPlanFetch(wcToday().week); });
+/* written questions (type c): [c, answer, options, question] */
+trivPrompt58 = (prev => function(q, p, x){ return q[0] === 'c' ? {k:'Question', q:q[3]} : prev.apply(this, arguments); })(trivPrompt58);
+trivExplain58 = (prev => function(q, p, x, picked){ return q[0] === 'c' ? `The answer is <b>${esc(q[2][q[1]])}</b>.` : prev.apply(this, arguments); })(trivExplain58);
+/* reading a written day: open the reference if there is one */
+A.wcRead = (prev => function(){ const t = wcCur().days[(P.wcDay || 1) - 1]; if (!t?.custom) return prev.apply(this, arguments);
+  const m = /^((?:\d\s)?[A-Za-z ]+?)\s+(\d+)/.exec(t.ref || ''); const b = m && BOOKS.find(x => x[0].toLowerCase() === m[1].trim().toLowerCase() || x[0].toLowerCase().startsWith(m[1].trim().toLowerCase()));
+  if (!b) return toast('Open your Bible to ' + (t.ref || 'the passage')); setChapter(b[0], +m[2]); go('bible'); })(A.wcRead);
+
+/* the week's picture: the theme all week; on Friday it wears a trophy */
+const wcPic = (icon, friday) => `<span class="wcpic">${icon}${friday ? '<i class="wcpic-t">🏆</i>' : ''}</span>`;
+wcFab = (prev => () => { let h = prev(); if (!h) return h; const {wd} = wcToday(), c = wcCur();
+  return h.replace(/<span class="wcf-ic">[\s\S]*?<\/span>(?=(<span class="wcf-d">|<\/span><\/button>))/, `<span class="wcf-ic">${wcPic(c.theme.icon, wd >= 5)}</span>`)
+    .replace('<b>Weekly challenge</b>', `<b>Weekly challenge</b>`).replace(/(<small>)/, `$1${esc(c.theme.name)} · `); })(wcFab);
+R.home = (prev => () => prev())(R.home);
+
+/* ---------- ✨ Sparks ---------- */
+S.sparks ??= {balance:0, seenAward:-1};
+const WC_THEME_SPARKS = 1000;
+async function sparksLoad(){ if (!S.auth || !CF()) return; try { const r = await cfFetch('/wc/sparks'); if (!r.ok) return; const j = await r.json();
+  const was = S.sparks.balance; S.sparks = {...S.sparks, balance:j.balance, thisWeek:j.thisWeek, winners:j.winners, last:j.last};
+  if (j.last && j.last.week > (S.sparks.seenAward ?? -1)) { S.sparks.seenAward = j.last.week; setTimeout(() => toast(`🏆 Last week you finished #${j.last.rank} · +${j.last.sparks} ✨ sparks`), 1500); }
+  save(); if (cur() === 'wc' && was !== j.balance) paint('wc', false); } catch (e) {} }
+setTimeout(sparksLoad, 5000);
+AFTER.wc = (prev => function(el){ prev && prev.apply(this, arguments); sparksLoad(); wcPlanFetch(wcToday().week); })(AFTER.wc);
+const _wcSend115 = wcSend; wcSend = async function(){ await _wcSend115(); sparksLoad(); };
+/* the page: sparks at the top right, the week's theme, and a card to win or buy a theme */
+const sparkChip = () => `<button class="sp-chip" data-act="sparksInfo" aria-label="${S.sparks.balance || 0} sparks">✨ ${(S.sparks.balance || 0).toLocaleString()}</button>`;
+function themeCard115(){ const own = S.themesOwned || [], locked = THEMES.filter(t => !themeFree(t[0])), b = S.sparks.balance || 0;
+  if (!locked.length) return '';
+  return `<div class="wc-th"><div class="wc-th-l"><b>🎨 Win a new look for Nuru</b><small>${locked.length} themes to unlock · ${WC_THEME_SPARKS.toLocaleString()} ✨ each, or buy one</small>
+    <div class="wc-th-bar"><i style="width:${Math.min(100, b / WC_THEME_SPARKS * 100)}%"></i></div><small>${b >= WC_THEME_SPARKS ? 'You have enough sparks for a theme! 🎉' : `You have ${b.toLocaleString()} ✨ · ${(WC_THEME_SPARKS - b).toLocaleString()} to go`}</small></div>
+    <button class="cta gold" data-act="wcThemes">See themes</button></div>`; }
+R.wc = (prev => () => { const c = wcCur(), {wd} = wcToday(); let h = prev();
+  h = h.replace(/<span class="wcd-i">([^<]*)<\/span>/g, (m, ic, off, all) => ic === '🔒' ? m : `<span class="wcd-i">${c.theme.icon}</span>`);
+  h = h.replace('<div class="wcds">', `<div class="wc-theme">${wcPic(c.theme.icon, wd >= 5)}<div><small>This week’s theme</small><b>${esc(c.theme.name)}</b></div></div><div class="wcds">`);
+  h = h.replace(/<button class="cta wcq-go" data-act="wcDash">/, m => themeCard115() + m);
+  if (!/data-act="wcDash"/.test(h)) h = h.replace('<div class="wcb" id="wcBoard">', themeCard115() + '<div class="wcb" id="wcBoard">');
+  if (wd > 5 && S.sparks.winners?.length) h = h.replace('<p>A new challenge starts on Monday. Here’s how everyone did.</p>', `<p>A new challenge starts on Monday. Here’s how everyone did.</p>`);
+  return h; })(R.wc);
+/* the weekend: last week's winners and the sparks they won */
+R.wc = (prev => () => { let h = prev(); const {wd} = wcToday(); if (wd <= 5) return h;
+  return h.replace('<div class="wct wct-end">', `<div class="wct wct-end">`).replace(/(<p>A new challenge starts on Monday\.[^<]*<\/p>)/, `$1<div class="wc-prizes">${[1, 2, 3, 4, 5].map(r => `<span>#${r} · ${[300, 200, 150, 100, 80][r - 1]} ✨</span>`).join('')}<span>#6–10 · 50 ✨</span><span>Everyone who played · 20 ✨</span></div>`); })(R.wc);
+A.sparksInfo = () => openSheet(`<div class="sheet-title">✨ Your sparks: ${(S.sparks.balance || 0).toLocaleString()}</div>
+  <p class="pl101-intro">Nuru means light, and sparks are its little lights. Collect them in the Weekly Challenge.</p>
+  <div class="sp-how"><div><b>While you play</b><span>1 ✨ for every 5 points (up to 11 a day)</span></div>
+  <div><b>When the week ends</b><span>#1 300 ✨ · #2 200 · #3 150 · #4 100 · #5 80 · #6–10 50 · everyone who played 20</span></div>
+  <div><b>Spend them</b><span>${WC_THEME_SPARKS.toLocaleString()} ✨ unlock a theme of your choice</span></div></div>
+  ${S.sparks.thisWeek ? `<p class="pay-note" style="text-align:left">This week so far: +${S.sparks.thisWeek} ✨ from playing.</p>` : ''}
+  <button class="cta" data-act="wcThemes">See themes</button>`);
+A.wcThemes = () => { const locked = THEMES.filter(t => !themeFree(t[0])), b = S.sparks.balance || 0;
+  openSheet(`<div class="sheet-title">🎨 Themes</div><p class="pl101-intro">Win one with ${WC_THEME_SPARKS.toLocaleString()} ✨ sparks, or buy it now. You have <b>${b.toLocaleString()} ✨</b>.</p>
+    <div class="wc-tl">${locked.map(t => `<div class="wc-ti"><span class="wc-tsw" style="background:linear-gradient(135deg,${t[2]},${t[3]})"></span><b>${esc(t[1])}</b>
+      <button class="outline-btn" data-act="spUnlock" data-k="${t[0]}" ${b < WC_THEME_SPARKS ? 'disabled' : ''}>${WC_THEME_SPARKS.toLocaleString()} ✨</button>
+      <button class="outline-btn" data-act="themePay" data-k="${t[0]}">Buy · ${loc$(CONFIG.THEME_USD)}</button></div>`).join('') || '<p>You have every theme! 🎉</p>'}</div>`); };
+A.spUnlock = async el => { const k = el.dataset.k, th = THEMES.find(t => t[0] === k); if ((S.sparks.balance || 0) < WC_THEME_SPARKS) return toast(`You need ${WC_THEME_SPARKS.toLocaleString()} ✨ sparks for a theme`);
+  if (!confirm(`Unlock ${th[1]} for ${WC_THEME_SPARKS.toLocaleString()} sparks?`)) return; el.disabled = true;
+  try { const r = await cfFetch('/wc/unlock', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({theme:k})}); const j = await r.json().catch(() => ({}));
+    if (!r.ok) { el.disabled = false; return toast(j.error === 'not_enough_sparks' ? 'Not enough sparks yet' : 'Could not unlock it. Try again'); }
+    S.sparks.balance = j.balance; if (!S.themesOwned.includes(k)) S.themesOwned.push(k); S.theme = k; save(); applyLook(); closeSheet(); repaint(); toast(`🎨 ${th[1]} is yours! Bought with sparks`);
+  } catch (e) { el.disabled = false; toast('No connection. Try again'); } };
+/* the theme shop in Settings also offers sparks */
+themeBuy = (prev => function(k){ prev(k); const b = S.sparks.balance || 0, btn = $('#gsheet [data-act="themePay"]');
+  btn?.insertAdjacentHTML('afterend', `<button class="outline-btn" style="align-self:center" data-act="spUnlock" data-k="${k}" ${b < WC_THEME_SPARKS ? 'disabled' : ''}>Unlock with ${WC_THEME_SPARKS.toLocaleString()} ✨ sparks (you have ${b.toLocaleString()})</button>`); })(themeBuy);
+/* finishing a day: show the sparks earned */
+A.wcA = (prev => function(el){ const d = P.wcDay, before = wcState().score[d]; prev.apply(this, arguments); const sc = wcState().score[d];
+  if (before == null && sc != null) setTimeout(() => toast(`+${Math.floor(sc / 5)} ✨ sparks · ${sc} points`), 2400); })(A.wcA);
+/* the right chapters for each theme (searched by words only when a chapter has no study passage) */
+const WC_REFS = {ark:'Genesis 6;Genesis 7;Genesis 8;Genesis 9;Hebrews 11;Matthew 24:37;1 Peter 3', creation:'Genesis 1;Genesis 2;Psalms 8;Psalms 104;John 1;Colossians 1',
+  joseph:'Genesis 37;Genesis 39;Genesis 41;Genesis 45:1;Genesis 50:15;Genesis 40', exodus:'Exodus 3;Exodus 12;Exodus 14;Exodus 16;Exodus 20;Exodus 17',
+  david:'1 Samuel 16;1 Samuel 17;1 Samuel 18;1 Samuel 24;Psalms 23;2 Samuel 7', daniel:'Daniel 1;Daniel 2;Daniel 3;Daniel 5;Daniel 6',
+  jonah:'Jonah 1;Jonah 2;Jonah 3;Jonah 4;Matthew 12', esther:'Esther 2;Esther 3;Esther 4;Esther 5;Esther 7;Esther 8', ruth:'Ruth 1;Ruth 2;Ruth 3;Ruth 4;Matthew 1',
+  elijah:'1 Kings 17;1 Kings 18;1 Kings 19;2 Kings 2;James 5', abraham:'Genesis 12;Genesis 15;Genesis 18;Genesis 21;Genesis 22;Hebrews 11',
+  birth:'Isaiah 9;Micah 5;Matthew 1;Matthew 2;Luke 1;Luke 2', easter:'Isaiah 53;Matthew 26;Matthew 27;John 19;John 20;Luke 24', new:'Isaiah 43;Lamentations 3;2 Corinthians 5;Revelation 21;Psalms 30',
+  shepherd:'Psalms 23;John 10;Ezekiel 34;Luke 15;1 Peter 5', miracles:'John 2;Mark 5;John 6;John 9;John 11;Mark 4', parables:'Matthew 13;Luke 10;Luke 15;Matthew 25;Luke 18',
+  cross:'Isaiah 53;Matthew 27;John 19;Hebrews 9;Romans 5', risen:'John 20;Luke 24;1 Corinthians 15;Matthew 28;Acts 2', spirit:'Acts 2;John 14;John 16;Romans 8;Galatians 5',
+  church:'Acts 2;Acts 4;Acts 9;Acts 10;Acts 15', paul:'Acts 9;Acts 13;Acts 16;Acts 17;Acts 27', kings:'2 Chronicles 20;2 Kings 18;2 Kings 22;2 Kings 23;2 Chronicles 14',
+  psalms:'Psalms 1;Psalms 23;Psalms 51;Psalms 103;Psalms 139', prayer:'Matthew 6;Luke 11;Luke 18;Philippians 4;James 5', peace:'Isaiah 9;John 14;Philippians 4;Romans 5;Matthew 5;Isaiah 2',
+  forgive:'Genesis 50:15;Psalms 32;Matthew 18:21;Luke 15;Colossians 3', courage:'Joshua 1;Deuteronomy 31;Psalms 27;Isaiah 41;2 Timothy 1', humble:'Philippians 2;John 13;James 4;Micah 6;Luke 14',
+  hope:'Romans 8;Lamentations 3;Romans 15;Hebrews 6;1 Peter 1', faith:'Hebrews 11;Mark 11;Romans 4;James 2;Matthew 17', love:'1 Corinthians 13;1 John 4;John 15;Romans 12;Luke 10',
+  wisdom:'Proverbs 1;Proverbs 2;Proverbs 3;James 1;1 Kings 3', grief:'John 11;Psalms 34;2 Corinthians 1;Revelation 21;Psalms 42', honest:'Proverbs 12;Ephesians 4;Exodus 20;Acts 5;Psalms 15',
+  family:'Ephesians 6;Ruth 1;Genesis 45;Proverbs 31;Colossians 3', money:'Proverbs 30;Matthew 6:19;Luke 12:13;Philippians 4;1 Timothy 6', anger:'James 1;Ephesians 4;Proverbs 15;Genesis 4;Matthew 5',
+  serve:'John 13;Mark 10;Philippians 2;Galatians 6;Matthew 25', thanks:'Psalms 100;Psalms 103;Luke 17;1 Thessalonians 5;Psalms 136', justice:'Micah 6;Amos 5;Isaiah 1;James 2;Luke 4',
+  work:'Genesis 2;Colossians 3;Proverbs 6;Exodus 20;2 Thessalonians 3', friend:'1 Samuel 18;Proverbs 17;John 15;Ruth 1;Job 2', words:'James 3;Proverbs 18;Matthew 12;Ephesians 4;Psalms 19',
+  patience:'Psalms 40;Isaiah 40;James 5;Psalms 27;Habakkuk 2', identity:'Genesis 1;Psalms 139;Ephesians 1;1 Peter 2;Galatians 3', obey:'Deuteronomy 6;1 Samuel 15;John 14;Jonah 1;Genesis 22',
+  generous:'Malachi 3;Mark 12:41;Luke 21:1;Acts 4:32;2 Corinthians 9', temptation:'Genesis 3;Matthew 4;James 1;1 Corinthians 10;Genesis 39', grace:'Ephesians 2;Romans 5;Titus 2;Luke 15;2 Corinthians 12',
+  light:'John 1;Matthew 5;John 8;Isaiah 60;1 John 1'};
+/* each study passage: its book and chapters */
+let WC_CH = null;
+const wcChapters = () => WC_CH ||= wcIndex().map(e => { const [d, n] = e.k.split('.').map(Number), r = (PLAN_DATA.days[d - 1] || [])[n]; if (!r) return null;
+  try { const a = osisParse(r[1]), b = osisParse(r[2]); return {k:e.k, book:a.book, c1:a.ch, c2:b.book === a.book ? b.ch : a.ch}; } catch (err) { return null; } }).filter(Boolean);
+const wcByRef = (ref, skip) => { const m = /^(.+?)\s+(\d+)(?::(\d+))?$/.exec(ref.trim()); if (!m) return null; const book = m[1].replace(/^Psalm$/, 'Psalms'), ch = +m[2], v = +m[3] || 0;
+  const vs = k => { const [d, n] = k.split('.').map(Number), r = (PLAN_DATA.days[d - 1] || [])[n]; try { const a = osisParse(r[1]), b = osisParse(r[2]); return [a.ch === ch ? a.v : 1, b.ch === ch ? b.v : 999]; } catch (e) { return [1, 999]; } };
+  const hit = wcChapters().filter(x => x.book === book && x.c1 <= ch && ch <= x.c2 && !skip.has(x.k) && (!v || (vs(x.k)[0] <= v && v <= vs(x.k)[1])))
+    .sort((a, b) => (a.c1 === ch ? 0 : 1) - (b.c1 === ch ? 0 : 1))[0]; return hit ? hit.k : null; };
+/* words: forgiving → forgiv, so "forgive", "forgiveness" and "forgiven" all match */
+const wcStem = w => w.replace(/(ings?|edly|ness|ful|ed|es|s|ly)$/, '').replace(/(.)\1$/, '$1').replace(/e$/, '') || w;
+const WC_SYN2 = {hurt:'enemies forgive wrong wounded', hurts:'enemies forgive wrong', killed:'violence blood mourn comfort justice', killing:'violence blood justice', murder:'violence blood justice',
+  war:'peace sword enemies nations', conflict:'peace quarrel enemies', university:'young youth', universities:'young youth', students:'young youth', student:'young youth', school:'young youth',
+  politics:'rulers nations justice', election:'rulers leaders justice', corruption:'justice bribe honest', hunger:'famine bread hunger', drought:'rain famine', flood:'flood waters',
+  sickness:'heal sick', disease:'heal sick plague', death:'death mourn comfort', fear:'fear afraid courage', anxiety:'anxious worry peace', worry:'anxious worry peace', lonely:'alone friend comfort'};
+wcWords = txt => { const raw = String(txt || '').toLowerCase().replace(/[’']s\b/g, '').split(/[^a-z]+/).filter(x => x.length > 2 && !WC_STOP.has(x));
+  const syn = raw.flatMap(x => (WC_SYN2[x] || WC_SYN[x] || '').split(' ').filter(Boolean));
+  return [...new Set([...raw.map(wcStem), ...syn.map(wcStem)])].filter(x => x.length > 2); };
+wcSearch = function(words, skip = new Set()){
+  const res = [];
+  for (const e of wcIndex()) { if (skip.has(e.k)) continue; let s = 0, hits = 0;
+    for (const w of words) { const re = new RegExp('\\b' + w); let h = 0; if (re.test(e.t)) h += 6; if (re.test(e.ref)) h += 5; if (re.test(e.th)) h += 4; if (re.test(e.sum)) h += 2; if (re.test(e.app)) h += 1; if (h) { hits++; s += h; } }
+    if (s) res.push([s + hits * 3, e.k]); }
+  return res.sort((a, b) => b[0] - a[0] || (+a[1].split('.')[0] - +b[1].split('.')[0]));
+};
+/* a theme suggested in words picks the closest library theme when it clearly is one */
+wcThemeOf = (prev => function(w, txt){ const t = prev(w, txt); if (!txt || t.id !== 'custom') return t;
+  const ws = wcWords(txt), best = WC_THEMES.map(x => [wcWords(x[1] + ' ' + x[3]).filter(k => ws.includes(k)).length, x]).sort((a, b) => b[0] - a[0])[0];
+  return best && best[0] >= 2 ? {id:best[1][0], name:txt.replace(/^\w/, c => c.toUpperCase()), icon:best[1][2], kw:best[1][3] + ' ' + txt, refsOf:best[1][0]} : t; })(wcThemeOf);
+/* seasons: Christmas week, New Year week, Holy Week (Monday before Easter) */
+WC_SEASON = d => { const y = d.getFullYear(), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate()), md = (mm, dd) => new Date(y, mm, dd);
+  const inWeek = day => day >= mon && day < new Date(mon.getTime() + 7 * 864e5);
+  if (inWeek(md(11, 25)) || inWeek(new Date(y - 0, 11, 25))) return {id:'birth', name:'The Birth of Jesus', icon:'⭐', kw:'born birth bethlehem manger shepherd angel star'};
+  if (inWeek(md(0, 1)) || inWeek(new Date(y + 1, 0, 1))) return {id:'new', name:'A New Beginning', icon:'🌅', kw:'new beginning renew morning'};
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - dd - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451);
+  const easter = new Date(y, Math.floor((h + l - 7 * mm + 114) / 31) - 1, (h + l - 7 * mm + 114) % 31 + 1);
+  if (inWeek(new Date(easter.getTime() - 2 * 864e5))) return {id:'easter', name:'The Cross and the Empty Tomb', icon:'✝️', kw:'cross crucified tomb risen resurrection'};
+  return null; };
+/* the five passages: the theme's own chapters first, then the best matches by words */
+const _wcBuild115 = wcBuild;
+wcBuild = function(w){
+  const plan = S.wcPlans[w]?.plan || {}, th = wcThemeOf(w, plan.theme), refs = (WC_REFS[th.refsOf || th.id] || '').split(';').filter(Boolean), cycle = Math.floor(w / WC_THEMES.length);
+  const used = new Set(), picks = [], order = refs.length > 5 ? [...refs.slice(cycle % refs.length), ...refs.slice(0, cycle % refs.length)] : refs;
+  const at = {}; for (const r of order) { if (picks.length >= 5) break; const k = wcByRef(r, used); if (k) { used.add(k); picks.push(k); at[k] = refs.indexOf(r); } }
+  picks.sort((a, b) => at[a] - at[b]);                                       // the story in its own order
+  for (const [, k] of wcSearch(wcWords(th.kw), used)) { if (picks.length >= 5) break; if (picks.some(p => refOfKey58(p) === refOfKey58(k))) continue; used.add(k); picks.push(k); }
+  for (let i = 0; picks.length < 5 && i < 200; i++) { const k = `${(w * 211 + i) % 1095 + 1}.${w % 3}`; if ((TRIVIA[k] || []).length >= 2 && PLAN_DATA.ins[k]?.t && !used.has(k)) { used.add(k); picks.push(k); } }
+  if (!refs.length) picks.sort((a, b) => +a.split('.')[0] - +b.split('.')[0]);
+  const days = [];
+  for (let i = 0; i < 5; i++) { const dp = plan.days?.[i + 1];
+    if (dp?.mode === 'create') { days.push({k:'c' + (i + 1), ref:dp.ref || '', topic:dp.title, sum:dp.story || '', x:{}, custom:true, icon:th.icon, qs:dp.qs.map(q => ['c', q.a, q.o, q.q])}); continue; }
+    if (dp?.mode === 'suggest') { const hit = wcSearch(wcWords(dp.text), used)[0]; if (hit) { used.add(hit[1]); days.push({...wcDayOf(hit[1], th.icon), suggested:dp.text}); continue; } }
+    days.push(wcDayOf(picks[i], th.icon)); }
+  return {w, theme:th, days, title:th.name};
+};
+/* ---------- owners and admins: plan the weekly challenge ---------- */
+addScreens('wcadmin');
+R.studio = (prev => function(){ const h = prev.apply(this, arguments); if (!CF() || !isAdmin()) return h;
+  return h.replace('<button class="card pb83-admin" data-act="audit86">', `<button class="card pb83-admin" data-act="wcAdmin"><span class="pb83-mp" style="background:#5B3FD0">🏆</span><span><b>Weekly challenge</b><small>Choose a theme or write the days</small></span></button><button class="card pb83-admin" data-act="audit86">`); })(R.studio);
+A.wcAdmin = () => { P.wca = P.wca ?? wcToday().week; go('wcadmin'); wcPlanFetch(P.wca); };
+const wcaPlan = () => (S.wcPlans[P.wca] ||= {plan:{days:{}}}).plan || (S.wcPlans[P.wca].plan = {days:{}});
+const wcaOpen = (w, d) => { const {week, wd} = wcToday(); return w > week || (w === week && d > Math.min(5, wd)); };   // days that have started can't change
+R.wcadmin = () => {
+  const {week, wd} = wcToday(), w = P.wca ?? week, plan = S.wcPlans[w]?.plan || {days:{}}, c = wcBuild(w), mon = wcMonday(w), f = d => d.toLocaleDateString([], {day:'numeric', month:'short'});
+  const weeks = [0, 1, 2, 3].map(i => `<button class="ak86-chip${w === week + i ? ' on' : ''}" data-act="wcaWeek" data-w="${week + i}">${i === 0 ? 'This week' : i === 1 ? 'Next week' : f(wcMonday(week + i))}</button>`).join('');
+  const themeOpen = w > week;
+  return subHead('Weekly challenge', 'Owners and admins') + `<div class="body">
+    <div class="ak86-chips" style="margin-bottom:12px">${weeks}</div>
+    <div class="wca-card"><div class="wca-h"><span style="font-size:28px">${c.theme.icon}</span><div><small>${f(mon)} – ${f(new Date(mon.getTime() + 4 * 864e5))} · theme</small><b>${esc(c.theme.name)}</b><small>${plan.theme ? 'Suggested by an admin' : 'Chosen automatically'}</small></div></div>
+      ${themeOpen ? `<label class="field-label" for="wcaTheme">Suggest a theme for the week</label>
+      <div class="wca-row"><input id="wcaTheme" class="field-input" maxlength="120" placeholder="e.g. Peace, or: students being hurt at universities" value="${esc(plan.theme || '')}"><button class="cta" style="width:auto;padding:0 16px" data-act="wcaThemeSave">Save</button></div>
+      <p class="wca-tip">Nuru builds the five days from Bible passages about it. Leave it empty for automatic.</p>` : '<p class="wca-tip">This week has started, so its theme stays as it is. Plan next week instead.</p>'}</div>
+    ${c.days.map((d, i) => { const n = i + 1, dp = plan.days?.[n], open = wcaOpen(w, n), mode = dp?.mode || 'auto';
+      return `<div class="wca-day"><div class="wca-dh"><b>${WC_DAYS[i]}</b><span class="wca-m ${mode}">${mode === 'create' ? '✍️ Written' : mode === 'suggest' ? '💡 Suggested' : '⚙️ Automatic'}</span></div>
+        <div class="wca-dt">${esc(d.topic)}<small>${esc(d.ref)}${dp?.mode === 'suggest' ? ' · from “' + esc(dp.text) + '”' : ''} · ${d.qs.length} questions</small></div>
+        ${open ? `<button class="outline-btn" data-act="wcaEdit" data-d="${n}">Change</button>` : '<small class="wca-lock">Started · can’t change</small>'}</div>`; }).join('')}
+    <p class="wca-tip">Everyone sees the same week. Changes reach phones within a few minutes.</p></div>`;
+};
+A.wcaWeek = el => { P.wca = num(el, 'w'); paint('wcadmin', false); wcPlanFetch(P.wca); };
+async function wcaSave(plan, okMsg){ try { const r = await cfFetch('/wc/plan', {method:'PUT', headers:{'content-type':'application/json'}, body:JSON.stringify({week:P.wca, plan})}); const j = await r.json().catch(() => ({}));
+  if (!r.ok) return toast(j.error === 'day_started' || j.error === 'week_started' ? 'That day has already started, so it can’t change' : /^day_\d_incomplete$/.test(j.error || '') ? 'Give the day a title and at least 2 complete questions' : j.error === 'not_admin' ? 'Unlock the Admin Studio first' : 'Could not save. Try again'), false;
+  S.wcPlans[P.wca] = {plan:j.plan, updated:Date.now()}; save(); wcCur.sig = ''; paint('wcadmin', false); toast(okMsg); return true; } catch (e) { toast('No connection. Try again'); return false; } }
+A.wcaThemeSave = () => { const p = JSON.parse(JSON.stringify(S.wcPlans[P.wca]?.plan || {days:{}})); const t = ($('#wcaTheme')?.value || '').trim(); if (t) p.theme = t; else delete p.theme;
+  wcaSave(p, t ? `Theme saved: ${t}` : 'Back to an automatic theme'); };
+A.wcaEdit = el => { const n = num(el, 'd'), dp = S.wcPlans[P.wca]?.plan?.days?.[n] || {}, mode = dp.mode || 'auto'; P.wcaD = n;
+  const qs = (dp.qs || []).concat(Array(Math.max(0, 3 - (dp.qs || []).length)).fill(null)).slice(0, 5);
+  const qRow = (q, i) => `<div class="wca-q" data-i="${i}"><input class="field-input wca-qq" maxlength="300" placeholder="Question ${i + 1}" value="${esc(q?.q || '')}">
+    ${[0, 1, 2, 3].map(j => `<label class="wca-o"><input type="radio" name="wcaA${i}" value="${j}" ${(q?.a ?? 0) === j ? 'checked' : ''} aria-label="Correct answer ${'ABCD'[j]}"><input class="field-input" maxlength="160" placeholder="Answer ${'ABCD'[j]}${j === 0 ? ' (tick the right one)' : ''}" value="${esc(q?.o?.[j] || '')}"></label>`).join('')}</div>`;
+  openSheet(`<div class="sheet-title">${WC_DAYS[n - 1]}</div>
+    <div class="seg wca-seg">${[['auto', '⚙️ Automatic'], ['suggest', '💡 Suggest'], ['create', '✍️ Write it']].map(([k, t]) => `<button class="${mode === k ? 'on' : ''}" data-act="wcaMode" data-m="${k}">${t}</button>`).join('')}</div>
+    <div class="wca-pane" data-m="auto" ${mode === 'auto' ? '' : 'hidden'}><p class="wca-tip">Nuru picks a passage that fits the week’s theme, with its questions.</p></div>
+    <div class="wca-pane" data-m="suggest" ${mode === 'suggest' ? '' : 'hidden'}><label class="field-label">Subtopic for this day</label><input id="wcaSug" class="field-input" maxlength="120" placeholder="e.g. Forgiving those who hurt us" value="${esc(dp.mode === 'suggest' ? dp.text : '')}">
+      <p class="wca-tip">Nuru finds a matching passage and writes the questions from it.</p></div>
+    <div class="wca-pane" data-m="create" ${mode === 'create' ? '' : 'hidden'}>
+      <label class="field-label">Title</label><input id="wcaT" class="field-input" maxlength="100" placeholder="e.g. Peace when the world is at war" value="${esc(dp.title || '')}">
+      <label class="field-label">Bible reference</label><input id="wcaR" class="field-input" maxlength="60" placeholder="e.g. John 14" value="${esc(dp.ref || '')}">
+      <label class="field-label">The short story</label><textarea id="wcaS" class="field-input" rows="4" maxlength="1500" placeholder="A few sentences people read before the questions">${esc(dp.story || '')}</textarea>
+      <label class="field-label">Questions (2 to 5, four answers each; tick the right answer)</label><div id="wcaQs">${qs.map(qRow).join('')}</div>
+      ${qs.length < 5 ? '<button class="outline-btn" data-act="wcaQAdd">+ Add a question</button>' : ''}</div>
+    <button class="cta" data-act="wcaDaySave" style="margin-top:12px">Save ${WC_DAYS[n - 1]}</button>`);
+  P.wcaQrow = qRow; };
+A.wcaMode = el => { $$('#gsheet .wca-seg button').forEach(b => b.classList.toggle('on', b === el)); $$('#gsheet .wca-pane').forEach(p => p.hidden = p.dataset.m !== el.dataset.m); };
+A.wcaQAdd = el => { const box = $('#wcaQs'), n = box.children.length; if (n >= 5) return; box.insertAdjacentHTML('beforeend', P.wcaQrow(null, n)); if (n + 1 >= 5) el.remove(); };
+A.wcaDaySave = async () => { const n = P.wcaD, mode = $('#gsheet .wca-seg .on')?.dataset.m || 'auto', p = JSON.parse(JSON.stringify(S.wcPlans[P.wca]?.plan || {days:{}})); p.days ||= {};
+  if (mode === 'auto') delete p.days[n];
+  else if (mode === 'suggest') { const t = ($('#wcaSug')?.value || '').trim(); if (!t) return toast('Write the subtopic'); if (!wcSearch(wcWords(t)).length) return toast('No Bible passage matches that. Try other words'); p.days[n] = {mode:'suggest', text:t}; }
+  else { const qs = $$('#wcaQs .wca-q').map((r, i) => ({q:r.querySelector('.wca-qq').value.trim(), o:$$('.wca-o input.field-input', r).map(x => x.value.trim()), a:+(r.querySelector(`input[name="wcaA${i}"]:checked`)?.value || 0)}))
+      .filter(q => q.q || q.o.some(Boolean));
+    if (!($('#wcaT')?.value || '').trim()) return toast('Give the day a title');
+    if (qs.length < 2) return toast('Write at least 2 questions');
+    const bad = qs.findIndex(q => !q.q || q.o.some(o => !o)); if (bad >= 0) return toast(`Question ${bad + 1}: fill in the question and all four answers`);
+    p.days[n] = {mode:'create', title:$('#wcaT').value.trim(), ref:$('#wcaR').value.trim(), story:$('#wcaS').value.trim(), qs}; }
+  if (await wcaSave(p, `${WC_DAYS[n - 1]} saved`)) closeSheet(); };
 /* ---------- boot ---------- */
 
 applyLook();

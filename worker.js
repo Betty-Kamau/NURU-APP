@@ -100,7 +100,10 @@ async function schema(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_ev (endpoint TEXT, rid TEXT, user_id TEXT, at INTEGER, sent INTEGER DEFAULT 0, PRIMARY KEY (endpoint, rid))`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_jr (endpoint TEXT PRIMARY KEY, user_id TEXT, at TEXT, tz TEXT, done_day TEXT, sent_day TEXT)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_scores (week INTEGER, user_id TEXT, day INTEGER, score INTEGER, correct INTEGER, total INTEGER, at INTEGER, PRIMARY KEY (week, user_id, day))`),
-    env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_wc (endpoint TEXT PRIMARY KEY, user_id TEXT, at TEXT, tz TEXT, sent_day TEXT)`)
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_wc (endpoint TEXT PRIMARY KEY, user_id TEXT, at TEXT, tz TEXT, sent_day TEXT)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_plan (week INTEGER PRIMARY KEY, data TEXT, by TEXT, updated INTEGER)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_awards (week INTEGER, user_id TEXT, rank INTEGER, sparks INTEGER, PRIMARY KEY (week, user_id))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_spend (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, item TEXT, sparks INTEGER, at INTEGER)`)
   ]);
   for (const c of ['pw TEXT', 'verified INTEGER', 'handle_set INTEGER', 'handle_changed INTEGER', 'deleted_at INTEGER']) { try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${c}`).run(); } catch (e) {} }   // email + password accounts
   await env.DB.prepare(`UPDATE users SET verified = 1 WHERE verified IS NULL AND pw IS NULL`).run();   // accounts made with Google or an email code
@@ -838,6 +841,7 @@ async function pushDue(env) {
     try { await pushSend(env, r.endpoint); } catch (e) {}
   }
   await env.DB.prepare(`DELETE FROM push_ev WHERE at < ?`).bind(t - 14 * 864e5).run();
+  try { await wcAwardWeek(env, wcWeek(t) - 1); } catch (e) {}
   /* weekly challenge: Monday to Friday, for people who have started this week's challenge and have not played today */
   { const wk = wcWeek(t);
     for (const j of (await env.DB.prepare(`SELECT p.endpoint, p.user_id, p.at, p.tz, p.sent_day FROM push_wc p WHERE EXISTS (SELECT 1 FROM wc_scores s WHERE s.week = ? AND s.user_id = p.user_id)`).bind(wk).all()).results) {
@@ -883,11 +887,40 @@ async function wcBoard(env, week, me, upto = 5, all = false) {   // all: owners 
   const players = (await env.DB.prepare(`SELECT COUNT(DISTINCT user_id) AS n FROM wc_scores WHERE week = ? AND day <= ?`).bind(week, upto).first())?.n || 0;
   return {week, upto, top, mine, players, all:!!all, max:5 * WC_DAYMAX};
 }
+
+/* ---------- Sparks: the weekly challenge rewards ----------
+   1 spark for every 5 points while playing; when a week ends, sparks by final place (everyone who played gets some).
+   A theme costs 1,000 sparks. The count lives here on the server, so it cannot be changed on a phone. */
+const WC_AWARD = rank => rank === 1 ? 300 : rank === 2 ? 200 : rank === 3 ? 150 : rank === 4 ? 100 : rank === 5 ? 80 : rank <= 10 ? 50 : 20, WC_THEME_SPARKS = 1000;
+async function wcAwardWeek(env, week) {
+  if (week < 0 || now() < WC_EPOCH + (week + 1) * 6048e5 + 14 * 36e5) return;      // after the week, and after Monday's grace hours for late time zones
+  if (await env.DB.prepare(`SELECT 1 FROM kv WHERE k = ?`).bind('wcaw:' + week).first()) return;
+  const rows = (await env.DB.prepare(`SELECT user_id, SUM(score) AS t, MAX(at) AS l FROM wc_scores WHERE week = ? GROUP BY user_id ORDER BY t DESC, l ASC`).bind(week).all()).results;
+  const q = rows.map((r, i) => env.DB.prepare(`INSERT OR IGNORE INTO wc_awards (week, user_id, rank, sparks) VALUES (?, ?, ?, ?)`).bind(week, r.user_id, i + 1, WC_AWARD(i + 1)));
+  q.push(env.DB.prepare(`INSERT OR IGNORE INTO kv (k, v) VALUES (?, ?)`).bind('wcaw:' + week, String(rows.length)));
+  for (let i = 0; i < q.length; i += 50) await env.DB.batch(q.slice(i, i + 50));
+}
+async function wcSparks(env, uid) {
+  const a = await env.DB.prepare(`SELECT COALESCE(SUM(score / 5), 0) AS n FROM wc_scores WHERE user_id = ?`).bind(uid).first();
+  const b = await env.DB.prepare(`SELECT COALESCE(SUM(sparks), 0) AS n FROM wc_awards WHERE user_id = ?`).bind(uid).first();
+  const c = await env.DB.prepare(`SELECT COALESCE(SUM(sparks), 0) AS n FROM wc_spend WHERE user_id = ?`).bind(uid).first();
+  return (a?.n || 0) + (b?.n || 0) - (c?.n || 0);
+}
+const wcPlanOk = d => { if (!d || typeof d !== 'object') return null; const out = {};
+  if (typeof d.theme === 'string' && d.theme.trim()) out.theme = d.theme.trim().slice(0, 120);
+  out.days = {};
+  for (const k of ['1', '2', '3', '4', '5']) { const x = d.days?.[k]; if (!x || !['suggest', 'create'].includes(x.mode)) continue;
+    if (x.mode === 'suggest') { if (String(x.text || '').trim()) out.days[k] = {mode:'suggest', text:String(x.text).trim().slice(0, 120)}; continue; }
+    const qs = (Array.isArray(x.qs) ? x.qs : []).slice(0, 5).map(q => ({q:String(q?.q || '').slice(0, 300), o:(Array.isArray(q?.o) ? q.o : []).slice(0, 4).map(o => String(o || '').slice(0, 160)), a:Math.max(0, Math.min(3, +q?.a || 0))}))
+      .filter(q => q.q.trim() && q.o.length >= 2 && q.o.every(o => o.trim()) && q.a < q.o.length);
+    if (!String(x.title || '').trim() || qs.length < 2) fail(400, 'day_' + k + '_incomplete');
+    out.days[k] = {mode:'create', title:String(x.title).trim().slice(0, 100), ref:String(x.ref || '').trim().slice(0, 60), story:String(x.story || '').trim().slice(0, 1500), qs}; }
+  return out; };
 /* ---------- routes ---------- */
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'108', build:133, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'109', build:134, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
@@ -1151,6 +1184,33 @@ async function route(req, env, url, ctx) {
     return json({ok:true});
   }
   if (m === 'GET' && p === '/wc/board') { const w = url.searchParams.has('week') ? +url.searchParams.get('week') : wcWeek(now()); return json(await wcBoard(env, w, u.id, url.searchParams.get('upto'), u.admin && url.searchParams.get('all') === '1')); }
+  if (m === 'GET' && p === '/wc/plan') { const w = +url.searchParams.get('week'); const r = await env.DB.prepare(`SELECT data, updated FROM wc_plan WHERE week = ?`).bind(w).first(); return json({week:w, plan:r ? JSON.parse(r.data) : null, updated:r?.updated || 0}); }
+  if (m === 'PUT' && p === '/wc/plan') {                                // owners and admins plan a week
+    if (!u.admin) fail(403, 'not_admin');
+    const b = await body(req, 60000), w = +b.week, cur = wcWeek(now()), utcDay = new Date(now()).getUTCDay() || 7, plan = wcPlanOk(b.plan || {});
+    if (!(w >= cur && w <= cur + 8)) fail(400, 'week_not_open');
+    const old = await env.DB.prepare(`SELECT data FROM wc_plan WHERE week = ?`).bind(w).first(), was = old ? JSON.parse(old.data) : {days:{}};
+    if (w === cur) { for (const k of ['1', '2', '3', '4', '5']) if (+k <= Math.min(5, utcDay + 1) && JSON.stringify(plan.days[k] || null) !== JSON.stringify(was.days?.[k] || null)) fail(400, 'day_started');
+      if ((plan.theme || '') !== (was.theme || '')) fail(400, 'week_started'); }
+    await env.DB.prepare(`INSERT OR REPLACE INTO wc_plan (week, data, by, updated) VALUES (?, ?, ?, ?)`).bind(w, JSON.stringify(plan), u.id, now()).run();
+    try { await audit(env, u.email, 'weekly_challenge_planned', 'week ' + w, plan.theme ? 'theme: ' + plan.theme : Object.keys(plan.days).length + ' day(s) set'); } catch (e) {}
+    return json({ok:true, week:w, plan});
+  }
+  if (m === 'GET' && p === '/wc/sparks') {
+    const cur = wcWeek(now()); for (const w of [cur - 1, cur - 2]) await wcAwardWeek(env, w);
+    const last = await env.DB.prepare(`SELECT week, rank, sparks FROM wc_awards WHERE user_id = ? ORDER BY week DESC LIMIT 1`).bind(u.id).first();
+    const week = await env.DB.prepare(`SELECT COALESCE(SUM(score / 5), 0) AS n FROM wc_scores WHERE user_id = ? AND week = ?`).bind(u.id, cur).first();
+    const winners = (await env.DB.prepare(`SELECT a.rank, a.sparks, u.name FROM wc_awards a JOIN users u ON u.id = a.user_id WHERE a.week = ? AND a.rank <= 3 ORDER BY a.rank`).bind(cur - 1).all()).results;
+    return json({balance:await wcSparks(env, u.id), thisWeek:week?.n || 0, last:last || null, winners, themeCost:WC_THEME_SPARKS});
+  }
+  if (m === 'POST' && p === '/wc/unlock') {                             // a theme for 1,000 sparks
+    const b = await body(req, 1000), item = String(b.theme || '').replace(/[^\w-]/g, '').slice(0, 40); if (!item) fail(400, 'bad_theme');
+    await limit(env, 'wcu:' + u.id, 20, 36e5);
+    if (await env.DB.prepare(`SELECT 1 FROM wc_spend WHERE user_id = ? AND item = ?`).bind(u.id, 'theme:' + item).first()) return json({ok:true, already:true, balance:await wcSparks(env, u.id)});
+    const bal = await wcSparks(env, u.id); if (bal < WC_THEME_SPARKS) fail(400, 'not_enough_sparks');
+    await env.DB.prepare(`INSERT INTO wc_spend (user_id, item, sparks, at) VALUES (?, ?, ?, ?)`).bind(u.id, 'theme:' + item, WC_THEME_SPARKS, now()).run();
+    return json({ok:true, balance:bal - WC_THEME_SPARKS});
+  }
   if (m === 'POST' && p === '/wc/score') {                               // a day of the weekly challenge, once
     await limit(env, 'wc:' + u.id, 60, 36e5);
     const b = await body(req, 2000), week = +b.week, day = +b.day, total = +b.total, correct = +b.correct, cur = wcWeek(now());
