@@ -3490,6 +3490,27 @@ html.ed108-open,html.ed108-open body{overflow:hidden}
 .wca-q .field-input{margin:0 0 6px}
 .wca-o{display:flex;align-items:center;gap:8px}
 .wca-o input[type=radio]{width:20px;height:20px;accent-color:var(--violet,#5B3FD0);flex:0 0 20px}
+/* v116: the lion rolls the Weekly challenge paper out and back; the topic sits on top */
+.wcdock.wcr{--w:158px;right:14px;bottom:14px}
+.wcr-btn{pointer-events:none;position:relative;display:block;width:calc(var(--w) + 56px);height:56px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.wcr-paper{pointer-events:auto;position:absolute;left:28px;top:6px;width:var(--w);height:44px;padding:0 14px 0 36px;display:flex;align-items:center;background:var(--gold,#E7B53C);color:#1b1400;white-space:nowrap;border-radius:0 22px 22px 0;box-shadow:0 6px 16px rgba(0,0,0,.18);clip-path:inset(0 0 0 var(--w))}
+.wcr-paper b{font-size:13.5px;font-weight:800}
+.wcr-btn.done .wcr-paper{background:#e9f6ec;color:#1b6e2f}
+.wcr-tag{position:absolute;right:0;bottom:calc(100% + 6px);max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis;background:var(--violet-deep,#1B0F4D);color:#fff;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2);opacity:0;transform:translateY(6px)}
+.wcr-tag::after{content:"";position:absolute;right:22px;top:100%;border:5px solid transparent;border-top-color:var(--violet-deep,#1B0F4D)}
+.wcr-btn .fab.wcf{pointer-events:auto;position:absolute;top:0;left:var(--w);display:flex;align-items:center;justify-content:center;z-index:2}
+@keyframes wcrIcon{0%,4%{transform:translateX(0) rotate(0)}14%,74%{transform:translateX(calc(-1 * var(--w))) rotate(-360deg)}84%,100%{transform:translateX(0) rotate(0)}}
+@keyframes wcrPaper{0%,4%{clip-path:inset(0 0 0 var(--w))}14%,74%{clip-path:inset(0 0 0 0)}84%,100%{clip-path:inset(0 0 0 var(--w))}}
+@keyframes wcrTag{0%,16%{opacity:0;transform:translateY(6px)}21%,68%{opacity:1;transform:none}73%,100%{opacity:0;transform:translateY(6px)}}
+.wcr-btn .fab.wcf{animation:wcrIcon 6.5s cubic-bezier(.35,.6,.3,1) infinite}
+.wcr-btn .wcr-paper{animation:wcrPaper 6.5s cubic-bezier(.35,.6,.3,1) infinite}
+.wcr-btn .wcr-tag{animation:wcrTag 6.5s ease infinite}
+.wcr-btn:active .fab.wcf{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){.wcr-btn .fab.wcf,.wcr-btn .wcr-paper,.wcr-btn .wcr-tag{animation:none}.wcr-btn .fab.wcf{transform:translateX(calc(-1 * var(--w)))}.wcr-btn .wcr-paper{clip-path:none}.wcr-btn .wcr-tag{opacity:1;transform:none}}
+/* v116: correct answers under "View the dashboard" */
+.wc-ansbtn{display:block;width:100%;margin:10px 0 0}
+.wc-ans{margin-top:12px}
+.wc-ans .tq58-o{cursor:default}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15556,7 +15577,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 136;
+const NURU_BUILD = 137;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -18186,6 +18207,32 @@ A.wcaDaySave = async () => { const n = P.wcaD, mode = $('#gsheet .wca-seg .on')?
     const bad = qs.findIndex(q => !q.q || q.o.some(o => !o)); if (bad >= 0) return toast(`Question ${bad + 1}: fill in the question and all four answers`);
     p.days[n] = {mode:'create', title:$('#wcaT').value.trim(), ref:$('#wcaR').value.trim(), story:$('#wcaS').value.trim(), qs}; }
   if (await wcaSave(p, `${WC_DAYS[n - 1]} saved`)) closeSheet(); };
+/* ---------- v116: the lion rolls the challenge paper; view correct answers ---------- */
+wcFab = (prev => () => { const h = prev(); if (!h) return h;
+  const {wd} = wcToday(), c = wcCur(), done = /wcf-pill done/.test(h);
+  const icon = (h.match(/<span class="wcf-ic">([\s\S]*?)<\/span>(?=<span class="wcf-d">|<\/span><\/button>)/) || [])[1] || '🏆';
+  const aria = (h.match(/aria-label="([^"]*)"/) || [])[1] || 'Weekly challenge';
+  const topic = wd > 5 ? 'See the results' : (c.days[Math.min(wd, 5) - 1]?.topic || c.theme?.name || '');      // today's topic
+  return `<div class="wcdock wcr"><button class="wcr-btn ${done ? 'done' : ''}" data-act="wcOpen" aria-label="${aria}">${topic ? `<span class="wcr-tag">${esc(topic)}</span>` : ''}<span class="wcr-paper"><b>Weekly challenge</b></span><span class="fab wcf ${done ? 'done' : ''}" aria-hidden="true"><span class="wcf-ic">${icon}</span>${done ? '<span class="wcf-d">✓</span>' : ''}</span></button></div>`; })(wcFab);
+/* keep the day's picks (4 small numbers) so the correct answers can be shown; they go with the week */
+A.wcA = (prev => function(el){ const st = wcState(), d = P.wcDay, before = st.score[d], picks = (st.a[d] || []).slice();
+  picks[num(el, 'q')] ??= num(el, 'o'); prev.apply(this, arguments);
+  if (before == null && wcState().score[d] != null) { const s2 = wcState(); (s2.pk ||= {})[d] = picks; save(); } })(A.wcA);
+function wcAnsHTML(sel){ const t = wcCur().days[sel - 1]; if (!t) return ''; const pk = wcState().pk?.[sel] || [], p = {ref:t.ref};
+  return `<div class="wc-ans" id="wcAns">${t.qs.map((q, i) => { const pr = trivPrompt58(q, p, t.x), picked = pk[i], known = picked != null;
+    return `<div class="tq58 ${known ? (picked === q[1] ? 'ok' : 'no') : 'ok'}"><div class="tq58-k"><span>Question ${i + 1} of ${t.qs.length}</span><span>${esc(pr.k)}</span></div>
+      <div class="tq58-q">${esc(pr.q)}</div>${pr.v ? `<div class="tq58-v">“${pr.v}”<small>${esc(pr.ref || '')}</small></div>` : ''}
+      <div class="tq58-os ${q[0] === 's' ? 'long' : ''}">${q[2].map((o, j) => { const cls = j === q[1] ? 'right' : known && j === picked ? 'wrong' : 'dim';
+        return `<button class="tq58-o ${cls}" disabled><span class="tq58-l">${'ABCD'[j]}</span><span class="tq58-t">${esc(optText58(q, o))}</span>${j === q[1] ? '<span class="tq58-m">✓</span>' : known && j === picked ? '<span class="tq58-m">✕</span>' : ''}</button>`; }).join('')}</div>
+      <div class="tq58-x">${known ? `<b>${picked === q[1] ? 'You got it right.' : 'Your answer was wrong.'}</b> ` : ''}${trivExplain58(q, p, t.x, known ? picked : q[1])}</div></div>`; }).join('')}</div>`; }
+R.wc = (prev => () => { let h = prev(); const st = wcState(), {wd} = wcToday(), sel = Math.min(P.wcDay || Math.min(wd, 5), 5);
+  if (wd > 5 || st.score[sel] == null) return h;
+  const open = P.wcAnsOpen === sel, dash = '<button class="cta wcq-go" data-act="wcDash">🏆 View the dashboard</button>';
+  return h.replace(dash, `${dash}<button class="outline-btn wc-ansbtn" data-act="wcAns">${open ? 'Hide the correct answers' : '✅ View the correct answers'}</button>${open ? wcAnsHTML(sel) : ''}`); })(R.wc);
+A.wcAns = () => { const d = P.wcDay || Math.min(wcToday().wd, 5); P.wcAnsOpen = P.wcAnsOpen === d ? 0 : d;
+  const y = $('.screen.active .body')?.scrollTop; paint('wc', false); const b = $('.screen.active .body'); if (b && y != null) b.scrollTop = y;
+  if (P.wcAnsOpen) setTimeout(() => $('#wcAns')?.scrollIntoView({block:'start', behavior:'smooth'}), 60); };
+
 /* ---------- boot ---------- */
 
 applyLook();
