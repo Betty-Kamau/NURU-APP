@@ -3375,7 +3375,13 @@ html.ed108-open,html.ed108-open body{overflow:hidden}
 .tagpill.ts112{background:rgba(91,63,208,.1);color:var(--violet,#5B3FD0);border:1px solid rgba(91,63,208,.3)}
 /* v114: weekly challenge */
 .wcdock{position:absolute;right:14px;bottom:14px;z-index:30;pointer-events:none}
-.wcdock .fab{pointer-events:auto;position:relative}
+.wcdock .fab{position:relative}
+.wcf-pill{pointer-events:auto;display:flex;align-items:center;gap:0;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.wcf-lab{display:flex;flex-direction:column;align-items:flex-end;margin-right:-14px;padding:7px 24px 7px 14px;border-radius:999px 0 0 999px;background:var(--gold,#E7B53C);color:#1b1400;box-shadow:0 6px 16px rgba(0,0,0,.18);line-height:1.15;white-space:nowrap}
+.wcf-lab b{font-size:13px;font-weight:800}
+.wcf-lab small{font-size:11px;font-weight:600;opacity:.8}
+.wcf-pill.done .wcf-lab{background:#e9f6ec;color:#1b6e2f}
+.wcf-pill:active .fab{transform:scale(.96)}
 .fab.wcf::before,.fab.wcf::after{display:none}
 .fab.wcf{background:linear-gradient(145deg,var(--violet-deep,#1B0F4D),var(--violet,#5B3FD0));border:2px solid var(--gold,#E7B53C)}
 .wcf-ic{font-size:27px;line-height:1;color:#fff}
@@ -3426,6 +3432,17 @@ html.ed108-open,html.ed108-open body{overflow:hidden}
 .wcb-empty{color:var(--muted);text-align:center;font-size:13.5px;margin:10px 0}
 .wcb-you{text-align:center;font-size:13.5px;margin-top:8px}
 .wcb-note{font-size:11.5px;color:var(--muted);text-align:center;margin:8px 0 0}
+.wcb-all{width:100%;margin-top:10px;font-size:13px}
+.wcb-flash{box-shadow:0 0 0 3px rgba(231,181,60,.7);transition:box-shadow .3s}
+.wcb-key{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
+.wcb-key span{display:inline-flex;align-items:center;gap:4px}
+.wcb-key i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.wcb-key i.d1{background:#7c5cf0}.wcb-key i.d2{background:#5B3FD0}.wcb-key i.d3{background:#c9a227}.wcb-key i.d4{background:#E7B53C}.wcb-key i.d5{background:#2ea043}
+.wct-done{text-align:left}
+.wct-score{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px}
+.wct-score b{font-size:34px;color:var(--violet,#5B3FD0);line-height:1}
+.wct-score span{color:var(--muted);font-weight:600}
+.wcd.done small{white-space:nowrap}
 .wc-rem{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--card,#fff)}
 </style>
 </head>
@@ -15493,7 +15510,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 129;
+const NURU_BUILD = 133;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -17711,34 +17728,48 @@ S.wcRem ??= {on:false, at:'08:00', auto:false};
 /* ---------- the floating button on Home ---------- */
 const wcFab = () => { if (!S.auth) return ''; const {wd} = wcToday(), c = wcCur(), st = wcState(), weekend = wd > 5, t = c.days[Math.min(wd, 5) - 1];
   const done = !weekend && st.score[wd] != null, icon = weekend ? '🏆' : t?.icon || '🏆';
-  return `<div class="wcdock"><button class="fab wcf ${done ? 'done' : ''}" data-act="wcOpen" aria-label="${weekend ? 'Weekly challenge results' : `Weekly challenge, day ${wd}: ${esc(t?.topic || '')}`}"><span class="wcf-ic" aria-hidden="true">${icon}</span>${!weekend ? `<span class="wcf-d">${done ? '✓' : 'Day ' + wd}</span>` : ''}</button></div>`; };
+  const sub = weekend ? 'See the results' : done ? `Day ${wd} · done ✓` : st.score && Object.keys(st.score).length ? `Day ${wd} · play today` : `Day ${wd} · tap to start`;
+  return `<div class="wcdock"><button class="wcf-pill ${done ? 'done' : ''}" data-act="wcOpen" aria-label="${weekend ? 'Weekly challenge results' : `Weekly challenge, day ${wd}: ${esc(t?.topic || '')}`}"><span class="wcf-lab"><b>Weekly challenge</b><small>${sub}</small></span><span class="fab wcf ${done ? 'done' : ''}" aria-hidden="true"><span class="wcf-ic">${icon}</span>${done ? '<span class="wcf-d">✓</span>' : ''}</span></button></div>`; };
 R.home = (prev => () => prev() + wcFab())(R.home);
 A.wcOpen = () => go('wc', {wcDay:Math.min(wcToday().wd, 5)});
 
 /* ---------- the challenge page ---------- */
 addScreens('wc');
-let wcBoardC = null;
-async function wcLoadBoard(){ try { const r = await cfFetch('/wc/board?week=' + wcToday().week); if (r.ok) { wcBoardC = await r.json(); if (cur() === 'wc') { const b = $('#wcBoard'); if (b) b.outerHTML = wcBoardHTML(); } } } catch (e) {} }
+let wcBoards = {};                                                         // the board after each day: 1 = Monday … 5 = Friday
+const wcUpto = () => { const {wd} = wcToday(), st = wcState(), sel = Math.min(P.wcDay || Math.min(wd, 5), 5); return wd > 5 ? 5 : st.score[sel] != null ? sel : Math.min(wd, 5); };
+let wcAll = false;
+A.wcAll = () => { wcAll = !wcAll; wcBoards = {}; wcLoadBoard(); };
+async function wcLoadBoard(){ const u = wcUpto(); try { const r = await cfFetch(`/wc/board?week=${wcToday().week}&upto=${u}${wcAll && isAdmin() ? '&all=1' : ''}`); if (r.ok) { wcBoards[u] = await r.json(); if (cur() === 'wc' && wcUpto() === u) { const b = $('#wcBoard'); if (b) b.outerHTML = wcBoardHTML(); } } } catch (e) {} }
 const wcAv = p => p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : `<span style="background:${esc(p.color || 'var(--violet,#5B3FD0)')}">${esc((p.name || '?').trim()[0] || '?').toUpperCase()}</span>`;
 function wcBoardHTML(){
-  const b = wcBoardC, my = me();
-  if (!b) return `<div class="wcb" id="wcBoard"><div class="wcb-h"><b>🏆 Top 10 this week</b></div><p class="wcb-empty">Loading the board…</p></div>`;
+  const u = wcUpto(), b = wcBoards[u], my = me(), {wd} = wcToday(), st = wcState();
+  const head = '🏆 Leaderboard', all = !!(wcAll && b?.all);
+  if (!b) return `<div class="wcb" id="wcBoard"><div class="wcb-h"><b>${head}</b></div><p class="wcb-empty">Loading the board…</p></div>`;
   const row = (p, i) => `<div class="wcb-r ${p.id === S.auth?.id || p.handle === my ? 'me' : ''}"><span class="wcb-n">${i + 1}</span><span class="wcb-av">${wcAv(p)}</span>
     <div class="wcb-m"><div class="wcb-t"><b>${esc(p.name)}</b><span>${p.total} pts</span></div>
     <div class="wcb-bar" aria-label="${p.total} of ${b.max} points">${[1, 2, 3, 4, 5].map(d => `<i style="width:${(p.days[d] || 0) / b.max * 100}%" class="${p.days[d] != null ? 'd' + d : ''}"></i>`).join('')}</div></div></div>`;
-  return `<div class="wcb" id="wcBoard"><div class="wcb-h"><b>🏆 Top 10 this week</b><small>${b.players} player${b.players === 1 ? '' : 's'}</small></div>
+  return `<div class="wcb" id="wcBoard"><div class="wcb-h"><b>${head}</b><small>${all ? 'Everyone · ' : 'Top 10 · '}${b.players} player${b.players === 1 ? '' : 's'}</small></div>
     ${b.top.length ? b.top.map(row).join('') : '<p class="wcb-empty">No one has played yet this week. Be the first!</p>'}
     ${b.mine && !b.top.some(p => p.id === S.auth?.id || p.handle === my) ? `<div class="wcb-you">You: <b>#${b.mine.rank}</b> · ${b.mine.total} pts</div>` : b.mine ? `<div class="wcb-you">You’re <b>#${b.mine.rank}</b>. Keep going!</div>` : ''}
-    <p class="wcb-note">10 points for each right answer, 5 more when you get them all. On equal points, whoever finished first is ahead.</p></div>`;
+    ${isAdmin() && b.players > (b.top.length || 0) || all ? `<button class="outline-btn wcb-all" data-act="wcAll">${all ? 'Show the top 10 only' : `Show everyone (${b.players}) · owners and admins only`}</button>` : ''}
+    <div class="wcb-key">${[1, 2, 3, 4, 5].map(d => `<span><i class="d${d}"></i>${WC_DAYS[d - 1].slice(0, 3)}</span>`).join('')}</div>
+    <p class="wcb-note">Each bar fills day by day: a full bar on Friday means every answer right all week. 10 points for each right answer, 5 more when you get them all. On equal points, whoever finished first is ahead.</p></div>`;
 }
 R.wc = () => {
   const c = wcCur(), st = wcState(), {wd, week} = wcToday(), weekend = wd > 5, sel = Math.min(P.wcDay || Math.min(wd, 5), 5), t = c.days[sel - 1], open = !weekend && sel <= wd;
   const mon = wcMonday(week), fmt = d => d.toLocaleDateString([], {day:'numeric', month:'short'});
   const chips = c.days.map((d, i) => { const n = i + 1, sc = st.score[n], locked = weekend ? false : n > wd;
-    return `<button class="wcd ${n === sel ? 'on' : ''} ${sc != null ? 'done' : ''} ${locked ? 'lock' : ''}" data-act="wcDay" data-d="${n}" ${locked ? 'aria-disabled="true"' : ''}><span class="wcd-i">${locked ? '🔒' : d.icon}</span><b>${WC_DAYS[i].slice(0, 3)}</b><small>${sc != null ? sc + ' pts' : n === wd && !weekend ? 'Today' : locked ? 'Soon' : weekend ? '–' : 'Play'}</small></button>`; }).join('');
+    return `<button class="wcd ${n === sel ? 'on' : ''} ${sc != null ? 'done' : ''} ${locked ? 'lock' : ''}" data-act="wcDay" data-d="${n}" ${locked ? 'aria-disabled="true"' : ''}><span class="wcd-i">${locked ? '🔒' : d.icon}</span><b>${WC_DAYS[i].slice(0, 3)}</b><small>${sc != null ? '✓ Dashboard' : n === wd && !weekend ? 'Today' : locked ? 'Soon' : weekend ? 'Missed' : 'Play'}</small></button>`; }).join('');
   let main;
   if (weekend) main = `<div class="wct wct-end"><span class="wct-ic">🏆</span><h3>This week’s challenge is finished</h3><p>A new challenge starts on Monday. Here’s how everyone did.</p>
     ${Object.keys(st.score).length ? `<div class="wct-mine">Your total: <b>${Object.values(st.score).reduce((a, b) => a + b, 0)} points</b></div>` : ''}</div>`;
+  else if (st.score[sel] != null) { const r = st.right?.[sel], n = t.qs.length;
+    main = `<div class="wct wct-done"><div class="wct-top"><span class="wct-ic">${t.icon}</span><div><small>Day ${sel} · ${WC_DAYS[sel - 1]} · done ✓</small><h3>${esc(t.topic)}</h3><span class="wct-ref">${esc(t.ref)} · KJV</span></div></div>
+      <div class="wct-score"><b>${st.score[sel]}</b><span>points${r != null ? ` · ${r} of ${n} right` : ''}</span></div>
+      ${sel === wd ? `<p class="wct-sum">${esc(t.sum)}</p><div class="wct-acts"><button class="outline-btn" data-act="wcRead">📖 Read ${esc(t.ref)}</button><button class="outline-btn" data-act="wcNote">📝 ${S.notes.some(n => n.wc === `${week}.${sel}`) ? 'My notes' : 'Take notes'}</button></div>`
+        : S.notes.some(n => n.wc === `${week}.${sel}`) ? '<div class="wct-acts"><button class="outline-btn" data-act="wcNote">📝 My notes</button></div>' : ''}</div>
+      <button class="cta wcq-go" data-act="wcDash">🏆 View the dashboard</button>
+      <p class="wcq-tip">${sel === wd ? 'You’ve done today’s questions. They can’t be repeated. Come back tomorrow for the next challenge.' : 'This day is finished. Its questions can’t be repeated.'}</p>`; }
   else if (!open) main = `<div class="wct"><span class="wct-ic">🔒</span><h3>${WC_DAYS[sel - 1]}’s challenge</h3><p>Opens on ${WC_DAYS[sel - 1]}. Come back then!</p></div>`;
   else {
     const ans = st.a[sel] || [], played = st.score[sel] != null, qs = t.qs, p = {ref:t.ref};
@@ -17761,7 +17792,7 @@ R.wc = () => {
     <button class="settings-item wc-rem" data-act="wcRem"><span>🔔 Daily reminder<small class="si-sub">${S.wcRem.on ? 'Monday to Friday at ' + hm106(S.wcRem.at) + ', on days you haven’t played' : 'Off'}</small></span><span class="chev">${ic('right')}</span></button></div>`;
 };
 AFTER.wc = (prev => function(el){ prev && prev.apply(this, arguments); wcLoadBoard(); })(AFTER.wc);
-A.wcDay = el => { const n = num(el, 'd'), {wd} = wcToday(); if (wd <= 5 && n > wd) return toast(`${WC_DAYS[n - 1]}’s challenge opens on ${WC_DAYS[n - 1]}`); P.wcDay = n; paint('wc', false); };
+A.wcDay = el => { const n = num(el, 'd'), {wd} = wcToday(); if (wd <= 5 && n > wd) return toast(`${WC_DAYS[n - 1]}’s challenge opens on ${WC_DAYS[n - 1]}`); P.wcDay = n; paint('wc', false); wcLoadBoard(); };
 A.wcRead = () => { const t = wcCur().days[(P.wcDay || 1) - 1]; const [d, n] = t.k.split('.').map(Number), r = (PLAN_DATA.days[d - 1] || [])[n]; if (!r) return;
   const a = osisParse(r[1]); setChapter(a.book, a.ch); go('bible'); };
 A.wcNote = () => { const {week} = wcToday(), d = P.wcDay || 1, t = wcCur().days[d - 1], k = `${week}.${d}`, n = S.notes.find(x => x.wc === k);
@@ -17770,19 +17801,21 @@ A.wcNote = () => { const {week} = wcToday(), d = P.wcDay || 1, t = wcCur().days[
 A.formSave = (prev => function(){ const f = P.form, n0 = S.notes.length; const r = prev.apply(this, arguments);
   if (f?.list === 'notes' && !f.id && f.prefill?.wc && S.notes.length > n0) { S.notes[0].wc = f.prefill.wc; save(); if (cur() === 'wc') paint('wc', false); }
   return r; })(A.formSave);
-A.wcStart = () => { const st = wcState(); st.a[P.wcDay] = st.a[P.wcDay] || []; save(); paint('wc', false); setTimeout(() => $('#wcq-0')?.scrollIntoView({block:'start', behavior:'smooth'}), 60); };
+A.wcDash = () => { const b = $('#wcBoard'); if (b) { b.scrollIntoView({block:'start', behavior:'smooth'}); b.classList.add('wcb-flash'); setTimeout(() => b.classList.remove('wcb-flash'), 1600); } };
+A.wcStart = () => { if (wcState().score[P.wcDay] != null) return A.wcDash(); const st = wcState(); st.a[P.wcDay] = st.a[P.wcDay] || []; save(); paint('wc', false); setTimeout(() => $('#wcq-0')?.scrollIntoView({block:'start', behavior:'smooth'}), 60); };
 A.wcA = el => {
-  const st = wcState(), d = P.wcDay, t = wcCur().days[d - 1], i = num(el, 'q'), o = num(el, 'o'), a = st.a[d] ||= [];
-  if (a[i] != null || st.score[d] != null) return;
+  const st = wcState(), d = P.wcDay, t = wcCur().days[d - 1], i = num(el, 'q'), o = num(el, 'o');
+  if (st.score[d] != null || !t) return;                                   // a finished day can't be played again
+  const a = st.a[d] ||= []; if (a[i] != null) return;
   a[i] = o; navigator.vibrate?.(o === t.qs[i][1] ? 12 : [20, 40, 20]);
-  if (t.qs.every((_, j) => a[j] != null)) { const right = t.qs.filter((q, j) => a[j] === q[1]).length; st.score[d] = right * 10 + (right === t.qs.length ? 5 : 0); st.sent[d] = false; st.right = st.right || {}; st.right[d] = right; }
+  if (t.qs.every((_, j) => a[j] != null)) { const right = t.qs.filter((q, j) => a[j] === q[1]).length; st.score[d] = right * 10 + (right === t.qs.length ? 5 : 0); st.sent[d] = false; st.right = st.right || {}; st.right[d] = right; delete st.a[d]; }
   save(); const y = $('.screen.active .body')?.scrollTop; paint('wc', false); const b = $('.screen.active .body'); if (b && y != null) b.scrollTop = y;
-  if (st.score[d] != null) { toast(`${st.score[d] === WC_DAYMAX ? '🏆 Perfect!' : '🎉 Done!'} ${st.score[d]} points today`); wcSend(); wcRemOffer(); }
+  if (st.score[d] != null) { toast(`${st.score[d] === WC_DAYMAX ? '🏆 Perfect!' : '🎉 Done!'} ${st.score[d]} points · here’s the dashboard`); wcBoards = {}; const bd = $('.screen.active .body'); if (bd) bd.scrollTop = 0; wcSend(); wcRemOffer(); }
 };
 async function wcSend(){ const st = wcState(); if (!S.auth || !CF()) return;
   for (const d of Object.keys(st.score).map(Number)) { if (st.sent[d] !== false) continue; const t = wcCur().days[d - 1];
     try { const r = await cfFetch('/wc/score', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({week:st.w, day:d, total:t.qs.length, correct:st.right?.[d] ?? 0})});
-      if (r.ok) { const j = await r.json(); st.sent[d] = true; wcBoardC = j.board; save(); if (cur() === 'wc') paint('wc', false); }
+      if (r.ok) { const j = await r.json(); st.sent[d] = true; wcBoards = {}; save(); if (cur() === 'wc') { paint('wc', false); wcLoadBoard(); } }
       else if (r.status === 400) { st.sent[d] = true; save(); }
     } catch (e) {} }
   wcRemSync(); }

@@ -867,26 +867,27 @@ async function pushDue(env) {
    The first answers for a day are the ones that count. The top 10 is by points; on equal points, whoever finished first is ahead. */
 const WC_EPOCH = Date.UTC(2024, 0, 1), WC_DAYMAX = 55;
 const wcWeek = t => Math.floor((t - WC_EPOCH) / (7 * 864e5));
-async function wcBoard(env, week, me) {
+async function wcBoard(env, week, me, upto = 5, all = false) {   // all: owners and admins see everyone, others the top 10             // upto: the board as it stood after that day (1 = Monday … 5 = Friday)
+  upto = Math.min(5, Math.max(1, +upto || 5));
   const rows = (await env.DB.prepare(`SELECT s.user_id AS id, SUM(s.score) AS total, MAX(s.at) AS last, GROUP_CONCAT(s.day || ':' || s.score) AS days, u.name, u.handle
-      FROM wc_scores s JOIN users u ON u.id = s.user_id WHERE s.week = ? AND u.deleted_at IS NULL AND COALESCE(u.banned, 0) = 0
-      GROUP BY s.user_id ORDER BY total DESC, last ASC LIMIT 10`).bind(week).all()).results;
+      FROM wc_scores s JOIN users u ON u.id = s.user_id WHERE s.week = ? AND s.day <= ? AND u.deleted_at IS NULL AND COALESCE(u.banned, 0) = 0
+      GROUP BY s.user_id ORDER BY total DESC, last ASC LIMIT ?`).bind(week, upto, all ? 2000 : 10).all()).results;
   const top = [];
-  for (const r of rows) { const pr = await getItem(env, 'profile', r.id).catch(() => null), d = pr?.d || {};
+  for (const [i, r] of rows.entries()) { const pr = i < 30 ? await getItem(env, 'profile', r.id).catch(() => null) : null, d = pr?.d || {};
     top.push({id:r.id, name:r.name || r.handle || 'Nuru friend', handle:r.handle || '', photo:typeof d.photo === 'string' && !d.photo.startsWith('data:') ? d.photo : '', color:d.color || '', avatar:d.avatar || '',
       total:r.total, days:Object.fromEntries(String(r.days || '').split(',').filter(Boolean).map(x => x.split(':').map(Number)))}); }
   let mine = null;
-  if (me) { const m = await env.DB.prepare(`SELECT SUM(score) AS total, MAX(at) AS last, GROUP_CONCAT(day || ':' || score) AS days FROM wc_scores WHERE week = ? AND user_id = ?`).bind(week, me).first();
-    if (m && m.total != null) { const ahead = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (SELECT user_id, SUM(score) AS t, MAX(at) AS l FROM wc_scores WHERE week = ? GROUP BY user_id) WHERE t > ?2 OR (t = ?2 AND l < ?3)`).bind(week, m.total, m.last).first();
+  if (me) { const m = await env.DB.prepare(`SELECT SUM(score) AS total, MAX(at) AS last, GROUP_CONCAT(day || ':' || score) AS days FROM wc_scores WHERE week = ? AND user_id = ? AND day <= ?`).bind(week, me, upto).first();
+    if (m && m.total != null) { const ahead = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (SELECT user_id, SUM(score) AS t, MAX(at) AS l FROM wc_scores WHERE week = ?1 AND day <= ?4 GROUP BY user_id) WHERE t > ?2 OR (t = ?2 AND l < ?3)`).bind(week, m.total, m.last, upto).first();
       mine = {rank:(ahead?.n || 0) + 1, total:m.total, days:Object.fromEntries(String(m.days || '').split(',').filter(Boolean).map(x => x.split(':').map(Number)))}; } }
-  const players = (await env.DB.prepare(`SELECT COUNT(DISTINCT user_id) AS n FROM wc_scores WHERE week = ?`).bind(week).first())?.n || 0;
-  return {week, top, mine, players, max:5 * WC_DAYMAX};
+  const players = (await env.DB.prepare(`SELECT COUNT(DISTINCT user_id) AS n FROM wc_scores WHERE week = ? AND day <= ?`).bind(week, upto).first())?.n || 0;
+  return {week, upto, top, mine, players, all:!!all, max:5 * WC_DAYMAX};
 }
 /* ---------- routes ---------- */
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'108', build:129, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'108', build:133, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
@@ -1149,7 +1150,7 @@ async function route(req, env, url, ctx) {
     if (rows.length) await env.DB.batch(rows.map(r => env.DB.prepare(`UPDATE push_jr SET done_day = ? WHERE endpoint = ?`).bind(localNow(r.tz || 'UTC').day, r.endpoint)));
     return json({ok:true});
   }
-  if (m === 'GET' && p === '/wc/board') { const w = url.searchParams.has('week') ? +url.searchParams.get('week') : wcWeek(now()); return json(await wcBoard(env, w, u.id)); }
+  if (m === 'GET' && p === '/wc/board') { const w = url.searchParams.has('week') ? +url.searchParams.get('week') : wcWeek(now()); return json(await wcBoard(env, w, u.id, url.searchParams.get('upto'), u.admin && url.searchParams.get('all') === '1')); }
   if (m === 'POST' && p === '/wc/score') {                               // a day of the weekly challenge, once
     await limit(env, 'wc:' + u.id, 60, 36e5);
     const b = await body(req, 2000), week = +b.week, day = +b.day, total = +b.total, correct = +b.correct, cur = wcWeek(now());

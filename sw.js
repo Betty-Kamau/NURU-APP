@@ -3,7 +3,7 @@
    and you get them the next time Nuru starts. Opening Nuru uses the copy saved on the phone, so it opens at once;
    only when a newer version has been uploaded does it load the new one instead (once, straight away, with no second reload).
    The server's /api is never cached. The saved Bible ("nuru-bible") and reminders ("nuru-votd") are kept across updates. */
-const CACHE = 'nuru-b129', KEEP = ['nuru-bible', 'nuru-votd'];
+const CACHE = 'nuru-b133', KEEP = ['nuru-bible', 'nuru-votd'];
 const buildOf = t => ((String(t || '').match(/build\s+(\d+)/i) || [])[1]) || '';
 const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 async function latestBuild(ms) { const r = await timeout(fetch('/version.txt?sw=' + Date.now(), {cache:'no-store'}), ms); return r.ok ? buildOf(await r.text()) : ''; }
