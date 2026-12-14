@@ -103,7 +103,10 @@ async function schema(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_wc (endpoint TEXT PRIMARY KEY, user_id TEXT, at TEXT, tz TEXT, sent_day TEXT)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_plan (week INTEGER PRIMARY KEY, data TEXT, by TEXT, updated INTEGER)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_awards (week INTEGER, user_id TEXT, rank INTEGER, sparks INTEGER, PRIMARY KEY (week, user_id))`),
-    env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_spend (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, item TEXT, sparks INTEGER, at INTEGER)`)
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_spend (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, item TEXT, sparks INTEGER, at INTEGER)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_loc (endpoint TEXT PRIMARY KEY, user_id TEXT, county TEXT, lat REAL, lng REAL, country TEXT, tz TEXT, mk_day TEXT, updated INTEGER)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS mk_blast (id TEXT PRIMARY KEY, eid TEXT, n INTEGER, at INTEGER, title TEXT, body TEXT, county TEXT, lat REAL, lng REAL, online INTEGER, ends INTEGER, owner TEXT, state INTEGER DEFAULT 0, queued INTEGER DEFAULT 0, created INTEGER)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS mk_q (endpoint TEXT, bid TEXT, pushed INTEGER DEFAULT 0, got INTEGER, opened INTEGER, PRIMARY KEY (endpoint, bid))`)
   ]);
   try { await env.DB.prepare(`ALTER TABLE push_wc ADD COLUMN weekend INTEGER DEFAULT 1`).run(); } catch (e) {}
   try { await env.DB.prepare(`ALTER TABLE push_wc ADD COLUMN sent_n INTEGER DEFAULT 0`).run(); } catch (e) {}
@@ -519,21 +522,39 @@ async function coverage(env, h) {
 }
 async function listingPaid(env, h, id) { return (await coverage(env, h))(id); }
 /* paid promotions: how long each listing, the whole shop, or an event is featured */
+/* event marketing packages (v133): days and default price in USD; admins can change the prices in the app (site settings) */
+const MK_DEF = {spot:[7, 3], reach:[14, 10], full:[30, 25]}, MK_IDX = {spot:0, reach:1, full:2}, MK_RANK = {spot:1, reach:2, full:3};
+function mkUsd(site, pl){
+  const p = site.prices?.mk, i = MK_IDX[pl.pkg]; let usd = p && p[i] != null && p[i] !== '' && +p[i] >= 0 ? +p[i] : MK_DEF[pl.pkg][1];
+  if (pl.promo) { const k = (site.codes || []).find(c => String(c.code).toUpperCase() === String(pl.promo).toUpperCase() && c.active !== false && (!c.scope || c.scope === 'all' || c.scope === 'mk'));
+    if (k) usd = k.price != null && k.price !== '' ? Math.min(usd, +k.price) : Math.max(0, usd * (1 - (+k.pct || 0) / 100)); }
+  return usd;
+}
 async function promoEnds(env, h) {
-  const ends = {};
+  const ends = {}, wins = {}; let site = null;
   for (const x of await paysOf(env, h, 'promo101')) {
-    const pl = x.d.plan || {}, price = (PROMO101[pl.target] || {})[pl.days];
-    if (!price || !pl.id || (+x.d.amount || 0) < minKes(price)) continue;
-    const k = pl.target + ':' + pl.id; ends[k] = Math.max(x.created, ends[k] || 0) + pl.days * 864e5;
+    const pl = x.d.plan || {}; let ok = false;
+    if (pl.target === 'event' && MK_DEF[pl.pkg]) { site ||= (await getItem(env, 'site', 'mod'))?.d || {}; ok = !!pl.id && +pl.days === MK_DEF[pl.pkg][0] && (+x.d.amount || 0) >= minKes(mkUsd(site, pl)); }
+    else { const price = (PROMO101[pl.target] || {})[pl.days]; ok = !!price && !!pl.id && (+x.d.amount || 0) >= minKes(price); }
+    if (!ok) continue;
+    const k = pl.target + ':' + pl.id, st = Math.max(x.created, ends[k] || 0); ends[k] = st + pl.days * 864e5;
+    (wins[k] ||= []).push({s:st, e:ends[k], pk:MK_DEF[pl.pkg] ? pl.pkg : 'spot'});
   }
+  const t = now(), mk = {};
+  for (const [k, L] of Object.entries(wins)) { const act = L.filter(w => w.e > t); if (!act.length) continue;
+    const cur = act.filter(w => w.s <= t); mk[k] = {pkg:(cur.length ? cur : act).reduce((a, w) => MK_RANK[w.pk] > MK_RANK[a] ? w.pk : a, 'spot'), start:Math.min(...act.map(w => w.s))}; }
+  Object.defineProperty(ends, 'mk', {value:mk, enumerable:false});
   return ends;
 }
+const mkSet = (d, until, m) => { if (until > now()) { d.featUntil = until; d.mkUntil = until; d.mkPkg = m?.pkg || 'spot'; d.mkStart = m?.start || now(); } else { delete d.mkUntil; delete d.mkPkg; delete d.mkStart; } };
 async function applyPromos(env, h) {
   const ends = await promoEnds(env, h), shop = ends['shop:' + h] || 0;
   for (const col of ['listing', 'event']) {
     const rows = (await env.DB.prepare(`SELECT id, owner, data, created FROM items WHERE col = ? AND owner = ? AND deleted = 0`).bind(col, h).all()).results;
     for (const r of rows) { let d; try { d = JSON.parse(r.data); } catch (e) { continue; }
       const k = col === 'listing' ? 'promoUntil' : 'featUntil', want = col === 'listing' ? Math.max(ends['listing:' + r.id] || 0, shop) : (ends['event:' + r.id] || 0);
+      if (col === 'event') { const before = JSON.stringify([d.featUntil, d.mkUntil, d.mkPkg, d.mkStart]); if (want) d.featUntil = want; else delete d.featUntil; mkSet(d, want, ends.mk['event:' + r.id]);
+        if (JSON.stringify([d.featUntil, d.mkUntil, d.mkPkg, d.mkStart]) !== before) await writeItem(env, col, r.id, r.owner, d, r.created); continue; }
       if ((d[k] || 0) === want || (!want && !d[k])) continue;
       if (want) d[k] = want; else delete d[k];
       if (col === 'listing') delete d.boost;
@@ -634,6 +655,7 @@ async function put(env, u, {col, id, data}) {
   if (col === 'event' && !u.admin) {
     const pe = await promoEnds(env, live ? old.owner : h), allow = pe['event:' + id] || 0;
     if (allow > now()) d.featUntil = allow; else if (d.featUntil > (live ? (old.d.featUntil || 0) : 0)) delete d.featUntil;
+    mkSet(d, allow, pe.mk['event:' + id]);                                                                                 // the marketing package comes from the payments too
     d.featured = live ? !!old.d.featured : false;                                                                       // the old flag is for admins
   }
   if (col === 'pay') {                                                  // only admins confirm or reject; each M-Pesa code counts once
@@ -833,11 +855,42 @@ async function pushSend(env, endpoint) {
   const key = await crypto.subtle.importKey('jwk', v.jwk, {name:'ECDSA', namedCurve:'P-256'}, false, ['sign']);
   const sig = await crypto.subtle.sign({name:'ECDSA', hash:'SHA-256'}, key, new TextEncoder().encode(unsigned));
   const r = await fetch(endpoint, {method:'POST', headers:{authorization:`vapid t=${unsigned}.${b64u(sig)}, k=${v.pub}`, ttl:'43200', urgency:'normal', 'content-length':'0'}});
-  if (r.status === 404 || r.status === 410) await env.DB.batch([env.DB.prepare(`DELETE FROM push_subs WHERE endpoint = ?`).bind(endpoint), env.DB.prepare(`DELETE FROM push_ev WHERE endpoint = ?`).bind(endpoint), env.DB.prepare(`DELETE FROM push_jr WHERE endpoint = ?`).bind(endpoint), env.DB.prepare(`DELETE FROM push_wc WHERE endpoint = ?`).bind(endpoint)]);   // the phone unsubscribed
+  if (r.status === 404 || r.status === 410) await env.DB.batch([env.DB.prepare(`DELETE FROM push_subs WHERE endpoint = ?`).bind(endpoint), env.DB.prepare(`DELETE FROM push_ev WHERE endpoint = ?`).bind(endpoint), env.DB.prepare(`DELETE FROM push_jr WHERE endpoint = ?`).bind(endpoint), env.DB.prepare(`DELETE FROM push_wc WHERE endpoint = ?`).bind(endpoint), env.DB.prepare(`DELETE FROM push_loc WHERE endpoint = ?`).bind(endpoint), env.DB.prepare(`DELETE FROM mk_q WHERE endpoint = ? AND got IS NULL`).bind(endpoint)]);   // the phone unsubscribed
   return r.status;
 }
 const localNow = tz => { let p; try { p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone:tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date(now())).map(x => [x.type, x.value])); } catch (e) { return localNow('UTC'); } return {day:`${p.year}-${p.month}-${p.day}`, min:+p.hour * 60 + +p.minute}; };
+/* ---------- event marketing (v133): organisers pay Nuru to market an event ----------
+   Reach sends one notification, Full campaign two (an announcement and "3 days to go"), to members near the event who have
+   "Events near me" on. Nothing is sent until an admin has confirmed the payment. Each phone gets at most one event
+   notification a day, only between 8 AM and 8:30 PM its own time; what does not fit waits for the next day. */
+const MK_KM = 50, mkNorm = c => String(c || '').toLowerCase().replace(/\s*county\s*$/, '').trim();
+const mkKm = (a, b, c, d) => { const R = 6371, r = x => x * Math.PI / 180, x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+const mkNear = (b, l) => { if (b.online) return true;
+  if (b.lat != null && l.lat != null && b.lat !== '' && l.lat !== '') return mkKm(+b.lat, +b.lng, +l.lat, +l.lng) <= MK_KM || (!!b.county && mkNorm(b.county) === mkNorm(l.county));
+  return !!b.county && mkNorm(b.county) === mkNorm(l.county); };
+const mk9 = t => { const d = new Date(t + 3 * 36e5); d.setUTCHours(9, 0, 0, 0); let x = d.getTime() - 3 * 36e5; return x; };   // 9 AM East Africa time on that day
+async function mkDue(env) {
+  const t = now();
+  for (const b of (await env.DB.prepare(`SELECT * FROM mk_blast WHERE state = 0 AND at <= ? LIMIT 5`).bind(t).all()).results) {
+    if (b.ends && b.ends < t) { await env.DB.prepare(`UPDATE mk_blast SET state = 2 WHERE id = ?`).bind(b.id).run(); continue; }
+    const owner = await env.DB.prepare(`SELECT id FROM users WHERE handle = ?`).bind(b.owner).first();
+    const L = (await env.DB.prepare(`SELECT endpoint, user_id, county, lat, lng FROM push_loc`).all()).results.filter(l => l.user_id !== owner?.id && mkNear(b, l));
+    const q = L.map(l => env.DB.prepare(`INSERT OR IGNORE INTO mk_q (endpoint, bid, pushed) VALUES (?, ?, 0)`).bind(l.endpoint, b.id));
+    q.push(env.DB.prepare(`UPDATE mk_blast SET state = 1, queued = ? WHERE id = ?`).bind(L.length, b.id));
+    for (let i = 0; i < q.length; i += 50) await env.DB.batch(q.slice(i, i + 50));
+  }
+  const rows = (await env.DB.prepare(`SELECT q.endpoint, q.bid, b.ends, l.tz, l.mk_day FROM mk_q q JOIN mk_blast b ON b.id = q.bid JOIN push_loc l ON l.endpoint = q.endpoint WHERE q.pushed = 0 ORDER BY b.at LIMIT 400`).all()).results;
+  let sent = 0;
+  for (const r of rows) {
+    if (r.ends && r.ends < t) { await env.DB.prepare(`UPDATE mk_q SET pushed = 2 WHERE endpoint = ? AND bid = ?`).bind(r.endpoint, r.bid).run(); continue; }   // the event has started: too late
+    const l = localNow(r.tz || 'Africa/Nairobi'); if (l.day === r.mk_day || l.min < 8 * 60 || l.min > 20 * 60 + 30) continue;
+    await env.DB.batch([env.DB.prepare(`UPDATE mk_q SET pushed = 1 WHERE endpoint = ? AND bid = ?`).bind(r.endpoint, r.bid), env.DB.prepare(`UPDATE push_loc SET mk_day = ? WHERE endpoint = ?`).bind(l.day, r.endpoint)]);
+    try { await pushSend(env, r.endpoint); } catch (e) {}
+    if (++sent >= 250) break;
+  }
+}
 async function pushDue(env) {
+  try { await mkDue(env); } catch (e) {}
   /* event reminders: the day before, at the time each person chose (worked out on their phone, in their time zone) */
   const t = now();
   for (const r of (await env.DB.prepare(`SELECT endpoint, rid FROM push_ev WHERE sent = 0 AND at <= ? AND at > ? LIMIT 500`).bind(t, t - 6 * 36e5).all()).results) {
@@ -938,7 +991,7 @@ const wcPlanOk = d => { if (!d || typeof d !== 'object') return null; const out 
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'109', build:155, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'109', build:156, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
@@ -1023,6 +1076,15 @@ async function route(req, env, url, ctx) {
     await env.DB.prepare(`DELETE FROM codes WHERE email = ?`).bind(email).run();
     return json(await signIn(env, email, c.name, c.dob, b.restore));
   }
+
+  if (m === 'GET' && p === '/mk/q') {                                    // the phone's helper asks which event notification it was woken for
+    const ep = String(url.searchParams.get('ep') || ''); if (!ep || ep.length > 1000) return json({});
+    const r = await env.DB.prepare(`SELECT q.bid, b.eid, b.title, b.body FROM mk_q q JOIN mk_blast b ON b.id = q.bid WHERE q.endpoint = ? AND q.pushed = 1 AND q.got IS NULL ORDER BY b.at LIMIT 1`).bind(ep).first();
+    if (!r) return json({});
+    await env.DB.prepare(`UPDATE mk_q SET got = ? WHERE endpoint = ? AND bid = ?`).bind(now(), ep, r.bid).run();
+    return json({id:r.bid, eid:r.eid, title:r.title, body:r.body});
+  }
+  if (m === 'POST' && p === '/mk/open') { const b = await body(req, 3000); await env.DB.prepare(`UPDATE mk_q SET opened = ? WHERE endpoint = ? AND bid = ? AND opened IS NULL`).bind(now(), String(b.ep || ''), String(b.id || '')).run(); return json({ok:true}); }
 
   const u = await auth(req, env);
   if (m === 'POST' && p === '/auth/logout') { await env.DB.prepare(`DELETE FROM sessions WHERE token = ?`).bind(await sha((req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''))).run(); return json({ok:true}); }
@@ -1245,6 +1307,39 @@ async function route(req, env, url, ctx) {
     if (day <= 5 && r.meta?.changes) { const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM wc_scores WHERE week = ? AND user_id = ? AND day BETWEEN 1 AND 5`).bind(week, u.id).first();
       if ((n?.n || 0) >= 5) await env.DB.prepare(`INSERT OR IGNORE INTO wc_scores (week, user_id, day, score, correct, total, at) VALUES (?, ?, 9, ?, 0, 1, ?)`).bind(week, u.id, WC_PTS.perfect, now()).run(); }
     return json({ok:true, counted:!!r.meta?.changes, score:pts});
+  }
+  if (m === 'POST' && p === '/push/loc') {                               // where this phone is, for "Events near me" (county or a rough point)
+    const b = await body(req, 3000), ep = String(b.endpoint || '');
+    if (!(/^https:\/\/[^\s]+$/.test(ep) || (env.PUSH_TEST_HTTP === '1' && /^http:\/\/127\.0\.0\.1:\d+\//.test(ep))) || ep.length > 1000) fail(400, 'bad_subscription');
+    if (!b.on) { await env.DB.prepare(`DELETE FROM push_loc WHERE endpoint = ?`).bind(ep).run(); return json({ok:true, on:false}); }
+    const n = v => v === '' || v == null || isNaN(+v) ? null : Math.round(+v * 100) / 100;
+    await env.DB.prepare(`INSERT INTO push_loc (endpoint, user_id, county, lat, lng, country, tz, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, county = excluded.county, lat = excluded.lat, lng = excluded.lng, country = excluded.country, tz = excluded.tz, updated = excluded.updated`)
+      .bind(ep, u.id, String(b.county || '').slice(0, 60), n(b.lat), n(b.lng), String(b.country || '').slice(0, 4), String(b.tz || 'Africa/Nairobi').slice(0, 64), now()).run();
+    return json({ok:true, on:true});
+  }
+  if (m === 'POST' && p === '/mk/approve') {                             // an admin confirmed a marketing payment: plan the notifications
+    if (!u.admin) fail(403, 'not_admin');
+    const b = await body(req, 3000), eid = String(b.eid || ''), pkg = String(b.pkg || ''), pay = String(b.pay || '').slice(0, 60), it = await getItem(env, 'event', eid);
+    if (!it || !it.d || it.deleted) fail(404, 'not_found'); if (!['reach', 'full'].includes(pkg) || !pay) fail(400, 'bad_package');
+    const pi = await getItem(env, 'pay', pay); if (!pi || !pi.d || pi.d.plan?.id !== eid || pi.d.plan?.pkg !== pkg || pi.d.status !== 'confirmed') fail(400, 'payment_not_confirmed');
+    const e = it.d, t = now(), start = +e.start || 0, ends = start || t + 30 * 864e5;
+    if (start && start < t) fail(400, 'event_started');
+    const when = new Date(start + 3 * 36e5), wd = when.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'}), place = e.format === 'online' ? 'Online' : (e.town || e.venue || e.county || '');
+    const code = (e.codes || []).find(c => c && c.on !== false && (+c.pct > 0) && (!c.exp || new Date(c.exp + 'T23:59:59Z').getTime() > t));
+    const tail = code ? ` Use code ${String(code.code).slice(0, 20)} for ${+code.pct}% off.` : '';
+    const title = String(e.title || 'An event near you').slice(0, 80), base = [wd, place].filter(Boolean).join(' · ');
+    const shots = [{n:1, at:Math.max(t, (() => { const l = localNow('Africa/Nairobi'); return l.min >= 8 * 60 && l.min <= 19 * 60 ? t : mk9(l.min > 19 * 60 ? t + 864e5 : t); })()), title:'📣 Event near you: ' + title, body:base + '.' + tail + '\nTap to see the event'}];
+    if (pkg === 'full' && start) { const at3 = mk9(start - 3 * 864e5); if (at3 > shots[0].at + 864e5) shots.push({n:2, at:at3, title:'⏳ 3 days to go: ' + title, body:base + '. Get your place before it fills up.' + tail + '\nTap to see the event'}); }
+    await env.DB.batch(shots.map(x => env.DB.prepare(`INSERT OR IGNORE INTO mk_blast (id, eid, n, at, title, body, county, lat, lng, online, ends, owner, state, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`)
+      .bind(pay + ':' + x.n, eid, x.n, x.at, x.title.slice(0, 120), x.body.slice(0, 300), String(e.county || ''), e.lat ?? null, e.lng ?? null, e.format === 'online' ? 1 : 0, ends, it.owner, t)));
+    await audit(env, u.actor, 'event_marketing', eid + ' ' + pkg);
+    return json({ok:true, shots:shots.map(x => ({n:x.n, at:x.at}))});
+  }
+  if (m === 'GET' && p === '/mk/stats') {                                // the organiser (or an admin) sees how the notifications went
+    const eid = String(url.searchParams.get('eid') || ''), it = await getItem(env, 'event', eid);
+    if (!it || (it.owner !== u.handle && !u.admin)) fail(404, 'not_found');
+    const L = (await env.DB.prepare(`SELECT b.id, b.n, b.at, b.state, b.queued, (SELECT COUNT(*) FROM mk_q q WHERE q.bid = b.id AND q.pushed = 1) AS sent, (SELECT COUNT(*) FROM mk_q q WHERE q.bid = b.id AND q.got IS NOT NULL) AS got, (SELECT COUNT(*) FROM mk_q q WHERE q.bid = b.id AND q.opened IS NOT NULL) AS opened FROM mk_blast b WHERE b.eid = ? ORDER BY b.at`).bind(eid).all()).results;
+    return json({blasts:L});
   }
   if (m === 'POST' && p === '/push/wc') {                                // the weekly challenge reminder (Monday to Friday, on days not yet played)
     const b = await body(req, 3000), ep = String(b.endpoint || '');

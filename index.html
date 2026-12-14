@@ -3835,6 +3835,44 @@ html,body{min-height:100%;overscroll-behavior-y:none}
 @keyframes mmfall{to{transform:translateY(900px) rotate(720deg)}}
 #mmDefs{position:absolute;width:0;height:0;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.mm-stop.now,.jh-node.cur{animation:none}}
+/* v133: Market my event */
+.mk15-offer{position:relative;overflow:hidden;border:0;color:#fff;background:linear-gradient(135deg,#ff6a3d,#ff4f8b 55%,#9a5cff);box-shadow:0 10px 24px -12px rgba(255,79,139,.65)}
+.mk15-offer::after{content:"📣";position:absolute;right:-8px;bottom:-16px;font-size:78px;opacity:.22;transform:rotate(-12deg);pointer-events:none}
+.mk15-offer h3{margin:0 0 4px;font-size:16px;color:#fff}.mk15-offer p{margin:0 0 11px;font-size:12px;line-height:1.45;max-width:84%;opacity:.95}
+.mk15-cta{border:0;background:#fff;color:#d23b7c;font:inherit;font-weight:900;font-size:13px;padding:9px 15px;border-radius:999px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.mk15-res .mk15-cta{background:linear-gradient(180deg,#ff7eb3,#ff4f8b 55%,#e93a76);color:#fff;box-shadow:0 4px 0 #b8245a;width:100%;margin-top:12px;padding:11px}
+.mk15-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mk15-row small{color:var(--muted);font-weight:700;font-size:11px}
+.mk15-bar{height:8px;border-radius:99px;background:var(--card-2);overflow:hidden;margin:8px 0 4px}.mk15-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff7eb3,#9a5cff)}
+.mk15-tl{display:flex;flex-direction:column;gap:7px;margin:8px 0}.mk15-tl>div{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.4}
+.mk15-d{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;flex:none;background:var(--card-2);color:var(--muted)}.mk15-d.ok{background:#16a36a;color:#fff}
+.mk15-lnk{color:#d23b7c;font-weight:800;text-decoration:underline;margin-left:4px;font-size:12px}
+.mk15-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.mk15-st div{background:var(--card-2);border-radius:12px;padding:8px 4px;text-align:center}.mk15-st b{display:block;font-size:17px}.mk15-st small{font-size:9.5px;color:var(--muted);font-weight:800}
+.mk15-src{margin-top:10px;font-size:12px}.mk15-src>b{display:block;margin-bottom:4px}.mk15-src div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--line)}
+.mk15s{display:flex;flex-direction:column;gap:9px}.mk15-sub{font-size:12px;color:var(--muted);line-height:1.45;margin:-4px 0 4px}.mk15-big{font-size:42px}
+.mk15-pk{position:relative;display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:16px;padding:11px 12px;background:var(--card);color:var(--ink);cursor:pointer;margin-top:4px}
+.mk15-pk.sel{border-color:#ff4f8b;box-shadow:0 0 0 3px rgba(255,79,139,.15)}
+.mk15-t{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.mk15-t b{font-size:14px}.mk15-pr{font-weight:900;color:#d23b7c;font-size:14px;text-align:right;white-space:nowrap}.mk15-pr small{display:block;font-size:10px;color:var(--muted);font-weight:700}
+.mk15-pk ul{margin:6px 0 0;padding:0;list-style:none}.mk15-pk li{font-size:11.5px;line-height:1.5;padding-left:18px;position:relative;color:var(--muted)}.mk15-pk li b{color:var(--ink)}.mk15-pk li::before{content:"✓";position:absolute;left:0;color:#16a36a;font-weight:900}
+.mk15-top{position:absolute;top:-9px;right:12px;background:var(--gold);color:#2b1e05;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px}
+.mk15-go{background:linear-gradient(180deg,#ff7eb3,#ff4f8b 55%,#e93a76)!important;color:#fff!important;box-shadow:0 4px 0 #b8245a}
+.mk15-adm{align-self:center;font-size:11.5px}.mk15-prl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
+.mk15-warn{font-size:12px;background:#fff6e5;color:#7a5200;border-radius:12px;padding:9px 11px;margin:0}
+.dark-mode .mk15-warn{background:#3a3122;color:#f2d79b}
+.mk15-pc{display:flex;align-items:center;gap:8px;border:1px dashed #e7b6cc;background:#fff6fa;border-radius:14px;padding:9px 10px}.mk15-pc>div{flex:1;min-width:0}
+.dark-mode .mk15-pc{background:#3a2430;border-color:#6b3a52}
+.mk15-pc.off{opacity:.55}.mk15-pc .k{font-family:ui-monospace,Menlo,monospace;font-weight:900;font-size:14px;color:#c2185b;letter-spacing:.04em}.mk15-pc .m{font-size:11px;color:var(--muted)}.mk15-pc .m b{color:var(--ink)}
+.mk15-pc .outline-btn{padding:6px 9px;font-size:11.5px}
+.mk15-new{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:4px}
+.mk15-lab{font-size:11px;font-weight:800;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.mk15-chips{display:flex;gap:6px;flex-wrap:wrap}.mk15-chips button{border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-weight:700;font-size:12px;background:var(--card);color:var(--ink)}.mk15-chips button.on{background:var(--violet-deep);color:#fff;border-color:var(--violet-deep)}
+.mk15-rg{margin:4px 0}.mk15-rgm{font-size:12px;color:#16a36a;margin-top:6px}.mk15-rgm:empty{display:none}
+.mk15-sp{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.04em;color:#a52a62;background:#ffe3ef;border-radius:999px;padding:2px 8px;margin-bottom:4px}
+.mk15-ban{position:relative;border-radius:18px;overflow:hidden;color:#fff;background:linear-gradient(135deg,#1B0F4D,#6a2a8a 60%,#ff4f8b);padding:38px 14px 14px;cursor:pointer;box-shadow:0 12px 24px -14px rgba(106,42,138,.8)}
+.mk15-ban h3{margin:0;font-size:18px;line-height:1.2;max-width:80%;color:#fff}.mk15-ban p{margin:4px 0 10px;font-size:11.5px;opacity:.92;line-height:1.4;max-width:86%}
+.mk15-sp2{position:absolute;top:10px;left:12px;background:rgba(255,255,255,.92);color:#6a2a8a;font-size:9.5px;font-weight:900;padding:3px 8px;border-radius:999px;letter-spacing:.03em}
+.mk15-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:900}
+.mk15-em{position:absolute;right:12px;bottom:6px;font-size:46px;opacity:.85;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.mk15-see{display:inline-block;background:#fff;color:var(--violet-deep);font-weight:900;font-size:12px;padding:7px 13px;border-radius:999px}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -6998,7 +7036,7 @@ R.studio = () => {
       <div class="pr-grid"><select id="pcScope" class="field-input"><option value="all">Everything</option><option value="seller">Seller plan</option><option value="promo">Post promotion</option><option value="boost">Ad boost</option></select><input id="pcMax" class="field-input" type="number" min="0" placeholder="Max uses (0 = no limit)"></div>
       <label style="${mut}">Expires (optional)<input id="pcExp" class="field-input" type="date"></label>
       <div style="display:flex;gap:8px"><button class="cta" data-act="addCode">Create code</button><button class="outline-btn" data-act="giftCode">Make a gift code</button></div></div></div>`;
-    const desc = k => `${k.price != null && k.price !== '' ? 'Price ' + usd(+k.price) : (+k.pct) + '% off'} · ${({all:'Everything',seller:'Seller plan',promo:'Post promotion',boost:'Ad boost'})[k.scope || 'all']} · used ${S.mod.codeUse[String(k.code).toUpperCase()] || 0}${k.max ? '/' + k.max : ''}${k.exp ? ' · until ' + k.exp : ''}`;
+    const desc = k => `${k.price != null && k.price !== '' ? 'Price ' + usd(+k.price) : (+k.pct) + '% off'} · ${({all:'Everything',seller:'Seller plan',promo:'Post promotion',boost:'Ad boost',mk:'Event marketing'})[k.scope || 'all']} · used ${S.mod.codeUse[String(k.code).toUpperCase()] || 0}${k.max ? '/' + k.max : ''}${k.exp ? ' · until ' + k.exp : ''}`;
     h += codes.map((k,i) => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;${k.active === false ? 'opacity:.55' : ''}"><div><b>${esc(k.code)}</b><div style="${mut}">${desc(k)}</div></div><div style="display:flex;gap:6px"><button class="outline-btn" data-act="toggleCode" data-i="${i}">${k.active === false ? 'Enable' : 'Disable'}</button><button class="outline-btn" style="${danger}" data-act="delCode" data-i="${i}">Delete</button></div></div>`).join('');
     h += (CONFIG.PROMO_CODES || []).map(k => `<div class="card"><b>${esc(k.code)}</b> <span style="${mut}">built in · ${desc(k)}</span></div>`).join('');
     if (codes.length) h += `<button class="outline-btn" style="width:100%" data-act="copyCodes">Copy codes for everyone (paste into PROMO_CODES)</button>`;
@@ -15901,7 +15939,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 155;
+const NURU_BUILD = 156;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -19635,6 +19673,261 @@ AFTER.journey = (prev => function(el){ const r = prev?.apply(this, arguments); c
   const place = () => { const W = scene.clientWidth, H = scene.clientHeight, s = Math.max(W / 400, H / 900), ox = (W - 400 * s) / 2, oy = (H - 900 * s) / 2;
     $$('.mm-stop', scene).forEach(b => { const i = +b.dataset.i, t = .1 + (i + .5) / (n - 1) * .62, p = path.getPointAtLength(L * t); const x = ox + p.x * s; b.style.left = x + 'px'; b.style.top = (oy + p.y * s) + 'px'; b.classList.toggle('flip', x > W * .5); b.classList.add('placed'); }); };
   place(); new ResizeObserver(place).observe(scene); return r; })(AFTER.journey);
+
+/* ---------- v133: Market my event ----------
+   Posting an event stays free. Organisers who want more people to come pay Nuru to market it:
+   ⭐ Spotlight (7 days): first in Featured events with a Sponsored tag, shown first in the lists.
+   🚀 Reach (14 days): Spotlight + a Home banner for members near the event + one notification to members near it + promo codes for guests.
+   🔥 Full campaign (30 days): Reach + a second notification ("3 days to go") + our team posts it in the community feed.
+   Payment is the usual M-Pesa Paybill (Nuru promo codes from Admin Studio work, scope "Event marketing"). Featured, the banner and
+   the codes start when the organiser pays; the notifications go out only after an admin confirms the payment.
+   Results shown to the organiser are real: notifications delivered and opened (from the server) and bookings by where they came from. */
+const MK15_DEF = [
+  {id:'spot', icon:'⭐', name:'Spotlight', days:7, usd:3, f:['Top of <b>Featured events</b> with a Sponsored tag', 'Shown first in the event lists']},
+  {id:'reach', icon:'🚀', name:'Reach', days:14, usd:10, top:'MOST CHOSEN', f:['Everything in Spotlight', 'A <b>banner on Home</b> for members near the event', 'One <b>notification</b> to members near the event', '<b>Promo codes</b> for your guests (discounts on tickets)']},
+  {id:'full', icon:'🔥', name:'Full campaign', days:30, usd:25, f:['Everything in Reach, for 30 days', '<b>Two notifications</b>: announcement + “3 days to go”', 'Our team <b>posts it in the Nuru community</b> feed', 'Bookings report by where they came from']}];
+const MK15_RANK = {spot:1, reach:2, full:3};
+const mk15Pk = () => { const p = S.mod.prices?.mk; return MK15_DEF.map((x, i) => ({...x, usd:p && p[i] !== '' && +p[i] >= 0 && p[i] != null ? +p[i] : x.usd})); };
+const mk15Norm = c => String(c || '').toLowerCase().replace(/\s*county\s*$/, '').trim();
+const mk15On = e => e && e.mkUntil > Date.now() && MK15_RANK[e.mkPkg] ? e.mkPkg : (e && e.featUntil > Date.now() ? 'spot' : '');
+const mk15Rank = e => MK15_RANK[mk15On(e)] || 0;
+const mk15Day = () => new Date().toISOString().slice(0, 10);
+
+/* the organiser's own payments decide the campaign shown on their event (everyone else gets it through the event itself) */
+function mk15Apply(){
+  const now = Date.now();
+  for (const e of (S.events || []).filter(x => x.by === me())) {
+    let end = 0, best = '', start = 0;
+    myPays101('promo101').filter(x => x.plan.target === 'event' && x.plan.id === e.id).forEach(x => {
+      const s = Math.max(x.ts, end); end = s + x.plan.days * 864e5; const pk = MK15_RANK[x.plan.pkg] ? x.plan.pkg : 'spot';
+      if (end > now) { if (!start) start = s; if (s <= now && (MK15_RANK[pk] > (MK15_RANK[best] || 0))) best = pk; } });
+    if (end > now) { e.mkPkg = best || 'spot'; e.mkUntil = end; e.mkStart = start; e.featUntil = Math.max(e.featUntil || 0, end); }
+  }
+}
+promoApply101 = (prev => function(){ const r = prev.apply(this, arguments); try { mk15Apply(); } catch (e) {} return r; })(promoApply101);
+
+/* the packages sheet */
+function mk15Sheet(eid){
+  const e = evById(eid); if (!e) return;
+  const pk = mk15Pk(), on = mk15On(e); P.mk15 = {eid, i:P.mk15?.eid === eid ? P.mk15.i : 1, code:null, k:null};
+  openSheet(`<div class="mk15s"><div class="sheet-title">📣 Market my event</div>
+    <p class="mk15-sub">${on ? `Your ${esc(pk.find(x => x.id === on)?.name || 'campaign')} is on until ${dShort97(e.mkUntil || e.featUntil)}. Adding a package extends it.` : 'Posting stays free. Choose how far we spread the word about'} <b>${esc(clip(e.title, 50))}</b>.</p>
+    ${pk.map((x, i) => `<button class="mk15-pk ${i === P.mk15.i ? 'sel' : ''}" data-act="mk15Pick" data-i="${i}">${x.top ? `<span class="mk15-top">${x.top}</span>` : ''}<span class="mk15-t"><b>${x.icon} ${esc(x.name)}</b><span class="mk15-pr">KSh ${kesAmt101(x.usd).toLocaleString()}<small>${x.days} days · ${usdTxt101(x.usd)}</small></span></span><ul>${x.f.map(f => `<li>${f}</li>`).join('')}</ul></button>`).join('')}
+    <div class="promo-row"><input id="mk15Code" class="field-input" placeholder="Nuru promo code (optional)" autocapitalize="characters" aria-label="Nuru promo code"><button class="outline-btn" data-act="mk15Code">Apply</button></div>
+    <button class="cta mk15-go" id="mk15Go" data-act="mk15Go"></button>
+    <p class="pay-note">You pay by M-Pesa Paybill on the next step. Featured and the Home banner start at once; notifications go out after we confirm your payment (usually within a day).</p>
+    ${isAdmin() ? `<button class="outline-btn mk15-adm" data-act="mk15Prices">⚙️ Admin: change these prices</button>` : ''}</div>`);
+  mk15Btn();
+}
+function mk15Final(){ const x = mk15Pk()[P.mk15.i]; return P.mk15.k ? priceAfter(x.usd, P.mk15.k) : x.usd; }
+function mk15Btn(){ const b = $('#mk15Go'); if (!b) return; const x = mk15Pk()[P.mk15.i], f = mk15Final();
+  b.textContent = f <= 0 ? `Start ${x.name} for free` : `Continue · KSh ${kesAmt101(f).toLocaleString()}${f < x.usd ? ` (was ${kesAmt101(x.usd).toLocaleString()})` : ''}`; }
+A.mk15Open = el => mk15Sheet(el.dataset.id);
+A.mk15Pick = el => { P.mk15.i = +el.dataset.i; $$('.mk15-pk').forEach(b => b.classList.toggle('sel', b === el)); mk15Btn(); };
+A.mk15Code = () => { const r = findCode($('#mk15Code').value, 'mk'); if (r.err) { P.mk15.k = null; mk15Btn(); return toast(r.err); }
+  P.mk15.k = r.k; P.mk15.code = String(r.k.code).toUpperCase(); mk15Btn(); toast('Code applied'); };
+A.mk15Go = () => {
+  const e = evById(P.mk15?.eid); if (!e) return closeSheet(); const x = mk15Pk()[P.mk15.i], f = Math.round(mk15Final() * 100) / 100;
+  const from = Math.max(Date.now(), promoEnd101('event', e.id)), what = `${x.name} for ${clip(e.title, 40)} until ${dShort97(from + x.days * 864e5)}`;
+  const plan = {kind:'promo101', target:'event', id:e.id, days:x.days, pkg:x.id, ...(P.mk15.code ? {promo:P.mk15.code} : {})};
+  if (P.mk15.code) S.mod.codeUse[P.mk15.code] = (S.mod.codeUse[P.mk15.code] || 0) + 1;
+  if (f <= 0) {
+    (S.payReq83 ||= []).unshift({id:'p' + uid(), payer:me(), name:S.user.name || me(), email:S.auth?.email || '', phone:'', code:'CODE-' + P.mk15.code, method:'code', amount:0, usd:0, what:'Market my event: ' + what, plan, status:'pending', ts:Date.now()});
+    promoApply101(); save(); closeSheet(); try { shSync80(); } catch (err) {} repaint();
+    return toast(`🎉 ${x.name} is on${MK15_RANK[x.id] >= 2 ? '. Notifications go out once we confirm your code' : ''}`);
+  }
+  pbSheet101({head:'Market my event', what, usd:f, plan});
+};
+A.mk15Prices = () => { const pk = mk15Pk();
+  openSheet(`<div class="mk15s"><div class="sheet-title">Event marketing prices (USD)</div><p class="mk15-sub">Everyone sees the new prices after the next sync. KSh is worked out at the app’s rate.</p>
+    ${pk.map((x, i) => `<label class="mk15-prl">${x.icon} ${esc(x.name)} · ${x.days} days<input id="mk15P${i}" class="field-input" type="number" min="0" step="0.5" value="${x.usd}"></label>`).join('')}
+    <button class="cta" data-act="mk15PricesSave">Save prices</button></div>`); };
+A.mk15PricesSave = () => { const v = MK15_DEF.map((_, i) => parseFloat($('#mk15P' + i).value)); if (v.some(n => !(n >= 0))) return toast('Check the prices');
+  S.mod.prices = {...(S.mod.prices || {}), mk:v}; save(); try { shSync80(); } catch (e) {} closeSheet(); toast('Prices saved'); };
+
+/* admin: confirming a Reach or Full payment plans the notifications on the server */
+async function mk15Plan(x, quiet){
+  try { let r, j = {};
+    for (let i = 0; i < 4; i++) {                       // the confirmation must reach the server first
+      try { await shSync80(); } catch (e) {}
+      r = await cfFetch('/mk/approve', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({eid:x.plan.id, pkg:x.plan.pkg, pay:x.id})});
+      j = await r.json().catch(() => ({})); if (r.ok || !/payment_not_confirmed/.test(JSON.stringify(j))) break; await new Promise(z => setTimeout(z, 2500)); }
+    if (!r.ok) throw new Error(JSON.stringify(j) || 'failed');
+    (S.mk15Planned ||= {})[x.id] = Date.now(); save();
+    if (!quiet) toast(`📣 Notifications planned for ${(j.shots || []).map(s => dShort97(s.at)).join(' and ')}`);
+    return true;
+  } catch (e) { if (!quiet) toast(/event_started/.test(e.message) ? 'The event has already started, so no notification was planned' : 'Could not plan the notifications yet. Open Payments again to retry'); return false; }
+}
+A.pbDecide83 = (prev => function(el){ const r = prev.apply(this, arguments), x = (S.payReq83 || []).find(y => y.id === el.dataset.id);
+  if (x && x.status === 'confirmed' && x.plan?.kind === 'promo101' && x.plan.target === 'event' && MK15_RANK[x.plan.pkg] >= 2 && !S.mk15Planned?.[x.id]) {
+    mk15Plan(x).then(ok => { if (ok && x.plan.pkg === 'full') setTimeout(() => { const e = evById(x.plan.id);
+      openSheet(`<div class="mk15s" style="text-align:center"><div class="sheet-title">🔥 Full campaign confirmed</div><p class="mk15-sub">Part of this package is a post by Nuru in the community feed${e ? ` about <b>${esc(e.title)}</b>` : ''}.</p>
+        ${e ? `<button class="cta" data-act="mk15Post" data-id="${e.id}">📣 Post it in the community now</button>` : '<p class="mk15-sub">The event is not on this device yet. Open it from Events to share it.</p>'}<button class="cta ghost" style="margin-top:8px" data-act="closeSheet">Later</button></div>`); }, 500); });
+  }
+  return r; })(A.pbDecide83);
+A.mk15Post = el => { closeSheet(); A.evToFeed(el); try { shSync80(); } catch (e) {} };
+A.pbAdmin83 = (prev => function(){ const r = prev.apply(this, arguments);
+  (S.payReq83 || []).filter(x => x.status === 'confirmed' && x.plan?.kind === 'promo101' && x.plan.target === 'event' && MK15_RANK[x.plan.pkg] >= 2 && !S.mk15Planned?.[x.id] && Date.now() - (x.decidedAt || 0) < 30 * 864e5).slice(0, 5).forEach(x => mk15Plan(x, true));
+  return r; })(A.pbAdmin83);
+R.studio = (prev => function(){ return prev.apply(this, arguments).replace('<option value="boost">Ad boost</option>', '<option value="boost">Ad boost</option><option value="mk">Event marketing</option>'); })(R.studio);
+
+/* the organiser's dashboard: the offer, or the campaign and its results */
+function mk15Uses(e, code){ return regsOf(e.id).filter(r => r.promo === code && !['cancelled', 'declined', 'expired'].includes(r.status)).length; }
+function mk15Card(e){
+  const on = mk15On(e), pk = mk15Pk(), now = Date.now();
+  if (!on) return `<div class="card mk15-offer"><h3>Want a full house?</h3><p>Let Nuru market your event: Featured spots, a Home banner, a notification to members near you, and promo codes for your guests.</p><button class="mk15-cta" data-act="mk15Open" data-id="${e.id}">📣 Market my event</button></div>`;
+  const x = pk.find(p => p.id === on) || pk[0], start = e.mkStart || now, end = e.mkUntil || e.featUntil, pct = Math.max(4, Math.min(100, (now - start) / Math.max(1, end - start) * 100));
+  const regs = regsOf(e.id).filter(r => r.created >= start && r.status === 'confirmed'), by = {notif:0, banner:0, featured:0, code:0, other:0};
+  regs.forEach(r => { by[r.src && by[r.src] != null ? r.src : r.promo ? 'code' : 'other'] += r.qty || 1; });
+  const codes = (e.codes || []), cu = regsOf(e.id).filter(r => r.promo && r.status === 'confirmed').length, rk = MK15_RANK[on];
+  const pays = myPays101('promo101').filter(p => p.plan.target === 'event' && p.plan.id === e.id && MK15_RANK[p.plan.pkg] >= 2), waiting = pays.some(p => p.status === 'pending');
+  const step = (ok, t) => `<div><span class="mk15-d ${ok ? 'ok' : ''}">${ok ? '✓' : '·'}</span><span>${t}</span></div>`;
+  return `<div class="card mk15-res"><div class="mk15-row"><b>${x.icon} ${esc(x.name)} campaign</b><small>until ${dShort97(end)}</small></div><div class="mk15-bar"><i style="width:${pct}%"></i></div>
+    <div class="mk15-tl">${step(true, '<b>Featured</b> at the top of Events · Sponsored')}
+      ${rk >= 2 ? step(true, `<b>Home banner</b> for members ${e.format === 'online' ? 'everywhere' : 'near ' + esc(e.town || e.county || 'the event')}`) : ''}
+      ${rk >= 2 ? `<div id="mk15N"><span class="mk15-d">·</span><span><b>Notification</b> ${waiting ? '· waiting for us to confirm your payment' : '· loading…'}</span></div>` : ''}
+      ${rk >= 2 ? step(codes.length > 0, `<b>Promo codes</b> · ${codes.length ? `${codes.length} code${codes.length > 1 ? 's' : ''}, ${cu} booking${cu === 1 ? '' : 's'}` : 'none yet'} <button class="mk15-lnk" data-act="mk15Codes" data-id="${e.id}">${codes.length ? 'Manage' : 'Create one'}</button>`) : ''}</div>
+    <div class="mk15-st"><div><b>${regs.reduce((n, r) => n + (r.qty || 1), 0)}</b><small>BOOKED SINCE</small></div><div><b id="mk15Sent">${rk >= 2 ? '…' : '—'}</b><small>NOTIFIED</small></div><div><b id="mk15Open">${rk >= 2 ? '…' : '—'}</b><small>OPENED</small></div></div>
+    ${regs.length ? `<div class="mk15-src"><b>Where bookings came from</b>${[['notif', 'Notification'], ['banner', 'Home banner'], ['featured', 'Featured events'], ['code', 'Promo code'], ['other', 'Other']].filter(([k]) => by[k]).map(([k, t]) => `<div><span>${t}</span><b>${by[k]}</b></div>`).join('')}</div>` : ''}
+    <button class="mk15-cta" data-act="mk15Open" data-id="${e.id}">${rk < 3 ? '⏫ Upgrade or extend' : '➕ Extend the campaign'}</button></div>`;
+}
+R.eventdash = (prev => function(){ let h = prev.apply(this, arguments); const e = evById(P.eid);
+  h = h.replace(/<button class="outline-btn ev101"[^>]*>[^<]*<\/button>/, '');
+  if (!e || e.by !== me() || e.status !== 'published' || e.end < Date.now() || (P.dtab || 'overview') !== 'overview') return h;
+  try { mk15Apply(); } catch (err) {}
+  return h.replace(/(<div class="body[^"]*"[^>]*>)/, (m) => m + mk15Card(e));
+})(R.eventdash);
+AFTER.eventdash = (prev => function(el){ const r = prev?.apply(this, arguments); const e = evById(P.eid);
+  if (e && e.by === me() && (e.codes || []).length) { const cu = Object.fromEntries(e.codes.map(c => [c.code, mk15Uses(e, c.code)])); if (JSON.stringify(cu) !== JSON.stringify(e.codeUse || {})) { e.codeUse = cu; save(); } }
+  if (!e || !$('#mk15Sent', el) || mk15Rank(e) < 2 || !CF()) return r;
+  cfFetch('/mk/stats?eid=' + encodeURIComponent(e.id)).then(x => x.ok ? x.json() : null).then(j => { if (!j || !document.body.contains(el)) return;
+    const L = j.blasts || [], sent = L.reduce((n, b) => n + (+b.got || 0), 0), op = L.reduce((n, b) => n + (+b.opened || 0), 0), nx = $('#mk15N', el);
+    $('#mk15Sent', el).textContent = sent.toLocaleString(); $('#mk15Open', el).textContent = op.toLocaleString();
+    if (nx && L.length) nx.innerHTML = `<span class="mk15-d ${L.some(b => +b.state >= 1) ? 'ok' : ''}">${L.some(b => +b.state >= 1) ? '✓' : '·'}</span><span><b>Notification${L.length > 1 ? 's' : ''}</b> · ${L.map(b => +b.state >= 1 ? `${b.n === 2 ? '3 days to go: ' : ''}reached ${(+b.got || 0).toLocaleString()} of ${(+b.queued || 0).toLocaleString()} members nearby` : `${b.n === 2 ? '“3 days to go”' : 'planned'} for ${dShort97(b.at)}`).join(' · ')}</span>`;
+    else if (nx) nx.innerHTML = `<span class="mk15-d">·</span><span><b>Notification</b> · waiting for us to confirm your payment</span>`;
+  }).catch(() => {});
+  return r; })(AFTER.eventdash);
+
+/* promo codes for guests */
+function mk15CodesSheet(eid){
+  const e = evById(eid); if (!e) return; const can = mk15Rank(e) >= 2, paid = e.regType === 'paid' && (e.tickets || []).some(t => t.price > 0);
+  P.mk15c = {eid, pct:15, off:'', tid:'all', max:50};
+  const codes = e.codes || [];
+  openSheet(`<div class="mk15s"><div class="sheet-title">🎟️ Guest promo codes</div>
+    <p class="mk15-sub">Give people a code to share on WhatsApp, at church or on posters. They type it when buying a ticket and the price drops. You see how many bookings each code brought.</p>
+    ${!paid ? '<p class="mk15-warn">Promo codes work on paid tickets. This event has no paid tickets.</p>' : ''}
+    ${codes.map((c, i) => `<div class="mk15-pc ${c.on === false ? 'off' : ''}"><div><div class="k">${esc(c.code)}</div><div class="m"><b>${c.pct ? c.pct + '% off' : 'KSh ' + (+c.off).toLocaleString() + ' off'}</b> ${c.tid !== 'all' ? esc((e.tickets.find(t => t.id === c.tid) || {}).name || '') : 'all tickets'} · ${mk15Uses(e, c.code)}${c.max ? ' of ' + c.max : ''} used${c.exp ? ' · ends ' + dShort97(new Date(c.exp + 'T12:00')) : ''}${c.on === false ? ' · paused' : ''}</div></div>
+      <button class="outline-btn" data-act="mk15CShare" data-i="${i}">Share</button><button class="outline-btn" data-act="mk15CTog" data-i="${i}">${c.on === false ? 'Resume' : 'Pause'}</button></div>`).join('')}
+    ${can && paid ? `<div class="mk15-new"><b>New code</b>
+      <label class="mk15-lab">CODE<input id="mk15CC" class="field-input" maxlength="16" autocapitalize="characters" placeholder="e.g. YOUTH20"></label>
+      <div class="mk15-lab">DISCOUNT</div><div class="mk15-chips" data-g="pct">${[10, 15, 20, 25, 50].map(n => `<button class="${n === 15 ? 'on' : ''}" data-act="mk15Chip" data-g="pct" data-v="${n}">${n}%</button>`).join('')}<button data-act="mk15Chip" data-g="pct" data-v="off">KSh off…</button></div>
+      <input id="mk15Off" class="field-input" inputmode="numeric" placeholder="Amount off each ticket, in KSh" hidden>
+      <div class="mk15-lab">FOR</div><div class="mk15-chips">${[['all', 'All tickets'], ...e.tickets.filter(t => t.price > 0).map(t => [t.id, t.name])].map(([v, t]) => `<button class="${v === 'all' ? 'on' : ''}" data-act="mk15Chip" data-g="tid" data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div>
+      <div class="mk15-lab">LIMIT</div><div class="mk15-chips">${[[20, '20 uses'], [50, '50 uses'], [100, '100 uses'], [0, 'No limit']].map(([v, t]) => `<button class="${v === 50 ? 'on' : ''}" data-act="mk15Chip" data-g="max" data-v="${v}">${t}</button>`).join('')}</div>
+      <label class="mk15-lab">ENDS (OPTIONAL)<input id="mk15Exp" class="field-input" type="date"></label>
+      <button class="cta" data-act="mk15CAdd">Create code</button></div>`
+      : can ? '' : `<p class="mk15-warn">Promo codes come with the Reach and Full campaign packages.</p><button class="cta" data-act="mk15Open" data-id="${e.id}">📣 See the packages</button>`}</div>`);
+}
+A.mk15Codes = el => mk15CodesSheet(el.dataset.id);
+A.mk15Chip = el => { const g = el.dataset.g; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); P.mk15c[g] = el.dataset.v;
+  if (g === 'pct') { $('#mk15Off').hidden = el.dataset.v !== 'off'; if (el.dataset.v === 'off') $('#mk15Off').focus(); } };
+A.mk15CAdd = () => { const e = evById(P.mk15c.eid); if (!e || e.by !== me()) return;
+  const code = ($('#mk15CC').value || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  if (code.length < 3) return toast('Use a code of at least 3 letters or numbers'); if ((e.codes || []).some(c => c.code === code)) return toast('You already have that code');
+  const c = {code, tid:P.mk15c.tid, max:+P.mk15c.max || 0, exp:$('#mk15Exp').value || '', on:true, ts:Date.now()};
+  if (P.mk15c.pct === 'off') { const v = parseInt($('#mk15Off').value, 10); if (!(v > 0)) return toast('Enter the amount off in KSh'); c.off = v; } else c.pct = +P.mk15c.pct;
+  if (c.exp && new Date(c.exp + 'T23:59:59') < new Date()) return toast('Choose an end date in the future');
+  (e.codes ||= []).unshift(c); e.updated = Date.now(); save(); try { shSync80(); } catch (err) {} toast('Code ' + code + ' created'); mk15CodesSheet(e.id); };
+A.mk15CTog = el => { const e = evById(P.mk15c.eid), c = e?.codes?.[+el.dataset.i]; if (!c) return; c.on = c.on === false; e.updated = Date.now(); save(); try { shSync80(); } catch (err) {} mk15CodesSheet(e.id); };
+A.mk15CShare = el => { const e = evById(P.mk15c.eid), c = e?.codes?.[+el.dataset.i]; if (!c) return;
+  const txt = `🎟️ ${e.title} · ${fmtWhen(e)}\nUse code ${c.code} for ${c.pct ? c.pct + '% off' : 'KSh ' + c.off + ' off'} your ticket on Nuru.\n${location.origin}/?event=${encodeURIComponent(e.id)}`;
+  if (navigator.share) navigator.share({text:txt}).catch(() => {}); else copyText(txt, 'Copied. Paste it anywhere to share'); };
+
+/* guests: a promo code box when buying tickets */
+function mk15Valid(e, raw, tid){
+  const code = String(raw || '').trim().toUpperCase(); if (!code) return {err:'Enter a code'};
+  const c = (e.codes || []).find(x => x.code === code); if (!c || c.on === false) return {err:'That code is not valid for this event'};
+  if (c.exp && new Date(c.exp + 'T23:59:59') < new Date()) return {err:'This code has expired'};
+  if (c.max && Math.max(e.codeUse?.[code] || 0, e.by === me() ? mk15Uses(e, code) : 0) >= c.max) return {err:'This code has been fully used'};
+  if (tid && c.tid && c.tid !== 'all' && c.tid !== tid) return {err:`This code is for ${(e.tickets.find(t => t.id === c.tid) || {}).name || 'another'} tickets`};
+  return {c};
+}
+const mk15Disc = (price, c) => c.pct ? Math.max(0, Math.round(price * (1 - c.pct / 100))) : Math.max(0, price - (+c.off || 0));
+function mk15Swap(fn){
+  const e = P.rg && evById(P.rg.eid), t = e && e.tickets.find(x => x.id === P.rg.tid), c = P.rg?.code && e ? mk15Valid(e, P.rg.code, P.rg.tid).c : null;
+  if (!t || !c || !t.price) return fn(); const orig = t.price; t.price = mk15Disc(orig, c);
+  try { return fn(); } finally { t.price = orig; }
+}
+A.evRegister = (prev => function(el){ const r = prev.apply(this, arguments), e = evById(el.dataset.id);
+  if (!e || !P.rg || e.regType !== 'paid' || !(e.codes || []).some(c => c.on !== false)) return r;
+  P.rg.code = null; const box = document.querySelector('.ev-regsheet') || document, at = box.querySelector('.ev-qty') || box.querySelector('.ev-ticks');
+  at?.insertAdjacentHTML('afterend', `<div class="mk15-rg"><div class="promo-row"><input id="rgCode" class="field-input" placeholder="Promo code" autocapitalize="characters" aria-label="Promo code"><button class="outline-btn" data-act="mk15RgCode">Apply</button></div><div id="rgCodeMsg" class="mk15-rgm"></div></div>`);
+  return r; })(A.evRegister);
+A.mk15RgCode = () => { const e = evById(P.rg?.eid); if (!e) return; const v = mk15Valid(e, $('#rgCode').value, P.rg.tid);
+  if (v.err) { P.rg.code = null; $('#rgCodeMsg').textContent = ''; evRegTotal(); return toast(v.err); }
+  P.rg.code = v.c.code; const t = e.tickets.find(x => x.id === P.rg.tid);
+  $('#rgCodeMsg').innerHTML = `✓ <b>${esc(v.c.code)}</b> · ${v.c.pct ? v.c.pct + '% off' : 'KSh ' + (+v.c.off).toLocaleString() + ' off'} each ticket${t ? ` · ${ksh(t.price)} → <b>${ksh(mk15Disc(t.price, v.c))}</b>` : ''}`; evRegTotal(); toast('Code applied'); };
+evRegTotal = (prev => function(){ return mk15Swap(() => prev.apply(this, arguments)); })(evRegTotal);
+A.evTick = (prev => function(el){ const r = prev.apply(this, arguments); if (P.rg?.code) { const e = evById(P.rg.eid), v = e && mk15Valid(e, P.rg.code, P.rg.tid);
+  if (!v || v.err) { P.rg.code = null; if ($('#rgCodeMsg')) $('#rgCodeMsg').textContent = v?.err || ''; } evRegTotal(); } return r; })(A.evTick);
+A.evRegGo = (prev => function(){ const e = P.rg && evById(P.rg.eid), n0 = S.regs.length, code = P.rg?.code || null, src = P.evSrc?.eid === e?.id ? P.evSrc.src : '';
+  const r = mk15Swap(() => prev.apply(this, arguments));
+  for (const x of S.regs.slice(n0)) if (e && x.eventId === e.id) { if (code) x.promo = code; if (src) x.src = src; }
+  if (S.regs.length > n0) save();
+  return r; })(A.evRegGo);
+
+/* where people came from: the banner, a notification or Featured */
+A.openEvent = (prev => function(el){ const e = evById(el.dataset.id);
+  P.evSrc = el.dataset.src ? {eid:el.dataset.id, src:el.dataset.src} : e && e.featUntil > Date.now() && e.by !== me() ? {eid:e.id, src:P.evSrc?.eid === e.id ? P.evSrc.src : 'featured'} : P.evSrc;
+  return prev.apply(this, arguments); })(A.openEvent);
+{ const q = new URLSearchParams(location.search); if (q.get('mk') && q.get('event')) P.evSrc = {eid:q.get('event'), src:'notif'}; }
+navigator.serviceWorker?.addEventListener('message', ev => { try { const u = new URL(ev.data?.url || '', location.href); if (ev.data?.nuru === 'event' && u.searchParams.get('mk')) P.evSrc = {eid:u.searchParams.get('event'), src:'notif'}; } catch (e) {} });
+
+/* everyone: Sponsored tag, sponsored events first, and the Home banner near the event */
+evCard = (prev => function(e){ const h = prev.apply(this, arguments); return mk15On(e) && e.by !== me() ? h.replace('<div class="ev-body">', '<div class="ev-body"><span class="mk15-sp">Sponsored</span>') : h; })(evCard);
+evFiltered = (prev => function(){ const L = prev.apply(this, arguments); return Array.isArray(L) ? [...L.filter(e => mk15Rank(e)), ...L.filter(e => !mk15Rank(e))] : L; })(evFiltered);
+function mk15Near(e){
+  if (e.format === 'online') return true;
+  if (S.loc.county && e.county && mk15Norm(S.loc.county) === mk15Norm(e.county)) return true;
+  const k = evKm(e); if (k != null) return k <= 50;
+  return !S.loc.county && S.loc.lat == null && (S.user.country || 'KE') === 'KE';
+}
+function mk15Banner(){
+  const now = Date.now(), hide = S.mk15Hide || {}, d = mk15Day();
+  const L = (S.events || []).filter(e => mk15Rank(e) >= 2 && e.by !== me() && e.status === 'published' && e.visibility !== 'unlisted' && e.visibility !== 'private' && e.end > now && hide[e.id] !== d && mk15Near(e));
+  if (!L.length) return ''; const e = L[Math.floor(now / 36e5) % L.length], from = e.regType === 'paid' && e.tickets?.length ? fromPrice(e) : 0;
+  const code = (e.codes || []).find(c => c.on !== false && c.pct && (!c.exp || new Date(c.exp + 'T23:59:59') > new Date()));
+  return `<div class="mk15-ban" data-act="openEvent" data-id="${e.id}" data-src="banner" role="button" tabindex="0" aria-label="Sponsored event: ${esc(e.title)}">
+    <span class="mk15-sp2">SPONSORED EVENT</span><button class="mk15-x" data-act="mk15Hide" data-id="${e.id}" aria-label="Hide for today">✕</button><span class="mk15-em">${evCat(e.cat)[1]}</span>
+    <h3>${esc(e.title)}</h3><p>${esc(fmtWhen(e))}${e.format !== 'online' && (e.town || e.venue) ? ' · ' + esc(e.town || e.venue) : e.format === 'online' ? ' · Online' : ''}${from ? ' · from ' + ksh(from) : e.regType !== 'paid' ? ' · Free' : ''}${code ? ` · code <b>${esc(code.code)}</b> ${code.pct}% off` : ''}</p>
+    <span class="mk15-see">See event ▶</span></div>`;
+}
+A.mk15Hide = (el, ev) => { ev?.stopPropagation?.(); (S.mk15Hide ||= {})[el.dataset.id] = mk15Day(); save(); repaint(); };
+R.home = (prev => function(){ const h = prev.apply(this, arguments); let b = ''; try { b = mk15Banner(); } catch (e) {} return b ? h.replace(/(<div class="body[^"]*"[^>]*>)/, m => m + b) : h; })(R.home);
+
+/* after publishing: offer marketing once */
+function mk15Offer(id){ const e = evById(id); if (!e || e.status !== 'published' || (S.mk15Asked ||= {})[id]) return; S.mk15Asked[id] = Date.now(); save();
+  openSheet(`<div class="mk15s" style="text-align:center"><div class="mk15-big">🎉</div><div class="sheet-title">Your event is live!</div><p class="mk15-sub">Posting is free. Want more people to come? Nuru can feature it, show it on Home to members near you, send them a notification, and give you promo codes for your guests.</p>
+    <button class="cta mk15-go" data-act="mk15Open" data-id="${id}">📣 See marketing packages</button><button class="cta ghost" style="margin-top:8px" data-act="closeSheet">Not now</button></div>`); }
+A.efPublish = (prev => function(){ const id = P.ef?.id, was = id && evById(id)?.status; const r = prev.apply(this, arguments);
+  if (id && (!was || was === 'draft') && evById(id)?.status === 'published') setTimeout(() => mk15Offer(id), 1200); return r; })(A.efPublish);
+A.evPublish = (prev => function(el){ const id = el?.dataset?.id, was = id && evById(id)?.status; const r = prev.apply(this, arguments);
+  if (id && was === 'draft' && evById(id)?.status === 'published') setTimeout(() => mk15Offer(id), 1200); return r; })(A.evPublish);
+
+/* "Events near me": where this phone is, so only nearby members are told about an event */
+async function mk15Loc(force){
+  try { if (!CF() || !('serviceWorker' in navigator) || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (!sub) return;
+    const b = {endpoint:sub.endpoint, on:S.mkNear !== false, county:S.loc.county || '', lat:S.loc.lat ?? '', lng:S.loc.lng ?? '', country:S.user.country || '', tz:myTz103()};
+    const k = cfHash(JSON.stringify(b)) + ':' + mk15Day(); if (!force && S.mk15LocK === k) return;
+    const r = await cfFetch('/push/loc', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(b)}); if (r.ok) { S.mk15LocK = k; save(); }
+  } catch (e) {}
+}
+setTimeout(() => mk15Loc(), 7000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => mk15Loc(), 3000); });
+A.mk15NearTog = () => { S.mkNear = S.mkNear === false; save(); repaint(); mk15Loc(true); toast(S.mkNear !== false ? 'You’ll hear about events near you' : 'Event notifications turned off'); };
+R.settings = (prev => () => prev().replace('<div class="section-title">Data</div>', () => `<div class="settings-group"><button class="settings-item" data-act="mk15NearTog" role="switch" aria-checked="${S.mkNear !== false}"><span>📣 Events near me<small class="si-sub">At most one a day, about events near you</small></span><span class="switch ${S.mkNear !== false ? 'on' : ''}"></span></button></div><div class="section-title">Data</div>`))(R.settings);
+setTimeout(() => { try { promoApply101(); } catch (e) {} }, 4000);
 
 /* ---------- boot ---------- */
 

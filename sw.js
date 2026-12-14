@@ -3,7 +3,7 @@
    and you get them the next time Nuru starts. Opening Nuru uses the copy saved on the phone, so it opens at once;
    only when a newer version has been uploaded does it load the new one instead (once, straight away, with no second reload).
    The server's /api is never cached. The saved Bible ("nuru-bible") and reminders ("nuru-votd") are kept across updates. */
-const CACHE = 'nuru-b155', KEEP = ['nuru-bible', 'nuru-votd'];
+const CACHE = 'nuru-b156', KEEP = ['nuru-bible', 'nuru-votd'];
 const buildOf = t => ((String(t || '').match(/build\s+(\d+)/i) || [])[1]) || '';
 const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 async function latestBuild(ms) { const r = await timeout(fetch('/version.txt?sw=' + Date.now(), {cache:'no-store'}), ms); return r.ok ? buildOf(await r.text()) : ''; }
@@ -41,7 +41,16 @@ self.addEventListener('fetch', e => {
    The app keeps both lists here: /votd.json (two weeks of verses) and /events.json (your tickets). */
 const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 async function readJ(c, k, d) { try { const r = await c.match(k); return r ? await r.json() : d; } catch (err) { return d; } }
+/* an event that Nuru is marketing near you: the server keeps it, the helper asks for it with this phone's address */
+async function mkNext() {
+  try { const sub = await self.registration.pushManager.getSubscription(); if (!sub) return null;
+    const r = await timeout(fetch('/api/mk/q?ep=' + encodeURIComponent(sub.endpoint), {cache:'no-store'}), 4000); if (!r.ok) return null;
+    const j = await r.json(); return j && j.id ? {...j, ep:sub.endpoint} : null; } catch (err) { return null; }
+}
 self.addEventListener('push', e => e.waitUntil((async () => {
+  const mk = await mkNext();
+  if (mk) return self.registration.showNotification(String(mk.title || 'Event near you'), {body:String(mk.body || ''), icon:'/icon-192.png', badge:'/icon-192.png', tag:'nuru-mk-' + mk.id, renotify:true,
+    data:{url:'/?event=' + encodeURIComponent(mk.eid) + '&mk=' + encodeURIComponent(mk.id), mk:mk.id, ep:mk.ep}});
   const c = await caches.open('nuru-votd'), now = Date.now(), shown = await readJ(c, '/shown.json', {ev:{}, votd:''});
   const evs = await readJ(c, '/events.json', []);
   const due = evs.filter(x => x.at <= now + 20 * 6e4 && x.start > now && !shown.ev[x.rid]).sort((a, b) => a.start - b.start)[0];
@@ -77,7 +86,8 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   await self.registration.showNotification(title, {body, icon:'/icon-192.png', badge:'/icon-192.png', tag, renotify:!quiet, silent:quiet, requireInteraction:tag === 'nuru-votd', data:{url}});   /* the verse stays until opened or swiped away */
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
-  const url = (e.notification.data && e.notification.data.url) || '/';
+  const url = (e.notification.data && e.notification.data.url) || '/', d = e.notification.data || {};
+  if (d.mk) { try { await timeout(fetch('/api/mk/open', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({ep:d.ep, id:d.mk})}), 3000); } catch (err) {} }
   for (const c of await self.clients.matchAll({type:'window', includeUncontrolled:true})) { if ('focus' in c) { try { c.postMessage({nuru:url.includes('event=') ? 'event' : url.includes('journey=') ? 'journey' : url.includes('wc=') ? 'wc' : 'votd', url}); await c.focus(); return; } catch (err) {} } }
   await self.clients.openWindow(url);
 })()); });
