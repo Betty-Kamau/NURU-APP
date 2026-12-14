@@ -3641,6 +3641,29 @@ html.ed108-open,html.ed108-open body{overflow:hidden}
 .w8story b{display:block;font-size:14.5px;margin-bottom:6px;color:var(--ink)}.w8story p{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1.6;color:var(--ink)}
 details.w8story{margin:10px 0}details.w8story summary{font-weight:700;font-size:13px;color:var(--violet);cursor:pointer}details.w8story p{margin-top:8px}
 .w8big{font-size:40px;text-align:center;letter-spacing:4px;margin:6px 0 12px;line-height:1.3}
+/* v120: holiday decorations on the challenge ribbon */
+.w8rib.w9 .w8rev{clip-path:inset(-46px -20px -20px var(--x,100%))}
+.w8rib .w9deco{position:absolute;left:0;right:0;top:0;height:64px;pointer-events:none;z-index:1}
+.w8rib .w9gar{position:absolute;left:34px;right:26px;top:8px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--g1) 0 10px,var(--g2) 10px 20px);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.w8rib .w9f{position:absolute;top:-34px;width:24px;height:46px;font-style:normal;transform-origin:50% 100%}
+.w8rib .w9f s{position:absolute;left:11px;top:20px;width:1.5px;height:22px;background:rgba(80,60,20,.55)}
+.w8rib .w9f b{position:absolute;left:0;top:0;width:24px;text-align:center;font-size:19px;line-height:22px;font-weight:400;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.w8rib .w9f.sw{animation:w9sway 3.2s ease-in-out infinite}
+@keyframes w9sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.w8rib.w9-goodfriday .w9f s,.w8rib.w9-ash .w9f s{background:rgba(60,50,80,.5)}
+@media (prefers-reduced-motion:reduce){.w8rib .w9f.sw{animation:none}}
+/* v121: a neat tick on the medallion when today is done */
+.w8rib .w8ok{position:absolute;right:-1px;top:-1px;width:20px;height:20px;border-radius:50%;background:#16a34a;color:#fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:3}
+/* v122: the topic in a small dark tag above the ribbon */
+.w8rib .w8tag{position:absolute;right:10px;bottom:calc(100% - 6px);max-width:min(260px,calc(100vw - 40px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#1B0F4D;color:#fff;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.22);opacity:0;transform:translateY(6px);transition:opacity .35s ease .45s,transform .35s ease .45s;z-index:4;pointer-events:none}
+.w8rib .w8tag::after{content:"";position:absolute;right:24px;top:100%;border:5px solid transparent;border-top-color:#1B0F4D}
+.w8rib .w8tag.hi{bottom:calc(100% + 30px)}
+.w8rib[data-out="1"] .w8tag{opacity:1;transform:none}
+.w8rib[data-out="0"] .w8tag{transition-delay:0s}
+.w8rib .w8prog{display:flex;align-items:center;gap:7px;margin-top:4px}.w8rib .w8prog .w8dots{margin-top:0}
+.w8rib .w8prog small{font-size:11px;font-weight:800;margin:0;opacity:.9}
+.w8rib .w8txt b{font-size:14px}
+@media (prefers-reduced-motion:reduce){.w8rib .w8tag{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15707,7 +15730,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 140;
+const NURU_BUILD = 143;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -18742,15 +18765,15 @@ A.sparksInfo = () => openSheet(`<div class="sheet-title">✨ Your sparks: ${(S.s
    It rolls out when Nuru opens, then rolls back and out again once a minute. */
 const W8_SPECKS = Array.from({length:14}, (_, i) => `<i style="left:${(i * 37) % 90}px;top:${(i * 13) % 10}px;opacity:${(.4 + (i % 4) * .15).toFixed(2)}"></i>`).join('');
 let w8Shown = false, w8Timer = 0;
-const W8_PAL = [   // a new colour every week; dark text on light metals, white text on deep ones
-  {n:'gold', b:['#b07c1f','#f6d784','#d9a637','#fbe6a6','#c8902a','#f2cf72','#a8741c'], t:['#8a5a12','#c8902a','#e6b955'], fd:'#6e4508', tx:'#3a2604', ts:'0 1px 0 rgba(255,240,200,.6)', dt:'rgba(90,55,0,.25)', d:'#5a3a00', m:['#fbe6a6','#d9a637','#a8741c'], rt:'#efe3c2', rf:'#c98a12'},
-  {n:'ruby', b:['#7a0f1f','#c9334a','#a8162b','#d6465c','#931427','#c22f46','#650c19'], t:['#4f0812','#931427','#cf3a50'], fd:'#3a050d', tx:'#fff', ts:'0 1px 2px rgba(50,0,8,.75)', dt:'rgba(255,255,255,.3)', d:'#ffe08a', m:['#f79aa7','#a8162b','#650c19'], rt:'#f6d3d9', rf:'#c41d36'},
-  {n:'emerald', b:['#0b5a3c','#1f9a6a','#11865a','#27a374','#0e7350','#1d9466','#094a31'], t:['#063a26','#0e7350','#2fae7c'], fd:'#042a1b', tx:'#fff', ts:'0 1px 2px rgba(0,40,25,.75)', dt:'rgba(255,255,255,.3)', d:'#ffe08a', m:['#7fe6bd','#11865a','#094a31'], rt:'#d3f1e4', rf:'#13925f'},
-  {n:'silver', b:['#8e959e','#eef1f4','#b6bcc4','#ffffff','#9ea5ad','#e3e7eb','#7d848d'], t:['#5f666f','#9ea5ad','#d3d8de'], fd:'#4a5058', tx:'#22262c', ts:'0 1px 0 rgba(255,255,255,.7)', dt:'rgba(30,35,45,.22)', d:'#2b3038', m:['#ffffff','#b6bcc4','#7d848d'], rt:'#e6e9ee', rf:'#6f7883'},
-  {n:'sapphire', b:['#13306e','#3d6fd6','#1f4bb0','#4a7ce0','#1a3f95','#3a6ad0','#102a5e'], t:['#0b1f4a','#1a3f95','#4673d6'], fd:'#081739', tx:'#fff', ts:'0 1px 2px rgba(5,15,45,.75)', dt:'rgba(255,255,255,.3)', d:'#ffe08a', m:['#9ab8f7','#1f4bb0','#102a5e'], rt:'#d9e3fa', rf:'#2f62d0'},
-  {n:'rose', b:['#b76e5a','#f6cfbf','#d3927c','#fde6dc','#c47a63','#f0bfaa','#a35f4c'], t:['#7d4334','#b8705c','#e4a993'], fd:'#5e2e22', tx:'#3f160c', ts:'0 1px 0 rgba(255,235,225,.6)', dt:'rgba(80,25,10,.22)', d:'#5a2010', m:['#fde6dc','#d3927c','#a35f4c'], rt:'#f6ddd3', rf:'#b8573d'},
-  {n:'amethyst', b:['#3d1a6e','#7d4bd0','#5b2ba3','#8a5ad8','#4d2390','#7445c8','#33155e'], t:['#26104a','#4d2390','#8558cf'], fd:'#1c0b38', tx:'#fff', ts:'0 1px 2px rgba(20,5,45,.75)', dt:'rgba(255,255,255,.3)', d:'#ffe08a', m:['#cbb0f7','#5b2ba3','#33155e'], rt:'#e8dcfa', rf:'#7a45c8'},
-  {n:'bronze', b:['#6b3d14','#b0733a','#94561f','#bd8045','#7f4a1a','#a86d35','#5a3211'], t:['#42250b','#7f4a1a','#c07f42'], fd:'#2f1a07', tx:'#fff', ts:'0 1px 2px rgba(40,20,0,.75)', dt:'rgba(255,255,255,.3)', d:'#ffe08a', m:['#f0bf8a','#94561f','#5a3211'], rt:'#f3e1cd', rf:'#a5652a'}];
+const W8_PAL = [   // a new colour every week, bright and clear on every screen; dark writing on light colours, white on deep ones
+  {n:'gold', b:['#d9a40c','#ffe880','#f7c81e','#fff3b0','#efb912','#ffdc55','#d29c0a'], t:['#b07e00','#e6ad00','#ffd84d'], fd:'#7a5600', tx:'#3b2a00', ts:'0 1px 0 rgba(255,248,215,.7)', dt:'rgba(80,55,0,.25)', d:'#4a3300', m:['#fff3b0','#f7c81e','#d29c0a'], rt:'#fbeec0', rf:'#e6ad00'},
+  {n:'red', b:['#b3001b','#f0384c','#d81530','#f24a5c','#c8102a','#ea3045','#9e0018'], t:['#7d0013','#c8102a','#f0384c'], fd:'#5a000d', tx:'#fff', ts:'0 1px 2px rgba(60,0,10,.8)', dt:'rgba(255,255,255,.32)', d:'#ffe38a', m:['#ff9aa6','#d81530','#9e0018'], rt:'#fbd5da', rf:'#e0162f'},
+  {n:'emerald', b:['#00804a','#14c179','#00a862','#1fcc84','#009457','#12b872','#00703f'], t:['#005c35','#009457','#1fcc84'], fd:'#00431f', tx:'#fff', ts:'0 1px 2px rgba(0,45,25,.8)', dt:'rgba(255,255,255,.32)', d:'#ffe38a', m:['#8ef0c0','#00a862','#00703f'], rt:'#cdf5e1', rf:'#00b066'},
+  {n:'silver', b:['#a3abb5','#f4f6f8','#c9cfd6','#ffffff','#b4bbc3','#eceff2','#98a0aa'], t:['#6f7782','#a3abb5','#dde1e6'], fd:'#555c66', tx:'#1f242b', ts:'0 1px 0 rgba(255,255,255,.8)', dt:'rgba(30,35,45,.22)', d:'#2b3038', m:['#ffffff','#c9cfd6','#98a0aa'], rt:'#e8ebef', rf:'#7b8592'},
+  {n:'blue', b:['#0b3fb3','#3d7bff','#1a5cf0','#4f88ff','#124fd6','#3572ff','#0a37a0'], t:['#082c80','#124fd6','#4f88ff'], fd:'#061f5c', tx:'#fff', ts:'0 1px 2px rgba(5,20,60,.8)', dt:'rgba(255,255,255,.32)', d:'#ffe38a', m:['#a9c6ff','#1a5cf0','#0a37a0'], rt:'#d6e3ff', rf:'#2f6bff'},
+  {n:'pink', b:['#f39abb','#ffd6e4','#f9b4cc','#ffe6ee','#f5a3c0','#ffc8da','#ec8bb0'], t:['#d9688f','#f39abb','#ffc8da'], fd:'#a8456b', tx:'#55102b', ts:'0 1px 0 rgba(255,240,245,.7)', dt:'rgba(90,15,45,.22)', d:'#6a1435', m:['#ffe6ee','#f9b4cc','#ec8bb0'], rt:'#fde0ea', rf:'#e0558a'},
+  {n:'purple', b:['#6a1fd1','#a463ff','#8a3cf0','#b27aff','#7b2fe0','#9d55ff','#5a17b8'], t:['#47108f','#7b2fe0','#b27aff'], fd:'#330a6b', tx:'#fff', ts:'0 1px 2px rgba(25,5,60,.8)', dt:'rgba(255,255,255,.32)', d:'#ffe38a', m:['#d4b5ff','#8a3cf0','#5a17b8'], rt:'#ebdeff', rf:'#8a3cf0'},
+  {n:'teal', b:['#007f80','#22c9c5','#00a8a6','#36d4d0','#00999a','#1ac0bd','#006f70'], t:['#005859','#00999a','#36d4d0'], fd:'#003f40', tx:'#fff', ts:'0 1px 2px rgba(0,40,40,.85)', dt:'rgba(255,255,255,.32)', d:'#ffe38a', m:['#9ff0ed','#00a8a6','#006f70'], rt:'#cdf4f3', rf:'#00b3b0'}];
 const W8_BASE = 154;                                                          // the week of 14 December 2026 is gold
 const w8Pal = w => W8_PAL[(((w - W8_BASE) % W8_PAL.length) + W8_PAL.length) % W8_PAL.length];
 const w8Style = P => [P.b.map((x, i) => `--b${i + 1}:${x}`).join(';'), P.t.map((x, i) => `--t${i + 1}:${x}`).join(';'), `--fd:${P.fd};--tx:${P.tx};--ts:${P.ts};--dt:${P.dt};--do:${P.d}`].join(';');
@@ -18780,7 +18803,7 @@ wcFab = (prev => () => { const h = prev(); if (!h) return h;
 const w8Ctx = document.createElement('canvas').getContext('2d');
 const w8Measure = el => { const cs = getComputedStyle(el); w8Ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; return Math.ceil(w8Ctx.measureText(el.textContent).width); };   // works even while Home is still hidden
 function w8Fit(b){ const t = b.querySelector('.w8txt b'), s = b.querySelector('.w8txt small');
-  const wt = Math.min(Math.max(w8Measure(t), w8Measure(s), 84) + 6, Math.max(120, innerWidth - 150)), W = 72 + wt + 30;
+  const wt = Math.min(Math.max(w8Measure(t), w8Measure(s), 84) + 6, Math.max(132, Math.min(140, innerWidth * .36))), W = 72 + wt + 30;   // short: about a third of a phone screen for the words
   b.style.width = W + 'px'; b.dataset.shut = W - 64; b.dataset.fit = 1; }
 function w8Place(b, out){ const shut = +b.dataset.shut || 0;
   b.style.setProperty('--x', out ? '-20px' : (shut + 32) + 'px'); b.style.setProperty('--rx', out ? '0px' : shut + 'px'); b.style.setProperty('--rr', out ? '0deg' : '360deg'); b.dataset.out = out ? 1 : 0; }
@@ -19116,6 +19139,70 @@ w7Q = (prev => function(c, x){ if (Array.isArray(x)) return prev(c, x);
 function funIntro(G, n){ return `<div class="w8intro"><div class="big">${esc(G.icon)}</div><h4>${esc(G.title)}</h4><p>${esc(G.intro)}</p>
   ${G.story ? `<div class="w8story"><b>${esc(G.story.icon)} ${esc(G.story.title)}</b><p>${esc(G.story.text)}</p></div>` : ''}
   <p class="w8ready">Are you ready? ${n} ${G.unit}, and your first try on each one is what counts.</p></div><button class="w7-btn gold" data-act="w7Start">I’m ready! ▶</button>`; }
+
+/* ---------- v120: Christian holidays dress up the challenge ribbon ----------
+   Only days Christians keep around the world. Each has a few days around it; then the decorations go away by themselves.
+   Christmas 24–27 Dec · Epiphany and Orthodox Christmas 5–8 Jan · Ash Wednesday · Palm Sunday · Good Friday (quiet) ·
+   Easter Sunday to Tuesday (and the Orthodox Easter when it falls on another day) · Ascension Day · Pentecost. */
+function w9OrthoEaster(y){ const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;   // Julian reckoning, shown on our calendar
+  const m = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1; return Date.UTC(y, m - 1, day) + 13 * 864e5; }
+const W9_HOL = {
+  christmas:{greet:'Merry Christmas! 🎄', floats:['🎄', '⭐', '🔔'], g1:'#1f7a3a', g2:'#c41d36', sway:1},
+  epiphany:{greet:'Epiphany blessings ⭐', floats:['⭐', '👑', '🎁'], g1:'#c9952f', g2:'#5b2ba3', sway:1},
+  ortho:{greet:'Merry Christmas! ⭐', floats:['⭐', '🎄', '👑'], g1:'#1f7a3a', g2:'#d9a637', sway:1},
+  ash:{greet:'Ash Wednesday ✝️', floats:['✝️'], g1:'#6b6785', g2:'#4a4566', sway:0},
+  palm:{greet:'Hosanna! 🌿', floats:['🌿', '🫏', '🌿'], g1:'#2e8b3e', g2:'#8bc34a', sway:1},
+  goodfriday:{greet:'Good Friday ✝️', floats:['✝️'], g1:'#4b2a7a', g2:'#2e1a4d', sway:0},
+  easter:{greet:'He is risen! 🌅', floats:['🌸', '🦋', '🌸'], g1:'#f2c94c', g2:'#ffffff', sway:1},
+  oeaster:{greet:'Christ is risen! 🌅', floats:['🌸', '🕯️', '🌸'], g1:'#c41d36', g2:'#f2c94c', sway:1},
+  ascension:{greet:'Ascension Day ☁️', floats:['☁️', '🕊️', '☁️'], g1:'#7cc4ff', g2:'#ffffff', sway:1},
+  pentecost:{greet:'Happy Pentecost! 🔥', floats:['🔥', '🕊️', '🔥'], g1:'#e5484d', g2:'#ffb347', sway:1}};
+function w9Holiday(now = new Date()){ const y = now.getFullYear(), t = Date.UTC(y, now.getMonth(), now.getDate()), D = 864e5, E = funEaster(y), O = w9OrthoEaster(y);
+  const md = (m, d) => Date.UTC(y, m - 1, d), inR = (a, b) => t >= a && t <= b;
+  if (inR(md(12, 24), md(12, 27))) return 'christmas';
+  if (inR(md(1, 7), md(1, 8))) return 'ortho';
+  if (inR(md(1, 5), md(1, 6))) return 'epiphany';
+  if (t === E - 46 * D) return 'ash';
+  if (inR(E - 8 * D, E - 7 * D)) return 'palm';
+  if (t === E - 2 * D) return 'goodfriday';
+  if (inR(E, E + 2 * D)) return 'easter';
+  if (O !== E && inR(O, O + 2 * D)) return 'oeaster';
+  if (inR(E + 39 * D, E + 40 * D)) return 'ascension';
+  if (inR(E + 48 * D, E + 50 * D)) return 'pentecost';
+  return ''; }
+wcFab = (prev => () => { let h = prev(); const k = h && w9Holiday(); if (!k) return h; const H = W9_HOL[k];
+  const floats = H.floats.map((e, i) => `<i class="w9f ${H.sway ? 'sw' : ''}" style="left:${[86, 132, 178][i] ?? 86}px;animation-delay:${(i * .6).toFixed(1)}s"><s></s><b>${e}</b></i>`).join('');
+  h = h.replace('<span class="w8tail"></span>', `<span class="w9deco"><span class="w9gar" style="--g1:${H.g1};--g2:${H.g2}"></span>${floats}</span><span class="w8tail"></span>`);
+  return h.replace('<button class="w8rib ', `<button class="w8rib w9 w9-${k} `).replace(/<small>[^<]*<\/small>/, `<small>${esc(H.greet)}</small>`); })(wcFab);
+
+
+/* ---------- v121: shorter ribbon, an icon that fits the topic, a neat tick ---------- */
+const W10_ICONS = [[/\bword|scripture|law|book|letter|wisdom|proverb|psalm|writ|bible|teach/i, '📖'], [/flock|sheep|lamb|shepherd/i, '🐑'], [/lion|den\b/i, '🦁'],
+  [/fire|furnace|flame/i, '🔥'], [/water|sea\b|storm|river|rain|flood|jordan|well\b|baptis/i, '🌊'], [/bread|loaves|feed|manna|supper|meal/i, '🍞'],
+  [/star|wise men|magi/i, '⭐'], [/birth|born|child|manger|christmas|angel|gabriel|nativity/i, '👶'], [/cross|crucif|risen|resurrect|tomb|easter|calvary/i, '✝️'],
+  [/king|kingdom|crown|throne|reign|jealous/i, '👑'], [/pray/i, '🙏'], [/love|heart|kind/i, '❤️'], [/peace|rest\b|calm|spirit|dove|pentecost/i, '🕊️'],
+  [/faith|believ|trust|shield|armou?r/i, '🛡️'], [/light|lamp|shine|candle/i, '🕯️'], [/tree|vine|fruit|seed|sow|harvest|garden|branch/i, '🌱'],
+  [/gift|give|treasure|riches|money|wealth|talent|vessel/i, '💎'], [/heal|sick|blind|leper|lame/i, '🩹'], [/mountain|mount\b/i, '⛰️'], [/journey|way\b|path|road|walk/i, '🧭'],
+  [/build|house|rock|wall|temple/i, '🏛️'], [/joy|praise|song|sing|worship|thank/i, '🎶'], [/forgiv|mercy|grace|prodigal|lost|found/i, '🤗'], [/fear not|courage|strong|strength|giant|goliath|bold/i, '💪'],
+  [/end\b|last|return|coming|watch|ready|sign/i, '⏳'], [/answer|tongue|speak|words?\b/i, '💬']];
+const w10Icon = t => (W10_ICONS.find(([re]) => re.test(t || '')) || [0, ''])[1];
+const w10Short = (t, max = 13) => { t = String(t || '').trim(); if (t.length <= max) return t; let out = '';      // "Every Word of God Is Pure" → "Every Word…"
+  for (const w of t.split(/\s+/)) { if ((out + ' ' + w).trim().length > max - 1) break; out = (out + ' ' + w).trim(); } return (out || t.slice(0, max - 1)).replace(/[,;:·–-]+$/, '') + '…'; };
+wcFab = (prev => () => { let h = prev(); if (!h || !h.includes('w8rib')) return h;
+  const {wd} = wcToday(), c = wcCur(), st = wcState(), t = wd <= 5 ? c.days[wd - 1] : null, done = /<span class="w8face">✅<\/span>/.test(h);
+  const icon = (t && (w10Icon(t.topic) || w10Icon(t.ref + ' ' + (t.sum || '')))) || (wd === 6 ? '📖' : wd === 7 ? '🙏' : w10Icon(c.theme?.name) || '📖');
+  h = h.replace(/<span class="w8txt"><b>([^<]*)<\/b>/, (m, x) => `<span class="w8txt"><b>${esc(w10Short(x.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"')))}</b>`);
+  return h.replace(/<span class="w8face">[\s\S]*?<\/span><\/span><\/button>/, `<span class="w8face">${icon}</span>${done ? '<i class="w8ok">✓</i>' : ''}</span></button>`); })(wcFab);
+
+
+/* ---------- v122: "Weekly challenge" on the ribbon, the topic lifted above it in a small tag ---------- */
+wcFab = (prev => () => { let h = prev(); if (!h || !h.includes('w8rib')) return h;
+  const {wd} = wcToday(), c = wcCur(), st = wcState(), hol = w9Holiday(), n = Object.keys(st.games || {}).filter(d => d <= 5).length;
+  let topic = wd <= 5 ? (c.days[wd - 1]?.topic || c.theme?.name || '') : wd === 6 ? 'Saturday · Looking back' : 'Sunday · Looking forward';
+  if (hol) topic = `${W9_HOL[hol].greet} · ${w10Short(topic, 18)}`; else topic = w10Short(topic, 30);
+  const dots = (h.match(/<span class="w8dots">([\s\S]*?)<\/span>/) || [])[1] || '';
+  h = h.replace(/<span class="w8txt">[\s\S]*?<span class="w8dots">[\s\S]*?<\/span><\/span>/, `<span class="w8txt"><b>Weekly challenge</b><span class="w8prog"><span class="w8dots">${dots}</span><small>${n}/5</small></span></span>`);
+  return h.replace(/(<button class="w8rib[^>]*>)/, `$1<span class="w8tag ${hol ? 'hi' : ''}">${esc(topic)}</span>`); })(wcFab);
 
 /* ---------- boot ---------- */
 
