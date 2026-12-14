@@ -3732,6 +3732,109 @@ html,body{min-height:100%;overscroll-behavior-y:none}
 .n14-list{display:grid;gap:8px;margin:12px 0 8px}.n14-list div{display:flex;gap:10px;align-items:flex-start;background:var(--card-2);border-radius:12px;padding:10px 12px}
 .n14-list span{font-size:22px;line-height:1}.n14-list p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
 .n14-note{font-size:12.5px;color:var(--muted);text-align:center;margin:4px 0 12px}
+/* v130: the verse card's Listen button glows when opened from the verse notification */
+.vl111.glow130{animation:glow130 1s ease-in-out 6;box-shadow:0 0 0 0 rgba(245,197,24,.7)}
+@keyframes glow130{0%,100%{box-shadow:0 0 0 0 rgba(245,197,24,.7);transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(245,197,24,0);transform:scale(1.12)}}
+/* v131: candy buttons on the level page */
+.lc-big,.lv-parts .ins-pill,.tab[data-act="lvlTab"],.lv-ic,[data-act="lvlRetry"],.read-done,.read-done button{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.lc-big::before,.lv-parts .ins-pill.on::before,.lv-parts .ins-pill.read::before,.tab[data-act="lvlTab"].active::before,.lv-ic::before,[data-act="lvlRetry"]::before,.read-done button::before{content:"";position:absolute;left:7%;right:7%;top:4px;height:42%;border-radius:12px 12px 30px 30px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.lc-big:active:not([disabled]),.lv-parts .ins-pill:active,.tab[data-act="lvlTab"]:active,.lv-ic:active,[data-act="lvlRetry"]:active,.read-done button:active{transform:translateY(4px)}
+.lc-big{display:flex!important;align-items:center;gap:10px;width:100%;border:0!important;border-radius:18px!important;padding:12px 14px 14px!important;text-align:left;color:#fff!important;transition:transform .08s,box-shadow .08s;opacity:1!important}
+.lc-big .lc-ic{position:relative;width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.25);box-shadow:inset 0 2px 0 rgba(255,255,255,.4);animation:lcbob 1.8s ease-in-out infinite}
+@keyframes lcbob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+.lc-big .lc-tx{flex:1;position:relative;min-width:0}.lc-big .lc-tx b{display:block;font-size:15.5px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.15);line-height:1.25}.lc-big .lc-tx small{display:block;font-size:12px;font-weight:700;opacity:.92}
+.lc-badge{position:relative;flex:none;font-weight:900;font-size:13px;border-radius:999px;padding:4px 10px;background:#fff;color:#0e9a64;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.lc-green{background:linear-gradient(180deg,#4ee0a0,#16b97a 55%,#0e9a64)!important;box-shadow:0 5px 0 #0a7049,0 8px 14px rgba(22,185,122,.3)!important}.lc-green:active{box-shadow:0 1px 0 #0a7049!important}
+.lc-gold{color:#3b2a00!important;background:linear-gradient(180deg,#ffe680,#ffcc22 55%,#f5b301)!important;box-shadow:0 5px 0 #b98200,0 8px 14px rgba(245,179,1,.35)!important}.lc-gold .lc-tx b{text-shadow:0 1px 0 rgba(255,255,255,.5)}.lc-gold .lc-badge{color:#b97800}
+.lc-glow{animation:lcglow 1.6s ease-in-out infinite}@keyframes lcglow{0%,100%{box-shadow:0 5px 0 #b98200,0 0 0 0 rgba(255,204,34,.7)}50%{box-shadow:0 5px 0 #b98200,0 0 0 10px rgba(255,204,34,0)}}
+.lc-locked{background:linear-gradient(180deg,#c7c2d8,#aaa3c2 55%,#9890b3)!important;box-shadow:0 5px 0 #756d92!important;cursor:default}
+.lc-dots{display:flex;gap:4px;margin-top:5px}.lc-dots i{width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.45)}.lc-dots i.on{background:#fff}
+.lc-tw{position:absolute;width:7px;height:7px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:lctw 2.2s ease-in-out infinite}
+@keyframes lctw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
+/* the parts: pink for the one you're on, green with a tick once read */
+.lv-parts .ins-pill{border-radius:16px!important;transition:transform .08s;box-shadow:0 4px 0 #ddd8ea}
+.lv-parts .ins-pill.on{color:#fff!important;border-color:transparent!important;background:linear-gradient(180deg,#ff7eb3,#ff4f8b 55%,#e93a76)!important;box-shadow:0 5px 0 #b8245a!important}
+.lv-parts .ins-pill.read{color:#fff!important;border-color:transparent!important;background:linear-gradient(180deg,#4ee0a0,#16b97a 55%,#0e9a64)!important;box-shadow:0 5px 0 #0a7049!important}
+.lv-parts .ins-pill.on span,.lv-parts .ins-pill.read span{color:#fff!important}
+.lv-parts .ins-pill.read::after{content:"✓";position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#fff;color:#0e9a64;font-weight:900;font-size:12px;display:grid;place-items:center}
+.lv-parts{padding-bottom:8px!important}
+/* tabs: the open one is a purple candy */
+.tab[data-act="lvlTab"]{border-radius:14px!important;transition:transform .08s}
+.tab[data-act="lvlTab"].active{color:#fff!important;background:linear-gradient(180deg,#c39bff,#9a5cff 55%,#7b3ae6)!important;box-shadow:0 4px 0 #5622a8!important;border-bottom-color:transparent!important}
+/* Listen blue, Aa orange */
+.lv-ic{border:0!important;color:#fff!important;transition:transform .08s}
+#lvAudio.lv-ic{background:linear-gradient(180deg,#7fb0ff,#3d7bff 55%,#2a62e0)!important;box-shadow:0 4px 0 #1c45a6!important}
+.lv-ic.aa{background:linear-gradient(180deg,#ffc27a,#ff9a2e 55%,#f07d0c)!important;box-shadow:0 4px 0 #b55a00!important;font-weight:900}
+.lv-ic svg{stroke:#fff}
+[data-act="lvlRetry"]{border:0!important;color:#fff!important;background:linear-gradient(180deg,#7fb0ff,#3d7bff 55%,#2a62e0)!important;box-shadow:0 5px 0 #1c45a6!important;border-radius:14px!important}
+/* "You've read …" becomes a green win card with a pink "Next" candy */
+.read-done{border-radius:18px!important;color:#fff!important;background:linear-gradient(180deg,#4ee0a0,#16b97a 55%,#0e9a64)!important;box-shadow:0 5px 0 #0a7049!important;font-weight:800}
+.read-done svg{stroke:#fff}
+.read-done button{border:0!important;color:#fff!important;border-radius:12px!important;padding:7px 12px 9px!important;background:linear-gradient(180deg,#ff7eb3,#ff4f8b 55%,#e93a76)!important;box-shadow:0 4px 0 #b8245a!important;font-weight:800}
+/* the XP chip: a little gold coin badge */
+.xp-chip.on-dark{color:#3b2a00!important;background:linear-gradient(180deg,#ffe680,#f5b301)!important;box-shadow:0 3px 0 #b98200!important;font-weight:900!important}
+.lvl-bar .progress-bar-fill{background:linear-gradient(90deg,#4ee0a0,#16b97a)!important}
+@media (prefers-reduced-motion:reduce){.lc-big .lc-ic,.lc-tw,.lc-glow{animation:none}}
+/* v132: candy journey stops */
+.jh-node{overflow:hidden}
+.jh-node::before{content:"";position:absolute;left:12%;right:12%;top:6%;height:40%;border-radius:50% 50% 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+.jh-node.done{width:42px;height:42px;background:linear-gradient(180deg,#4ee0a0,#16b97a 55%,#0e9a64)!important;box-shadow:0 5px 0 #0a7049,0 8px 14px rgba(0,0,0,.18)!important}
+.jh-node.cur{width:54px;height:54px;color:#fff!important;font-size:21px;animation:jhBob 1.6s ease-in-out infinite;font-weight:900;background:linear-gradient(180deg,#ff7eb3,#ff4f8b 55%,#e93a76)!important;box-shadow:0 6px 0 #b8245a,0 10px 16px rgba(0,0,0,.2)!important;overflow:visible}
+.jh-node.lock{width:40px;height:40px;color:#fff!important;background:linear-gradient(180deg,#d6d2e4,#b5aecb 55%,#9d95b8)!important;box-shadow:0 5px 0 #7a7298!important}
+.jh-node.lock svg.i{stroke:#fff}
+@keyframes jhBob{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-58%)}}
+.jh-node.cur .jh-here,.jh-node.cur.flip .jh-here{left:50%;right:auto;top:auto;bottom:calc(100% + 12px);transform:translateX(-50%);background:#1B0F4D;color:#fff;border-radius:999px;padding:5px 11px;font-size:11.5px;text-align:center;z-index:4}
+.jh-node.cur .jh-here small{display:none}
+.jh-node.cur .jh-here::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#1B0F4D}
+.mm-stop{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;opacity:0;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.mm-stop.placed{opacity:1}.mm-stop .cdy.s{width:26px;height:26px}
+.mm-stop.won{background:linear-gradient(180deg,#ffe680,#ffcc22 55%,#f5b301);box-shadow:0 4px 0 #b98200,0 6px 10px rgba(0,0,0,.15)}
+.mm-stop.now{width:40px;height:40px;background:linear-gradient(180deg,#c39bff,#9a5cff 55%,#7b3ae6);box-shadow:0 5px 0 #5622a8,0 8px 12px rgba(0,0,0,.18);animation:mmwig 1.4s ease-in-out infinite;z-index:3}
+.mm-stop.lock{background:linear-gradient(180deg,#eeebf5,#d3cee2);box-shadow:0 4px 0 #a39cbb;filter:grayscale(.55);cursor:default}
+@keyframes mmwig{0%,100%{transform:translate(-50%,-50%) rotate(-8deg)}50%{transform:translate(-50%,-50%) rotate(8deg) scale(1.08)}}
+.mm-stop .mm-st{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:-1px;white-space:nowrap;margin-top:2px;filter:drop-shadow(0 1px 0 #fff)}
+.mm-stop .mm-tip{position:absolute;top:50%;left:calc(100% + 9px);transform:translateY(-50%);z-index:4;background:#1B0F4D;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap;animation:none}
+.mm-stop .mm-tip::after{content:"";position:absolute;right:100%;top:50%;transform:translateY(-50%);border:5px solid transparent;border-right-color:#1B0F4D}
+.mm-stop.flip .mm-tip{left:auto;right:calc(100% + 9px)}.mm-stop.flip .mm-tip::after{right:auto;left:100%;border-right-color:transparent;border-left-color:#1B0F4D}
+/* v132: Manna Match */
+.mm15{position:absolute;inset:0;z-index:9000;display:flex;flex-direction:column;overflow:hidden;color:#fff;padding-top:env(safe-area-inset-top,0px);
+  background:radial-gradient(120% 60% at 20% 15%,#ffe6f2 0%,rgba(255,230,242,0) 60%),radial-gradient(90% 50% at 85% 30%,#d9f4ff 0%,rgba(217,244,255,0) 60%),linear-gradient(180deg,#b9e3ff 0%,#c9f0d6 55%,#9ad7a8 100%)}
+.mm15::before,.mm15::after{content:"";position:absolute;border-radius:50%;background:#7cc98c;opacity:.55}
+.mm15::before{left:-30%;bottom:-18%;width:90%;height:40%}.mm15::after{right:-30%;bottom:-22%;width:100%;height:42%;background:#6abf7c}
+.mm15 .mm-bar0{position:relative;z-index:1;margin:10px 10px 0;border-radius:22px;background:linear-gradient(180deg,#ffd1e4,#ff9cc6);box-shadow:0 4px 0 #e0709f,inset 0 2px 0 rgba(255,255,255,.7);padding:8px 10px;display:flex;align-items:center;gap:8px}
+.mm15 .mm-x{width:34px;height:34px;flex:none;border-radius:50%;border:0;background:linear-gradient(180deg,#fff,#ffe1ee);color:#d23b7c;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #e0709f}
+.mm15 .mm-score{flex:1;min-width:0}.mm15 .mm-score small{display:block;font-size:9.5px;font-weight:900;color:#a52a62;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm15 .mm-prog{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:inset 0 2px 3px rgba(165,42,98,.3);overflow:hidden;margin-top:3px}
+.mm15 .mm-prog i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(180deg,#9ff3ff,#26b7e8);transition:width .4s}
+.mm15 .mm-prog b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:900;color:#7a1d4a;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.mm15 .mm-stars{font-size:14px;letter-spacing:-1px;margin-top:2px;color:#a52a62}
+.mm15 .mm-moves{width:60px;height:60px;flex:none;border-radius:50%;background:linear-gradient(180deg,#fff,#ffe6f1);box-shadow:0 4px 0 #e0709f,inset 0 -3px 0 #ffd0e4;display:grid;place-items:center;text-align:center;color:#c2185b;line-height:1}
+.mm15 .mm-moves b{font-size:23px;font-weight:900;display:block}.mm15 .mm-moves small{font-size:8.5px;font-weight:900;letter-spacing:.06em}
+.mm15 .mm-goal{flex:none;display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.65);border-radius:16px;padding:5px 8px;color:#a52a62;font-weight:900;font-size:16px;box-shadow:inset 0 2px 3px rgba(165,42,98,.2)}
+.mm15 .cdy.g{width:28px;height:28px}
+.mm15 .mm-title{position:relative;z-index:1;text-align:center;font-weight:900;font-size:14px;color:#6a2a8a;margin:10px 0 4px;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.mm15 .mm-board{position:relative;z-index:1;margin:2px auto 0;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:calc(100% - 20px);max-width:420px;padding:7px;border-radius:20px;background:rgba(40,70,140,.32);box-shadow:inset 0 2px 6px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.15);touch-action:manipulation}
+.mm15 .mm-cell{position:relative;aspect-ratio:1;border-radius:10px;border:0;display:grid;place-items:center;cursor:pointer;padding:0;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);-webkit-tap-highlight-color:transparent}
+.mm15 .mm-cell:nth-child(odd){background:rgba(255,255,255,.22)}
+.mm15 .mm-cell .cdy{width:96%;height:96%;pointer-events:none;transition:transform .15s}
+.mm15 .mm-cell.sel{background:rgba(255,255,255,.55);box-shadow:0 0 0 2px #fff,0 0 12px #fff}.mm15 .mm-cell.sel .cdy{transform:scale(1.12) rotate(-6deg)}
+.mm15 .mm-cell.pop .cdy{animation:mmpop .28s ease-in forwards}@keyframes mmpop{40%{transform:scale(1.3)}100%{transform:scale(0);opacity:0}}
+.mm15 .mm-cell.drop .cdy{animation:mmdrop .3s cubic-bezier(.3,1.4,.5,1)}@keyframes mmdrop{from{transform:translateY(-40px);opacity:.3}to{transform:none;opacity:1}}
+.mm15 .mm-hint{position:relative;z-index:1;text-align:center;font-size:12.5px;font-weight:700;color:#3d3266;padding:10px 16px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.mm15 .mm-res{position:absolute;inset:0;background:rgba(40,20,80,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:3}.mm15 .mm-res.on{display:flex}
+.mm15 .mm-card{background:linear-gradient(180deg,#fff,#fff4fa);color:#1c1830;border-radius:24px;padding:20px 18px;text-align:center;width:100%;max-width:400px;box-shadow:0 6px 0 #e0709f;animation:mmin .4s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes mmin{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.mm15 .mm-card .big{font-size:44px}.mm15 .mm-card h3{font-size:22px;margin:4px 0;color:#c2185b}.mm15 .mm-card .st{font-size:32px;letter-spacing:2px;margin:4px 0}
+.mm15 .mm-card p{color:#6b6785;font-size:14px;margin:6px 0}.mm15 .mm-card .xp{display:inline-block;font-weight:900;color:#fff;background:linear-gradient(180deg,#ffcc22,#f5a300);border-radius:999px;padding:3px 12px;box-shadow:0 2px 0 #b98200}
+.mm15 .vs{background:#fff8e3;border-radius:14px;padding:12px;margin:10px 0;font-family:Georgia,serif;font-size:15px;line-height:1.5;color:#241B3D}.mm15 .vs small{display:block;font-family:Inter,sans-serif;font-weight:800;color:#b97800;font-size:12px;margin-top:4px}
+.mm15 .cbtn{position:relative;display:block;width:100%;border:0;border-radius:16px;padding:12px 14px 14px;font:inherit;font-weight:900;font-size:15px;color:#fff;cursor:pointer;margin-top:10px;overflow:hidden}
+.mm15 .cbtn::before{content:"";position:absolute;left:7%;right:7%;top:4px;height:42%;border-radius:12px 12px 30px 30px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))}
+.mm15 .cbtn.green{background:linear-gradient(180deg,#4ee0a0,#16b97a 55%,#0e9a64);box-shadow:0 5px 0 #0a7049}.mm15 .cbtn.pink{background:linear-gradient(180deg,#ff7eb3,#ff4f8b 55%,#e93a76);box-shadow:0 5px 0 #b8245a}
+.mm15 .cbtn.ghost{background:#efecfb;color:#1B0F4D;box-shadow:0 4px 0 #d3cdea}.mm15 .cbtn.ghost::before{display:none}
+.mm-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}.mm-conf i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:mmfall 1.6s ease-in forwards}
+@keyframes mmfall{to{transform:translateY(900px) rotate(720deg)}}
+#mmDefs{position:absolute;width:0;height:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.mm-stop.now,.jh-node.cur{animation:none}}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -10185,7 +10288,7 @@ R.journey = () => {
       <div class="jh-climbed">⭐ ${cleared.toLocaleString()} level${cleared === 1 ? '' : 's'} climbed<small>How far does the road go? Keep walking and see.</small></div>
       ${nodes.map((k, i) => { const st = S.plan.done.includes(k) ? 'done' : k === d ? 'cur' : 'lock';
         return `<button class="jh-node ${st}" data-i="${i}" data-n="${nodes.length}" ${st !== 'lock' ? `data-act="openStudy" data-day="${k}"` : 'tabindex="-1"'} aria-label="Level ${k}${st === 'cur' ? ', you are here' : st === 'lock' ? ', locked' : ''}">
-          ${st === 'done' ? ic('check') : st === 'cur' ? k : ic('lock')}${st === 'cur' ? `<span class="jh-here">You are here<small>Level ${k} · ${esc(readingLabel(k))}</small></span>` : ''}</button>`; }).join('')}
+          ${st === 'done' ? ic('check') : st === 'cur' ? k : ic('lock')}${st === 'cur' ? `<span class="jh-here">Read Level ${k} ▶<small>Level ${k} · ${esc(readingLabel(k))}</small></span>` : ''}</button>`; }).join('')}
     </div>
     <div class="jh-caption">“In my Father’s house are many mansions… I go to prepare a place for you.” <small>John 14:2</small></div>`;
   return h.replace(/<div class="sec-head"><h3>Your path<\/h3>[\s\S]*?<div class="jr-start">[\s\S]*?<\/div>\s*<\/div>/, scene);
@@ -15798,7 +15901,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 152;
+const NURU_BUILD = 155;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -17040,7 +17143,6 @@ A.votdRemind = () => {
     <p class="pl101-intro">A reminder each day at your time, and today’s verse read aloud for you.</p>
     <div class="toggle-row"><span>Daily reminder<small class="si-sub" style="display:block">Even when Nuru is closed</small></span><button class="switch ${o.remind ? 'on' : ''}" data-act="vr103Toggle" aria-label="Daily reminder"></button></div>
     <div class="toggle-row"><span>Reminder time</span><input id="vr103At" type="time" class="field-input" style="width:auto;margin:0" value="${esc(o.at)}"></div>
-    <div class="toggle-row"><span>Offer to read the verse aloud<small class="si-sub" style="display:block">Once a day, when you open Nuru</small></span><button class="switch ${o.voice ? 'on' : ''}" data-act="vr103Voice" aria-label="Offer to read the verse aloud"></button></div>
     <button class="cta" data-act="votdListen" style="margin-top:12px">🔊 Listen to today’s verse</button>
     ${o.remind ? '<button class="cta ghost" data-act="vr103Test" style="margin-top:8px">Send me a test reminder</button>' : ''}
     <p class="pay-note" style="text-align:left;margin-top:10px">${pushOk103() ? 'Your phone shows the reminder with its usual sound. Tap it and Nuru opens and reads the verse.' : /iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, reminders work when Nuru is added to your Home Screen (Share → Add to Home Screen).' : 'This browser cannot show reminders. Try Chrome, Edge or Firefox.'}</p>`);
@@ -19399,6 +19501,140 @@ A.n14No = () => { closeSheet(); toast('Okay. You can turn reminders on anytime i
 /* when Nuru opens (and whenever it comes back): switch on what's allowed, or ask kindly */
 const n14Tick = () => { n14AutoOn().catch(() => {}); setTimeout(n14Ask, 9000); };
 setTimeout(n14Tick, 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => n14AutoOn().catch(() => {}), 1500); });
+
+
+/* ---------- v130: no more "Today's verse · Listen" bar when Nuru opens; the Listen button on the verse card is enough ----------
+   Opened from the verse notification: Home, with the card's Listen button glowing for a few seconds. */
+votdOffer103 = function(force){ if (!force) return; if (cur() !== 'home') go('home');
+  setTimeout(() => { const b = document.querySelector('.screen.active .vl111'); if (!b) return; b.scrollIntoView({block:'center', behavior:'smooth'}); b.classList.add('glow130'); setTimeout(() => b.classList.remove('glow130'), 6000); }, 500); };
+
+/* ---------- v131: the level page as a game: candy buttons in their own colours ----------
+   green = mark as read, pink = the part you're on (green with ✓ once read), purple = the open tab, blue = Listen and Try again,
+   orange = text size, gold = complete the level (it glows when every passage is read), grey with a lock until then. */
+R.study = (prev => () => { let h = prev();
+  h = h.replace(/<button class="cta gold" data-act="markRead">Mark (.*?) as read · \+(\d+) XP<\/button>/, (m, ref, xp) =>
+    `<button class="cta lc-big lc-green" data-act="markRead"><span class="lc-tw" style="left:58%;top:8px"></span><span class="lc-tw" style="left:80%;top:30px;animation-delay:.7s"></span><span class="lc-ic">📖</span><span class="lc-tx"><b>Mark ${ref} as read</b><small>Tap when you’ve finished reading</small></span><span class="lc-badge">+${xp} XP</span></button>`);
+  const parts = (h.match(/class="ins-pill /g) || []).length || 3;
+  h = h.replace(/<button class="cta " data-act="completeLevel" disabled>Read (\d+) more (passage|chapter)s? to complete<\/button>/, (m, n, w) => { const left = +n, done = Math.max(0, parts - left);
+    return `<button class="cta lc-big lc-locked" data-act="completeLevel" disabled><span class="lc-ic">🔒</span><span class="lc-tx"><b>Read ${left} more ${w}${left > 1 ? 's' : ''} to complete</b><span class="lc-dots">${Array.from({length:parts}, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</span></span></button>`; });
+  h = h.replace(/<button class="cta gold" data-act="completeLevel" >Complete Level (\d+) · \+(\d+) XP<\/button>/, (m, d, xp) =>
+    `<button class="cta lc-big lc-gold lc-glow" data-act="completeLevel"><span class="lc-tw" style="left:30%;top:8px"></span><span class="lc-tw" style="left:62%;top:28px;animation-delay:.6s"></span><span class="lc-tw" style="left:85%;top:10px;animation-delay:1.2s"></span><span class="lc-ic">🏆</span><span class="lc-tx"><b>Complete Level ${d}</b><small>Every passage is read. Claim your reward!</small></span><span class="lc-badge">+${xp} XP</span></button>`);
+  return h; })(R.study);
+
+/* ---------- v132: the candy Journey and Manna Match ----------
+   The Journey map's stops are shiny candies (green done, pink "you are here", grey locked). Between every two levels sits a small
+   Manna Match game: match three of our own candies (heart, star, water drop, olive leaf, crown, manna loaf) to collect the goal.
+   Winning gives 1–3 stars (5 XP each), unlocks the next level and shows its key verse. Nobody is ever stuck: after two tries
+   "Go on to the next level" appears. Anyone who has already started reading a level is never stopped. */
+S.mm ??= {stars:{}, pass:{}, tries:{}};
+const MM_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="mmsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#000" flood-opacity=".35"/></filter>
+  <radialGradient id="mmgRed" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffb3bc"/><stop offset=".35" stop-color="#ff3d55"/><stop offset=".8" stop-color="#c8102e"/><stop offset="1" stop-color="#7d0019"/></radialGradient>
+  <radialGradient id="mmgGold" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#fffbd1"/><stop offset=".35" stop-color="#ffd21f"/><stop offset=".8" stop-color="#f29a00"/><stop offset="1" stop-color="#a85b00"/></radialGradient>
+  <radialGradient id="mmgBlue" cx="38%" cy="35%" r="75%"><stop offset="0" stop-color="#d6f1ff"/><stop offset=".35" stop-color="#3fa6ff"/><stop offset=".8" stop-color="#0d5fe0"/><stop offset="1" stop-color="#062f8a"/></radialGradient>
+  <radialGradient id="mmgGreen" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#e2ffc9"/><stop offset=".35" stop-color="#5fdc4a"/><stop offset=".8" stop-color="#1e9b2c"/><stop offset="1" stop-color="#0b5a17"/></radialGradient>
+  <radialGradient id="mmgPurple" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f3dcff"/><stop offset=".35" stop-color="#b363ff"/><stop offset=".8" stop-color="#7a1fe0"/><stop offset="1" stop-color="#3f0b85"/></radialGradient>
+  <radialGradient id="mmgBread" cx="40%" cy="28%" r="80%"><stop offset="0" stop-color="#fff0c9"/><stop offset=".35" stop-color="#ffbf5e"/><stop offset=".8" stop-color="#e07b1a"/><stop offset="1" stop-color="#8c430a"/></radialGradient>
+  <linearGradient id="mmhi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <symbol id="c-heart" viewBox="0 0 64 64"><g filter="url(#mmsh)"><path d="M32 56C11 42 4 30 7 19 10 8 24 5 32 15 40 5 54 8 57 19 60 30 53 42 32 56Z" fill="url(#mmgRed)" stroke="#8a0019" stroke-width="1.2"/>
+    <path d="M14 20c2-7 10-9 15-4-6 0-11 3-13 9-1.5 1-2.5-2-2-5Z" fill="url(#mmhi)" opacity=".85"/><circle cx="46" cy="21" r="3" fill="#fff" opacity=".7"/></g></symbol>
+  <symbol id="c-star" viewBox="0 0 64 64"><g filter="url(#mmsh)"><path d="M32 5l8.3 17 18.7 2.6-13.6 13 3.3 18.5L32 47.3 15.3 56.1l3.3-18.5L5 24.6l18.7-2.6Z" fill="url(#mmgGold)" stroke="#a85b00" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M24 23l6-12 3 8c-4 1-6 3-8 6-1.5 0-1.8-1-1-2Z" fill="url(#mmhi)" opacity=".9"/><circle cx="40" cy="30" r="2.6" fill="#fff" opacity=".75"/></g></symbol>
+  <symbol id="c-drop" viewBox="0 0 64 64"><g filter="url(#mmsh)"><path d="M32 5C22 21 13 31 13 41a19 19 0 0 0 38 0C51 31 42 21 32 5Z" fill="url(#mmgBlue)" stroke="#062f8a" stroke-width="1.2"/>
+    <path d="M22 38c0-7 5-14 9-20-1 8-3 14-6 19-1.5 2-3 2.5-3 1Z" fill="url(#mmhi)" opacity=".85"/><ellipse cx="40" cy="47" rx="4" ry="2.4" fill="#fff" opacity=".45"/></g></symbol>
+  <symbol id="c-leaf" viewBox="0 0 64 64"><g filter="url(#mmsh)"><path d="M10 50C8 26 26 9 55 8c2 28-14 46-41 45-1.5 0-3-1-4-3Z" fill="url(#mmgGreen)" stroke="#0b5a17" stroke-width="1.2"/>
+    <path d="M14 49C24 36 34 26 50 13" stroke="#0e6b1d" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/><path d="M18 30c4-10 14-17 26-19-10 5-17 11-22 20-2 1-4 1-4-1Z" fill="url(#mmhi)" opacity=".8"/></g></symbol>
+  <symbol id="c-crown" viewBox="0 0 64 64"><g filter="url(#mmsh)"><path d="M8 22l12 10 12-20 12 20 12-10-5 28H13Z" fill="url(#mmgPurple)" stroke="#3f0b85" stroke-width="1.2" stroke-linejoin="round"/>
+    <rect x="12" y="49" width="40" height="7" rx="3.5" fill="url(#mmgPurple)" stroke="#3f0b85" stroke-width="1.2"/><circle cx="32" cy="12" r="3.6" fill="#ffe680" stroke="#a85b00"/><circle cx="8" cy="22" r="3" fill="#ffe680" stroke="#a85b00"/><circle cx="56" cy="22" r="3" fill="#ffe680" stroke="#a85b00"/>
+    <path d="M16 34l4 3 6-10 2 3c-3 4-5 7-6 11-3 0-5-3-6-7Z" fill="url(#mmhi)" opacity=".75"/></g></symbol>
+  <symbol id="c-bread" viewBox="0 0 64 64"><g filter="url(#mmsh)"><path d="M7 38c0-15 11-25 25-25s25 10 25 25c0 9-6 13-11 13H18C12 51 7 47 7 38Z" fill="url(#mmgBread)" stroke="#8c430a" stroke-width="1.2"/>
+    <path d="M21 25c3 3 3 8 1 12M32 21c3 4 3 10 0 15M43 25c2 3 2 8-1 12" stroke="#a85614" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/><path d="M14 33c2-9 9-15 17-15-7 3-11 8-13 15-2 1-4 1-4 0Z" fill="url(#mmhi)" opacity=".85"/></g></symbol>
+</defs></svg>`;
+const MM_T = ['bread', 'heart', 'star', 'drop', 'leaf', 'crown'], MM_N = 7, MM_GOAL = 8, MM_MOVES = 16;
+const MM_NAMES = {bread:'manna loaves', heart:'hearts', star:'stars', drop:'water drops', leaf:'olive leaves', crown:'crowns'};
+const MM_VERSE = {bread:['Matthew 6:11', 'Give us this day our daily bread.'], heart:['1 John 4:19', 'We love him, because he first loved us.'],
+  star:['Philippians 2:15', 'Among whom ye shine as lights in the world.'], drop:['John 4:14', 'Whosoever drinketh of the water that I shall give him shall never thirst.'],
+  leaf:['Psalm 1:3', 'His leaf also shall not wither; and whatsoever he doeth shall prosper.'], crown:['James 1:12', 'When he is tried, he shall receive the crown of life.']};
+const mmPassed = k => k < 1 || !!S.mm.pass[k] || (S.mm.stars[k] || 0) > 0;
+const mmGoal = k => MM_T[(k - 1) % MM_T.length];
+const mmCandy = (t, cls = 'cdy') => `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><use href="#c-${t}"/></svg>`;
+function mmVerse(k){ return MM_VERSE[mmGoal(k)]; }
+if (!document.getElementById('mmDefs')) document.body.insertAdjacentHTML('beforeend', `<div id="mmDefs">${MM_DEFS}</div>`);
+
+/* the game, laid over the app */
+let mm = null;
+function mmOpen(k){ const shell = document.querySelector('.app-shell') || document.body; document.getElementById('mm15')?.remove();
+  shell.insertAdjacentHTML('beforeend', `<div id="mm15" class="mm15" role="dialog" aria-label="Manna Match"><div class="mm-bar0"><button class="mm-x" data-act="mmClose" aria-label="Close">✕</button>
+    <div class="mm-score"><small>MANNA MATCH 🍬 LEVEL ${(k + 1).toLocaleString()}</small><div class="mm-prog"><i id="mmBar" style="width:0"></i><b id="mmGot">0/${MM_GOAL}</b></div><div class="mm-stars" id="mmStars">☆☆☆</div></div>
+    <div class="mm-moves"><span><b id="mmMoves">${MM_MOVES}</b><small>MOVES</small></span></div><div class="mm-goal">${mmCandy(mmGoal(k), 'cdy g')}<span id="mmLeft">${MM_GOAL}</span></div></div>
+    <div class="mm-title">Collect ${MM_GOAL} ${MM_NAMES[mmGoal(k)]}</div><div class="mm-board" id="mmBoard"></div>
+    <div class="mm-hint" id="mmHint">Tap a candy, then the one next to it to swap. Line up 3 or more of the same!</div><div class="mm-res" id="mmRes"><div class="mm-card" id="mmCard"></div></div></div>`);
+  mm = {k, goal:mmGoal(k), g:[], sel:null, moves:MM_MOVES, got:0, busy:false}; mmFresh(); mmDraw(); history.pushState?.({mm:1}, ''); }
+function mmFresh(){ const rnd = () => MM_T[Math.floor(Math.random() * MM_T.length)];
+  do { mm.g = []; for (let r = 0; r < MM_N; r++) { mm.g[r] = []; for (let c = 0; c < MM_N; c++) { let t; do { t = rnd(); } while ((c >= 2 && mm.g[r][c - 1] === t && mm.g[r][c - 2] === t) || (r >= 2 && mm.g[r - 1][c] === t && mm.g[r - 2][c] === t)); mm.g[r][c] = t; } } } while (!mmHasMove()); }
+function mmMatches(){ const g = mm.g, m = new Set();
+  for (let r = 0; r < MM_N; r++) for (let c = 0; c < MM_N - 2; c++) { const t = g[r][c]; if (t && t === g[r][c + 1] && t === g[r][c + 2]) [0, 1, 2].forEach(i => m.add(r + ',' + (c + i))); }
+  for (let c = 0; c < MM_N; c++) for (let r = 0; r < MM_N - 2; r++) { const t = g[r][c]; if (t && t === g[r + 1][c] && t === g[r + 2][c]) [0, 1, 2].forEach(i => m.add((r + i) + ',' + c)); }
+  return [...m].map(s => s.split(',').map(Number)); }
+function mmHasMove(){ const g = mm.g; for (let r = 0; r < MM_N; r++) for (let c = 0; c < MM_N; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) { const r2 = r + dr, c2 = c + dc; if (r2 >= MM_N || c2 >= MM_N) continue;
+    [g[r][c], g[r2][c2]] = [g[r2][c2], g[r][c]]; const ok = mmMatches().length > 0; [g[r][c], g[r2][c2]] = [g[r2][c2], g[r][c]]; if (ok) return true; } return false; }
+const mmStarsNow = () => mm.moves >= 6 ? 3 : mm.moves >= 3 ? 2 : 1;
+function mmDraw(pop = [], drop = []){ const b = document.getElementById('mmBoard'); if (!b) return; const has = (L, r, c) => L.some(p => p[0] === r && p[1] === c);
+  b.innerHTML = mm.g.map((row, r) => row.map((t, c) => `<button class="mm-cell ${mm.sel && mm.sel[0] === r && mm.sel[1] === c ? 'sel' : ''} ${has(pop, r, c) ? 'pop' : ''} ${has(drop, r, c) ? 'drop' : ''}" data-act="mmTap" data-r="${r}" data-c="${c}" aria-label="${t}">${mmCandy(t)}</button>`).join('')).join('');
+  $('#mmGot').textContent = Math.min(mm.got, MM_GOAL) + '/' + MM_GOAL; $('#mmBar').style.width = Math.min(100, mm.got / MM_GOAL * 100) + '%'; $('#mmMoves').textContent = mm.moves; $('#mmLeft').textContent = Math.max(0, MM_GOAL - mm.got);
+  const s = mm.got >= MM_GOAL ? mmStarsNow() : 0; $('#mmStars').textContent = '⭐'.repeat(s) + '☆'.repeat(3 - s); }
+const mmWait = ms => new Promise(r => setTimeout(r, ms));
+async function mmResolve(){ let m = mmMatches(); const rnd = () => MM_T[Math.floor(Math.random() * MM_T.length)];
+  while (m.length) { mm.got += m.filter(([r, c]) => mm.g[r][c] === mm.goal).length; mmDraw(m); navigator.vibrate?.(12); await mmWait(280);
+    for (const [r, c] of m) mm.g[r][c] = null; const drop = [];
+    for (let c = 0; c < MM_N; c++) { const col = []; for (let r = MM_N - 1; r >= 0; r--) if (mm.g[r][c]) col.push(mm.g[r][c]); for (let r = MM_N - 1, k = 0; r >= 0; r--, k++) { if (k < col.length) mm.g[r][c] = col[k]; else { mm.g[r][c] = rnd(); drop.push([r, c]); } } }
+    mmDraw([], drop); await mmWait(260); m = mmMatches(); }
+  if (!mmHasMove()) { $('#mmHint').textContent = 'No moves left on the board: mixing the candies…'; await mmWait(500); const keep = mm.got; mmFresh(); mm.got = keep; mmDraw(); } }
+A.mmTap = async el => { if (!mm || mm.busy || mm.moves <= 0 || mm.got >= MM_GOAL) return; const r = num(el, 'r'), c = num(el, 'c');
+  if (!mm.sel) { mm.sel = [r, c]; return mmDraw(); } const [r0, c0] = mm.sel;
+  if (r0 === r && c0 === c) { mm.sel = null; return mmDraw(); } if (Math.abs(r0 - r) + Math.abs(c0 - c) !== 1) { mm.sel = [r, c]; return mmDraw(); }
+  mm.busy = true; mm.sel = null; const g = mm.g; [g[r0][c0], g[r][c]] = [g[r][c], g[r0][c0]]; mmDraw();
+  if (!mmMatches().length) { await mmWait(200); [g[r0][c0], g[r][c]] = [g[r][c], g[r0][c0]]; mmDraw(); $('#mmHint').textContent = 'No match there. Try another swap!'; mm.busy = false; return; }
+  mm.moves--; $('#mmHint').textContent = `Sweet! Keep collecting ${MM_NAMES[mm.goal]}`; await mmResolve(); mm.busy = false;
+  if (mm.got >= MM_GOAL) mmWin(); else if (mm.moves <= 0) mmLose(); };
+function mmWin(){ const k = mm.k, s = mmStarsNow(), first = !mmPassed(k) || (S.mm.stars[k] || 0) < s, gain = Math.max(0, s - (S.mm.stars[k] || 0)) * 5;
+  S.mm.stars[k] = Math.max(S.mm.stars[k] || 0, s); S.mm.pass[k] = true; save(); if (gain) addXP(gain, null, 'manna');
+  mmConfetti(); const [ref, text] = mmVerse(k);
+  $('#mmCard').innerHTML = `<div class="big">🎉</div><h3>You won!</h3><div class="st">${'⭐'.repeat(s)}${'☆'.repeat(3 - s)}</div>${gain ? `<div class="xp">+${gain} XP</div>` : ''}
+    <p>Level ${(k + 1).toLocaleString()} is unlocked. A verse for the road:</p><div class="vs">“${esc(text)}”<small>${esc(ref)} · KJV</small></div>
+    <button class="cbtn pink" data-act="mmGoLevel">📖 Read Level ${(k + 1).toLocaleString()} ▶</button><button class="cbtn ghost" data-act="mmClose">Back to the map</button>`;
+  $('#mmRes').classList.add('on'); }
+function mmLose(){ const k = mm.k; S.mm.tries[k] = (S.mm.tries[k] || 0) + 1; save(); const pass = S.mm.tries[k] >= 2;
+  $('#mmCard').innerHTML = `<div class="big">🙈</div><h3>So close!</h3><p>You collected ${mm.got} of ${MM_GOAL} ${MM_NAMES[mm.goal]}.${pass ? ' Don’t worry, the road goes on.' : ''}</p>
+    <button class="cbtn green" data-act="mmAgain">↻ Try again</button>${pass ? `<button class="cbtn pink" data-act="mmPass">Go on to Level ${(k + 1).toLocaleString()} ▶</button>` : ''}<button class="cbtn ghost" data-act="mmClose">Back to the map</button>`;
+  $('#mmRes').classList.add('on'); }
+A.mmAgain = () => mmOpen(mm.k);
+A.mmPass = () => { S.mm.pass[mm.k] = true; save(); A.mmGoLevel(); };
+A.mmGoLevel = () => { const d = mm.k + 1; mmClose(); A.openStudy({dataset:{day:String(d)}}); };
+function mmClose(){ document.getElementById('mm15')?.remove(); mm = null; if (cur() === 'journey') paint('journey', false); }
+A.mmClose = mmClose;
+addEventListener('popstate', () => { if (document.getElementById('mm15')) mmClose(); });
+function mmConfetti(){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const c = document.createElement('div'); c.className = 'mm-conf'; const cols = ['#ffcc22', '#ff4f8b', '#16b97a', '#9a5cff', '#3d7bff'];
+  c.innerHTML = Array.from({length:50}, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${(Math.random() * .4).toFixed(2)}s"></i>`).join('');
+  (document.getElementById('mm15') || document.body).appendChild(c); setTimeout(() => c.remove(), 2200); }
+
+/* the next level opens after its Manna Match (never stopping someone who already started reading it) */
+A.openStudy = (prev => function(el){ const d = num(el, 'day');
+  if (d > 1 && d === S.plan.day && !S.plan.done.includes(d) && !(S.plan.pread?.[d] || []).length && !mmPassed(d - 1)) {
+    toast(`🍬 Win this Manna Match to unlock Level ${d.toLocaleString()}`); return mmOpen(d - 1); }
+  return prev.apply(this, arguments); })(A.openStudy);
+A.mmOpen = el => mmOpen(num(el, 'k'));
+
+/* the map: candy game stops between the levels */
+AFTER.journey = (prev => function(el){ const r = prev?.apply(this, arguments); const scene = $('#jhScene', el), path = $('#jhRoadPath', el); if (!scene || !path) return r;
+  $$('.mm-stop', scene).forEach(x => x.remove()); const nodes = $$('.jh-node', scene); if (nodes.length < 2) return r; const L = path.getTotalLength(), n = nodes.length;
+  nodes.forEach((b, i) => { if (i === n - 1) return; const k = +(b.getAttribute('aria-label') || '').replace(/[^\d]/g, '') || 0; if (!k) return;
+    const st = mmPassed(k) && S.plan.done.includes(k) ? 'won' : S.plan.done.includes(k) ? 'now' : 'lock';
+    scene.insertAdjacentHTML('beforeend', `<button class="mm-stop ${st}" data-i="${i}" data-n="${n}" ${st !== 'lock' ? `data-act="mmOpen" data-k="${k}"` : 'tabindex="-1"'} aria-label="Manna Match after Level ${k}${st === 'won' ? ', won' : st === 'now' ? ', play now' : ', locked'}">
+      ${mmCandy(st === 'won' ? 'star' : st === 'now' ? 'heart' : 'bread', 'cdy s')}${st === 'won' && S.mm.stars[k] ? `<span class="mm-st">${'⭐'.repeat(S.mm.stars[k])}</span>` : ''}${st === 'now' ? '<span class="mm-tip">Play Manna Match!</span>' : ''}</button>`); });
+  const place = () => { const W = scene.clientWidth, H = scene.clientHeight, s = Math.max(W / 400, H / 900), ox = (W - 400 * s) / 2, oy = (H - 900 * s) / 2;
+    $$('.mm-stop', scene).forEach(b => { const i = +b.dataset.i, t = .1 + (i + .5) / (n - 1) * .62, p = path.getPointAtLength(L * t); const x = ox + p.x * s; b.style.left = x + 'px'; b.style.top = (oy + p.y * s) + 'px'; b.classList.toggle('flip', x > W * .5); b.classList.add('placed'); }); };
+  place(); new ResizeObserver(place).observe(scene); return r; })(AFTER.journey);
 
 /* ---------- boot ---------- */
 
