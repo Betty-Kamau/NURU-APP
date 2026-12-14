@@ -847,7 +847,7 @@ async function pushDue(env) {
   try { await wcAwardWeek(env, wcWeek(t) - 1); } catch (e) {}
   /* weekly challenge: Monday to Friday, for people who have started this week's challenge and have not played today */
   { const wk = wcWeek(t);
-    for (const j of (await env.DB.prepare(`SELECT p.endpoint, p.user_id, p.at, p.tz, p.sent_day, p.weekend FROM push_wc p WHERE EXISTS (SELECT 1 FROM wc_scores s WHERE s.week = ? AND s.user_id = p.user_id)`).bind(wk).all()).results) {
+    for (const j of (await env.DB.prepare(`SELECT p.endpoint, p.user_id, p.at, p.tz, p.sent_day, p.weekend FROM push_wc p`).all()   /* everyone who turned it on, new players too */).results) {
       const l = localNow(j.tz || 'UTC'), wd = new Date(l.day + 'T12:00:00Z').getUTCDay() || 7, [h, m] = String(j.at || '08:00').split(':').map(Number), at = (h || 0) * 60 + (m || 0);
       if ((wd > 5 && !j.weekend) || l.day === j.sent_day || l.min < at || l.min > at + 180) continue;   // Saturday and Sunday only if they asked
       if (await env.DB.prepare(`SELECT 1 FROM wc_scores WHERE week = ? AND user_id = ? AND day = ?`).bind(wk, j.user_id, wd).first()) continue;
@@ -932,7 +932,7 @@ const wcPlanOk = d => { if (!d || typeof d !== 'object') return null; const out 
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'109', build:143, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'109', build:147, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
