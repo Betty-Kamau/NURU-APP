@@ -106,6 +106,7 @@ async function schema(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_spend (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, item TEXT, sparks INTEGER, at INTEGER)`)
   ]);
   try { await env.DB.prepare(`ALTER TABLE push_wc ADD COLUMN weekend INTEGER DEFAULT 1`).run(); } catch (e) {}
+  try { await env.DB.prepare(`ALTER TABLE push_wc ADD COLUMN sent_n INTEGER DEFAULT 0`).run(); } catch (e) {}
   if (!(await env.DB.prepare(`SELECT 1 FROM kv WHERE k = 'wcpts2'`).first().catch(() => null))) {   // the challenge's new points: recount this week's games once
     try { await env.DB.batch([env.DB.prepare(`UPDATE wc_scores SET score = 10 + 2 * correct WHERE week = ? AND day BETWEEN 1 AND 5`).bind(wcWeek(Date.now())), env.DB.prepare(`INSERT OR IGNORE INTO kv (k, v) VALUES ('wcpts2', '1')`)]); } catch (e) {} }
   for (const c of ['pw TEXT', 'verified INTEGER', 'handle_set INTEGER', 'handle_changed INTEGER', 'deleted_at INTEGER']) { try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${c}`).run(); } catch (e) {} }   // email + password accounts
@@ -847,11 +848,16 @@ async function pushDue(env) {
   try { await wcAwardWeek(env, wcWeek(t) - 1); } catch (e) {}
   /* weekly challenge: Monday to Friday, for people who have started this week's challenge and have not played today */
   { const wk = wcWeek(t);
-    for (const j of (await env.DB.prepare(`SELECT p.endpoint, p.user_id, p.at, p.tz, p.sent_day, p.weekend FROM push_wc p`).all()   /* everyone who turned it on, new players too */).results) {
+    for (const j of (await env.DB.prepare(`SELECT p.endpoint, p.user_id, p.at, p.tz, p.sent_day, p.sent_n, p.weekend FROM push_wc p`).all()   /* everyone who turned it on, new players too */).results) {
       const l = localNow(j.tz || 'UTC'), wd = new Date(l.day + 'T12:00:00Z').getUTCDay() || 7, [h, m] = String(j.at || '08:00').split(':').map(Number), at = (h || 0) * 60 + (m || 0);
-      if ((wd > 5 && !j.weekend) || l.day === j.sent_day || l.min < at || l.min > at + 180) continue;   // Saturday and Sunday only if they asked
-      if (await env.DB.prepare(`SELECT 1 FROM wc_scores WHERE week = ? AND user_id = ? AND day = ?`).bind(wk, j.user_id, wd).first()) continue;
-      await env.DB.prepare(`UPDATE push_wc SET sent_day = ? WHERE endpoint = ?`).bind(l.day, j.endpoint).run();
+      if (wd > 5 && !j.weekend) continue;                                        // Saturday and Sunday only if they asked
+      /* up to three friendly nudges on a day not yet played: their time, about 1 PM and about 7 PM (never after 9 PM) */
+      const s2 = Math.max(13 * 60, at + 180), s3 = Math.max(19 * 60, s2 + 180), slots = [at, s2, s3].filter((x, i) => i === 0 || x <= 21 * 60);
+      let n = l.day === j.sent_day ? (+j.sent_n || 1) : 0;                       // nudges already sent today (an old row that has a day but no count sent one)
+      while (n < slots.length && l.min > slots[n] + 120) n++;                    // a time that passed long ago is skipped, not sent late
+      if (n >= slots.length || l.min < slots[n]) { if (n !== (l.day === j.sent_day ? +j.sent_n || 0 : 0)) await env.DB.prepare(`UPDATE push_wc SET sent_day = ?, sent_n = ? WHERE endpoint = ?`).bind(l.day, n, j.endpoint).run(); continue; }
+      if (await env.DB.prepare(`SELECT 1 FROM wc_scores WHERE week = ? AND user_id = ? AND day = ?`).bind(wk, j.user_id, wd).first()) continue;   // played today: no more nudges
+      await env.DB.prepare(`UPDATE push_wc SET sent_day = ?, sent_n = ? WHERE endpoint = ?`).bind(l.day, n + 1, j.endpoint).run();
       try { await pushSend(env, j.endpoint); } catch (e) {}
     } }
   /* Bible Journey: a nudge at each person's time, only on days they have not yet done a level */
@@ -932,7 +938,7 @@ const wcPlanOk = d => { if (!d || typeof d !== 'object') return null; const out 
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'109', build:151, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'109', build:152, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through

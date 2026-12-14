@@ -3,7 +3,7 @@
    and you get them the next time Nuru starts. Opening Nuru uses the copy saved on the phone, so it opens at once;
    only when a newer version has been uploaded does it load the new one instead (once, straight away, with no second reload).
    The server's /api is never cached. The saved Bible ("nuru-bible") and reminders ("nuru-votd") are kept across updates. */
-const CACHE = 'nuru-b151', KEEP = ['nuru-bible', 'nuru-votd'];
+const CACHE = 'nuru-b152', KEEP = ['nuru-bible', 'nuru-votd'];
 const buildOf = t => ((String(t || '').match(/build\s+(\d+)/i) || [])[1]) || '';
 const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 async function latestBuild(ms) { const r = await timeout(fetch('/version.txt?sw=' + Date.now(), {cache:'no-store'}), ms); return r.ok ? buildOf(await r.text()) : ''; }
@@ -49,14 +49,17 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   const jAt = jr && jr.on ? (+String(jr.at).slice(0, 2)) * 60 + (+String(jr.at).slice(3, 5)) : 9999;
   const jDue = !due && jr && jr.on && jr.doneDay !== today && shown.jr !== today && mins >= jAt - 20;
   const wc = await readJ(c, '/wc.json', null), wd = d0.getDay() || 7, wAt = wc && wc.on ? (+String(wc.at).slice(0, 2)) * 60 + (+String(wc.at).slice(3, 5)) : 9999;
-  const wcDue = !due && wc && wc.on && (wd <= 5 || wc.weekend) && shown.wc !== today && !(wc.played || []).includes(wd) && mins >= wAt - 20 && wc.week === Math.floor((Date.now() - Date.UTC(2024, 0, 1)) / 6048e5);
-  let title, body, url, tag;
+  const wcN = shown.wcd === today ? (shown.wcn || 0) : 0;   /* friendly nudges shown today, up to three */
+  const wcDue = !due && wc && wc.on && (wd <= 5 || wc.weekend) && wcN < 3 && !(wc.played || []).includes(wd) && mins >= wAt - 20 && wc.week === Math.floor((Date.now() - Date.UTC(2024, 0, 1)) / 6048e5);
+  let title, body, url, tag, quiet = false;
   if (wcDue) {
     const t = (wc.days || [])[wd - 1] || {};
-    shown.wc = today;
-    if (wd === 6) { title = '📖 Saturday · Look back'; body = 'Take a moment for yourself: what are you grateful for, and what did you learn?\nTap to reflect'; }
-    else if (wd === 7) { title = '🕯️ Sunday · Rest and prepare'; body = 'Set your intentions for the week ahead and bring it to God in prayer.\nTap to reflect'; }
-    else { title = (t.icon || '🏆') + ' Day ' + wd + (t.topic ? ': ' + t.topic : ''); body = 'Read today’s story and play today’s game\nTap to play'; }
+    shown.wc = today; shown.wcd = today; shown.wcn = wcN + 1;
+    if (wd === 6) { title = ['📖 Saturday · Look back', '🌻 A quiet moment for you', '🌙 Before the day ends'][wcN]; body = ['Take a moment for yourself: what are you grateful for, and what did you learn?', 'Three short questions about your week. It only takes a few minutes.', 'Look back on your week with God before you sleep.'][wcN] + '\nTap to reflect'; }
+    else if (wd === 7) { title = ['🕯️ Sunday · Rest and prepare', '🙏 Get ready for a new week', '🌙 One last thing for this week'][wcN]; body = ['Set your intentions for the week ahead and bring it to God in prayer.', 'Three questions and a prayer for the week ahead.', 'A short prayer to surrender the coming week to God.'][wcN] + '\nTap to reflect'; }
+    else { const tp = t.topic ? ': ' + t.topic : '';
+      title = [(t.icon || '🏆') + ' Day ' + wd + tp, '🔥 Your challenge is still waiting', '🌙 Still time for today’s challenge'][wcN];
+      body = ['Today’s story is ready, then a fun challenge. About 5 minutes.', 'A short story and 5 fun questions. Keep your streak going!', 'Finish today’s challenge before midnight and keep your place on the board.'][wcN] + '\nTap to play'; }
     url = '/?wc=1'; tag = 'nuru-wc';
   } else if (jDue) {
     const lines = ['Your Bible Journey is waiting for you today', 'A few minutes with God’s Word will make your day', 'Pick up where you left off', 'Today’s reading is ready for you'];
@@ -65,13 +68,13 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   } else if (due) {
     shown.ev[due.rid] = now; title = '📅 Tomorrow: ' + due.title; body = [due.when, due.where].filter(Boolean).join(' · ') + '\nTap to see your ticket'; url = '/?event=' + encodeURIComponent(due.eid); tag = 'nuru-ev-' + due.rid;
   } else {
-    const v = (await readJ(c, '/votd.json', {}))[dayKey(new Date())];
+    const v = (await readJ(c, '/votd.json', {}))[dayKey(new Date())]; quiet = shown.votd === dayKey(new Date());   /* already shown today: refresh it silently, no second ring */
     shown.votd = dayKey(new Date()); title = v ? '🌅 Verse of the day · ' + v.ref : '🌅 Your verse for today';
     body = v ? v.text.slice(0, 140) + (v.text.length > 140 ? '…' : '') + '\nTap to listen' : 'Open Nuru and tap to listen'; url = '/?votd=1'; tag = 'nuru-votd';
   }
   for (const k of Object.keys(shown.ev)) if (now - shown.ev[k] > 30 * 864e5) delete shown.ev[k];
   await c.put('/shown.json', new Response(JSON.stringify(shown), {headers:{'content-type':'application/json'}}));
-  await self.registration.showNotification(title, {body, icon:'/icon-192.png', badge:'/icon-192.png', tag, renotify:true, data:{url}});
+  await self.registration.showNotification(title, {body, icon:'/icon-192.png', badge:'/icon-192.png', tag, renotify:!quiet, silent:quiet, requireInteraction:tag === 'nuru-votd', data:{url}});   /* the verse stays until opened or swiped away */
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
   const url = (e.notification.data && e.notification.data.url) || '/';
