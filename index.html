@@ -3712,6 +3712,13 @@ details.w8story{margin:10px 0}details.w8story summary{font-weight:700;font-size:
 .w12c{display:flex;align-items:center;gap:6px;padding:10px 12px 12px;border-top:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}.w12c span{flex:1}
 .w12c button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.w12c button.on{border-color:var(--violet);background:#ece7ff;color:#241B3D}
 @media (prefers-reduced-motion:reduce){.w12b .ic,.w12b .go,.w12b .tw,.w12p.on{animation:none}}
+/* v126: on every phone (and the installed app) Nuru fills the whole screen, edge to edge */
+html,body{min-height:100%;overscroll-behavior-y:none}
+@media (max-width:480px),(display-mode:standalone) and (pointer:coarse),(display-mode:fullscreen){
+  html,body{height:100%;overflow:hidden}
+  .app-shell{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+}
+.w7-sec.w7-one span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15778,7 +15785,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 147;
+const NURU_BUILD = 149;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -18788,7 +18795,7 @@ function w7BoardList(){ const b = wcBoards.w7, st = wcState(), mine = w7Points(s
   return `<div id="w7lb">${head}${rows || you ? `<ol class="w7-lb">${rows}${you}</ol>` : ''}<p class="w7-lbn">${all ? 'Everyone' : 'Top 10'} · ${b.players} player${b.players === 1 ? '' : 's'} · a full tube is ${cap} pts, every point possible so far this week</p>
     ${isAdmin() && (b.players > b.top.length || all) ? `<button class="w7-btn ghost" data-act="wcAll">${all ? 'Show the top 10 only' : `Show everyone (${b.players}) · owners and admins only`}</button>` : ''}</div>`; }
 function w7Board(){ const {wd} = wcToday(), c = wcCur(), left = 8 - wd;
-  return `<div class="w7-body"><div class="w7-sec"><span>🏆 This week · ${esc(c.theme?.name || '')}</span><span>${left === 1 ? 'Starts fresh tomorrow' : `Starts fresh in ${left} days`}</span></div>${w7BoardList()}
+  return `<div class="w7-body"><div class="w7-sec w7-one"><span>🏆 This week · ${esc(c.theme?.name || '')}</span></div>${w7BoardList()}
     ${w12Btn()}</div>`; }
 
 /* ---------- reminders ---------- */
@@ -19291,6 +19298,16 @@ A.w12Open = el => { const p = $('#w12p'); if (!p) return; const on = !p.classLis
   if (on) setTimeout(() => p.scrollIntoView({block:'nearest', behavior:'smooth'}), 60); };
 A.w12Col = el => { S.w12col = el.dataset.c; save(); const b = $('.w12b'), p = $('#w12p'); if (!b || !p) return;
   const html = w12Btn(), t = document.createElement('div'); t.innerHTML = html; b.replaceWith(t.children[0]); const np = t.children[0]; np.classList.add('on'); p.replaceWith(np); $('.w12b')?.setAttribute('aria-expanded', 'true'); };
+
+
+/* ---------- v126: whatever shows around the app takes the colour of the app's own bottom bar ---------- */
+function fitEdges126(){ try { const nav = document.querySelector('.screen.active .navbar') || document.querySelector('.navbar'), shell = document.querySelector('.app-shell');
+  const full = matchMedia('(max-width:480px),(display-mode:standalone) and (pointer:coarse),(display-mode:fullscreen)').matches; if (!full) { document.documentElement.style.backgroundColor = ''; document.body.style.backgroundColor = ''; return; }
+  const c = (nav && getComputedStyle(nav).backgroundColor) || (shell && getComputedStyle(shell).backgroundColor); if (!c || c === 'rgba(0, 0, 0, 0)') return;
+  document.documentElement.style.backgroundColor = c; document.body.style.backgroundColor = c; } catch (e) {} }
+applyLook = (prev => function(...a){ const r = prev(...a); requestAnimationFrame(fitEdges126); return r; })(applyLook);
+addEventListener('resize', () => requestAnimationFrame(fitEdges126)); addEventListener('orientationchange', () => setTimeout(fitEdges126, 300));
+setTimeout(fitEdges126, 0); setTimeout(fitEdges126, 1500);
 
 /* ---------- boot ---------- */
 
