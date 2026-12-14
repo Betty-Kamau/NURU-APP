@@ -3,7 +3,7 @@
    and you get them the next time Nuru starts. Opening Nuru uses the copy saved on the phone, so it opens at once;
    only when a newer version has been uploaded does it load the new one instead (once, straight away, with no second reload).
    The server's /api is never cached. The saved Bible ("nuru-bible") and reminders ("nuru-votd") are kept across updates. */
-const CACHE = 'nuru-b137', KEEP = ['nuru-bible', 'nuru-votd'];
+const CACHE = 'nuru-b140', KEEP = ['nuru-bible', 'nuru-votd'];
 const buildOf = t => ((String(t || '').match(/build\s+(\d+)/i) || [])[1]) || '';
 const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 async function latestBuild(ms) { const r = await timeout(fetch('/version.txt?sw=' + Date.now(), {cache:'no-store'}), ms); return r.ok ? buildOf(await r.text()) : ''; }
@@ -49,12 +49,15 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   const jAt = jr && jr.on ? (+String(jr.at).slice(0, 2)) * 60 + (+String(jr.at).slice(3, 5)) : 9999;
   const jDue = !due && jr && jr.on && jr.doneDay !== today && shown.jr !== today && mins >= jAt - 20;
   const wc = await readJ(c, '/wc.json', null), wd = d0.getDay() || 7, wAt = wc && wc.on ? (+String(wc.at).slice(0, 2)) * 60 + (+String(wc.at).slice(3, 5)) : 9999;
-  const wcDue = !due && wc && wc.on && wd <= 5 && shown.wc !== today && !(wc.played || []).includes(wd) && mins >= wAt - 20 && wc.week === Math.floor((Date.now() - Date.UTC(2024, 0, 1)) / 6048e5);
+  const wcDue = !due && wc && wc.on && (wd <= 5 || wc.weekend) && shown.wc !== today && !(wc.played || []).includes(wd) && mins >= wAt - 20 && wc.week === Math.floor((Date.now() - Date.UTC(2024, 0, 1)) / 6048e5);
   let title, body, url, tag;
   if (wcDue) {
     const t = (wc.days || [])[wd - 1] || {};
-    shown.wc = today; title = (t.icon || '🏆') + ' Time to play your weekly challenge';
-    body = 'Day ' + wd + (t.topic ? ': ' + t.topic : '') + ' · keep your place on the top 10\nTap to play'; url = '/?wc=1'; tag = 'nuru-wc';
+    shown.wc = today;
+    if (wd === 6) { title = '📖 Saturday · Look back'; body = 'Take a moment for yourself: what are you grateful for, and what did you learn?\nTap to reflect'; }
+    else if (wd === 7) { title = '🕯️ Sunday · Rest and prepare'; body = 'Set your intentions for the week ahead and bring it to God in prayer.\nTap to reflect'; }
+    else { title = (t.icon || '🏆') + ' Day ' + wd + (t.topic ? ': ' + t.topic : ''); body = 'Read today’s story and play today’s game\nTap to play'; }
+    url = '/?wc=1'; tag = 'nuru-wc';
   } else if (jDue) {
     const lines = ['Your Bible Journey is waiting for you today', 'A few minutes with God’s Word will make your day', 'Pick up where you left off', 'Today’s reading is ready for you'];
     shown.jr = today; title = '📖 Day ' + jr.day + ' of your Bible Journey';

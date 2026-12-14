@@ -3511,6 +3511,136 @@ html.ed108-open,html.ed108-open body{overflow:hidden}
 .wc-ansbtn{display:block;width:100%;margin:10px 0 0}
 .wc-ans{margin-top:12px}
 .wc-ans .tq58-o{cursor:default}
+/* v117: the Weekly challenge inside, the board's design */
+.w7{padding:0 0 20px;--w7ok:#22a06b;--w7bad:#e5484d}
+.w7-hero{position:relative;margin:0 0 0;padding:16px 18px 16px;color:#fff;background:radial-gradient(120% 140% at 50% -20%,#5b3fd1 0%,var(--violet-deep,#352764) 60%);overflow:hidden}
+.w7-hero:after{content:"";position:absolute;left:50%;top:-40px;width:200px;height:120px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(245,197,66,.45),transparent);pointer-events:none}
+.w7-kick{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;font-weight:600;position:relative;z-index:1}
+.w7-h{font-size:21px;font-weight:800;margin:4px 0 2px;position:relative;z-index:1;line-height:1.2}
+.w7-hs{font-size:13px;opacity:.8;position:relative;z-index:1}
+.w7-stats{display:flex;gap:6px;margin-top:14px;position:relative;z-index:1;flex-wrap:wrap}
+.w7-stat{background:rgba(255,255,255,.12);border-radius:12px;padding:7px 10px;font-size:12px}.w7-stat b{display:block;font-size:15px;color:var(--gold)}
+.w7-bell{margin-left:auto;border-radius:12px;border:1.5px solid rgba(245,197,66,.7);background:rgba(245,197,66,.12);color:#fff;font-size:11px;font-weight:700;padding:6px 8px;white-space:nowrap;cursor:pointer;text-align:left;font-family:inherit}
+.w7-bell b{display:block;font-size:15px}.w7-bell.on{background:var(--gold);color:var(--violet-deep,#352764);border-color:var(--gold)}
+.w7-seg{display:flex;gap:4px;margin:12px 16px 0;background:var(--card-2);border-radius:12px;padding:4px}
+.w7-seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px 4px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit}
+.w7-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.w7-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:14px 16px 4px}
+.w7-day{border:1.5px solid var(--line);border-radius:12px;padding:6px 0;text-align:center;font-size:11px;color:var(--muted);background:var(--card);cursor:pointer;font-family:inherit}
+.w7-day b{display:block;font-size:15px;margin-top:2px}
+.w7-day.wk{background:var(--card-2)}.w7-day.done{background:#fff8e3;border-color:var(--gold);color:#8a6400}.w7-day.miss{opacity:.75}
+.w7-day.today{border-color:var(--violet);color:var(--ink);box-shadow:0 0 0 3px rgba(91,63,209,.12)}
+.w7-day.sel{background:var(--violet-deep,#352764);color:#fff;border-color:var(--violet-deep,#352764)}.w7-day.lock{opacity:.45}
+.w7-body{padding:4px 16px 6px}
+.w7-sec{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:14px 2px 8px;display:flex;justify-content:space-between;gap:8px}
+.w7-sec span:last-child{text-transform:none;letter-spacing:0;text-align:right}
+.w7-vwrap{margin-bottom:10px}.w7-vwrap.read .w7-vcard{border-radius:14px 14px 0 0}
+.w7-vcard{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.w7-vcard.read{background:#f3fbf6;border-color:#bfe7cf}
+.w7-vhead{display:flex;align-items:center;gap:8px}.w7-vhead b{font-size:15px;color:var(--ink)}
+.w7-check{width:24px;height:24px;border-radius:50%;border:2px solid #d6d1ea;flex:none;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.w7-vcard.read .w7-check{color:#fff;background:var(--w7ok);border-color:var(--w7ok)}
+.w7-tr{font-size:10px;font-weight:700;color:var(--muted);background:var(--card-2);border-radius:6px;padding:2px 5px}
+.w7-open{margin-left:auto;border:0;background:none;color:var(--violet);font-weight:700;font-size:12px;cursor:pointer;padding:4px 0;white-space:nowrap;font-family:inherit}
+.w7-ref{font-size:12px;font-weight:700;color:var(--violet);margin-top:6px}
+.w7-sum{margin:10px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:15.5px;line-height:1.6;color:var(--ink)}
+.w7-readbtn{display:block;width:100%;margin-top:12px;border:0;border-radius:10px;padding:11px;font-weight:700;font-size:13.5px;background:var(--violet-deep,#352764);color:#fff;cursor:pointer;font-family:inherit}
+.w7-noteform,.w7-learned{border:1.5px solid #bfe7cf;border-top:0;border-radius:0 0 14px 14px;padding:10px 12px;background:var(--card)}
+.w7-noteform label{display:block;font-size:12px;font-weight:700;color:#11603f;margin-bottom:6px}
+.w7-nhint{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.w7-ta{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:16px;resize:vertical;color:var(--ink);background:var(--card);font-family:inherit;box-sizing:border-box}
+.w7-ta:focus{outline:none;border-color:var(--violet)}.w7-ta.w7-sm{min-height:64px}.w7-rta{min-height:76px}
+.w7-nrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px}.w7-nrow small{font-size:11px;color:var(--muted)}
+.w7-save{border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;background:var(--gold);color:#241B3D;cursor:pointer;font-family:inherit}.w7-save:disabled{opacity:.45;cursor:default}
+.w7-learned{display:flex;gap:8px;align-items:flex-start;background:#fffbea;border-color:#f3e2a6}.w7-learned p{margin:0;flex:1;font-size:13.5px;line-height:1.45;color:#241B3D}
+.w7-learned button{border:0;background:none;color:var(--violet);font-weight:700;font-size:12px;cursor:pointer;padding:0;font-family:inherit}
+.w7-learned em{font-style:normal;font-size:11px;font-weight:800;color:#8a6400;background:#fff2c2;border-radius:999px;padding:2px 7px}
+.w7-game{border-radius:16px;background:var(--card-2);padding:14px;margin-top:4px;color:var(--ink)}
+.w7-game h4{margin:0 0 2px;font-size:15px}.w7-game h4 small{color:var(--muted);font-weight:500}.w7-game>p{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+.w7-lock{text-align:center;padding:18px 10px;color:var(--muted);font-size:13px}.w7-lock div{font-size:28px;margin-bottom:6px}
+.w7-chip{display:block;border:1.5px solid #ddd6f7;background:var(--card);border-radius:12px;padding:10px;font-size:13.5px;cursor:pointer;text-align:left;color:var(--ink);line-height:1.35;transition:border-color .15s,background .15s;width:100%;margin-bottom:8px;font-family:inherit}
+.w7-chip.c{text-align:center}.w7-chip.sel{border-color:var(--violet);background:#ece7ff}.w7-chip.ok{border-color:var(--w7ok);background:#e9f8f0;color:#11603f}
+.w7-chip.bad{border-color:var(--w7bad);background:#fdecec;color:#8a1c1f;animation:w7shake .35s}.w7-chip.gone{opacity:.55;pointer-events:none}.w7-chip:disabled{cursor:default}
+.w7-chip .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--violet-deep,#352764);color:#fff;font-size:11px;margin-right:6px}
+@keyframes w7shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.w7-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}.w7-g1{display:grid}
+.w7-q{font-size:15px;font-weight:600;margin:12px 0;line-height:1.45}
+.w7-prompt{background:var(--card);border-left:4px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:14.5px;margin-bottom:10px;font-family:Georgia,serif;line-height:1.5}
+.w7-prompt small{display:block;font-family:inherit;color:var(--muted);font-size:11.5px;margin-top:4px;font-family:Inter,system-ui,sans-serif}
+.w7-fb{margin:6px 0 0;font-size:13px;line-height:1.45}
+.w7-bar{height:8px;border-radius:4px;background:#e7e3f6;overflow:hidden}.w7-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ff9f43);border-radius:4px;transition:width .5s}
+.w7-win{text-align:center;padding:6px 6px 2px}.w7-win .big{font-size:40px;animation:w7pop .6s cubic-bezier(.2,.9,.3,1.6)}.w7-win h4{margin:6px 0 4px;font-size:18px}.w7-win p{margin:6px 0 0;color:var(--muted);font-size:13px}
+@keyframes w7pop{from{transform:scale(.2)}to{transform:scale(1)}}
+.w7-score{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:6px 0 2px}.w7-score b{font-size:36px;color:var(--violet);line-height:1}.w7-score span{color:var(--muted);font-weight:600;font-size:13px}
+.w7-pts{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.w7-pts span{font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px;background:rgba(245,197,66,.2);color:#6b4d00}
+.w7-btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:var(--violet-deep,#352764);color:#fff;margin-top:12px;font-family:inherit}
+.w7-btn.gold{background:var(--gold);color:#241B3D}.w7-btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.w7-btn.danger{background:#fdecec;color:#b42318}.w7-btn:disabled{opacity:.5}
+.w7-tip{font-size:12px;color:var(--muted);background:var(--card-2);border-radius:10px;padding:8px 10px;margin-top:10px;line-height:1.45}
+.w7-ansl{margin-top:12px}
+.w7-rv{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}.w7-rv.ok{border-color:#9bd5a8}.w7-rv.no{border-color:#f0b4b4}
+.w7-qk{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}.w7-qk span:last-child{font-weight:700}
+.w7-rv.ok .w7-qk span:last-child{color:var(--w7ok)}.w7-rv.no .w7-qk span:last-child{color:var(--w7bad)}
+.w7-rvp{font-weight:600;font-size:14px;margin-bottom:6px;line-height:1.4;color:var(--ink)}.w7-rvy{font-size:13px;color:var(--w7bad);margin-bottom:2px}.w7-rvr{font-size:13px;color:#11603f;font-weight:700}
+.w7-rv small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.45}
+.w7-week{display:grid;gap:0}.w7-wrow{display:flex!important;align-items:center;gap:10px}.w7-wrow .e{font-size:18px}.w7-wrow small{display:block;color:var(--muted);font-size:12px}.w7-wrow .p{color:var(--violet)}
+.w7-intro{text-align:center;background:linear-gradient(135deg,var(--card-2),#fff8e3)}.w7-intro h4{font-size:17px}.w7-intro p{margin:4px 0 0!important;font-size:13px!important;color:#5b5577!important}
+.w7-rs{margin-top:10px}.w7-rsh{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.w7-rsn{width:26px;height:26px;flex:none;border-radius:50%;background:var(--violet-deep,#352764);color:var(--gold);display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:1px}
+.w7-rs.filled .w7-rsn{background:var(--w7ok);color:#fff}.w7-rsok{font-size:11px;font-weight:700;color:var(--w7ok);white-space:nowrap;visibility:hidden}.w7-rs.filled .w7-rsok{visibility:visible}
+.w7-rnotes{background:#fffbea;border:1.5px solid #f3e2a6;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.45;display:grid;gap:6px;color:#241B3D}
+.w7-vow{margin-top:12px;border-radius:16px;padding:16px;color:#fff;background:radial-gradient(120% 140% at 50% -30%,#5b3fd1,var(--violet-deep,#352764) 60%);text-align:center}
+.w7-vow small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;font-weight:700}.w7-vow p{font-family:Georgia,serif;font-size:17px;line-height:1.5;margin:8px 0}.w7-vow b{color:var(--gold);font-size:12.5px}
+.w7-how{margin-top:12px;font-size:12.5px;color:var(--muted);background:var(--card-2);border-radius:12px;padding:10px 12px;line-height:1.5}.w7-how summary{font-weight:700;cursor:pointer;color:var(--ink)}.w7-how ul,.w7-how ol{padding-left:18px;margin:8px 0}
+.w7-prz{margin-top:8px}
+.w7-myrank{background:linear-gradient(135deg,var(--violet-deep,#352764),#3a2490);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:10px;line-height:1.45}.w7-myrank b{color:var(--gold)}
+.w7-lb{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.w7-lb li{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}.w7-lb li.me{border-color:var(--gold);background:#fffbea;color:#241B3D}
+.w7-lb .rk{width:24px;text-align:center;font-weight:800;color:var(--muted);font-size:14px}
+.w7-lb .av{width:32px;height:32px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center}.w7-lb .av img,.w7-lb .av span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;object-fit:cover}
+.w7-lb .nm{flex:1;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.w7-lb .nm i{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold),#ff9f43);margin-top:5px}
+.w7-lb b{font-size:15px}.w7-lbn{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0}
+.w7-times{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px}
+.w7-own{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:13px;font-weight:600}
+.w7-own input{font:inherit;font-size:16px;border:1.5px solid #ddd6f7;border-radius:10px;padding:6px 8px;background:var(--card);color:var(--ink)}
+.w7-sw{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;cursor:pointer;position:relative}.w7-sw input{position:absolute;opacity:0}.w7-sw em{font-style:normal}
+.w7-sw span{width:40px;height:24px;border-radius:12px;background:#d6d1ea;position:relative;flex:none;transition:background .2s}.w7-sw span:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.w7-sw input:checked+span{background:var(--violet-deep,#352764)}.w7-sw input:checked+span:after{transform:translateX(16px)}
+.w7-conf{position:fixed;inset:0;pointer-events:none;z-index:9500;overflow:hidden}.w7-conf i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:w7fall 1.6s ease-in forwards}
+@keyframes w7fall{to{transform:translateY(105vh) rotate(720deg)}}
+.dark-mode .w7-vcard.read{background:#1d2e25;border-color:#2f5a42}.dark-mode .w7-day.done{background:#3a3020;color:var(--gold)}
+.dark-mode .w7-chip.ok{background:#1d2e25;color:#8fe0b0}.dark-mode .w7-chip.bad{background:#3a1f22;color:#ffb3b5}.dark-mode .w7-chip.sel{background:#2d2650}.dark-mode .w7-chip{border-color:var(--line)}
+.dark-mode .w7-intro{background:var(--card-2)}.dark-mode .w7-intro p{color:var(--muted)!important}.dark-mode .w7-rvr{color:#8fe0b0}.dark-mode .w7-noteform label{color:#8fe0b0}
+@media (prefers-reduced-motion:reduce){.w7-win .big,.w7-chip.bad{animation:none}}
+/* v118: the lion rolls and leaves a gold ribbon behind (folded tail) */
+.wcdock.w8{right:20px;bottom:12px}
+.w8rib{pointer-events:auto;position:relative;display:block;height:64px;width:64px;border:0;padding:0;background:none;cursor:pointer;font:inherit;text-align:left;filter:drop-shadow(0 8px 12px rgba(60,40,0,.28));-webkit-tap-highlight-color:transparent}
+.w8rib .w8rev{position:absolute;inset:0;clip-path:inset(-20px -20px -20px var(--x,100%));transition:clip-path .8s cubic-bezier(.3,.7,.25,1)}
+.w8rib .w8band{position:absolute;left:30px;right:22px;top:11px;height:42px;overflow:hidden;background:linear-gradient(90deg,var(--b1,#b07c1f) 0%,var(--b2,#f6d784) 18%,var(--b3,#d9a637) 38%,var(--b4,#fbe6a6) 55%,var(--b5,#c8902a) 74%,var(--b6,#f2cf72) 88%,var(--b7,#a8741c) 100%)}
+.w8rib .w8band::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%,rgba(90,55,0,.18))}
+.w8rib .w8band::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:w8shine 7s ease-in-out 2s infinite}
+@keyframes w8shine{0%,72%{left:-80px}100%{left:calc(100% + 20px)}}
+.w8rib .w8tail{position:absolute;right:-8px;top:19px;width:44px;height:38px;background:linear-gradient(90deg,var(--t1,#8a5a12),var(--t2,#c8902a) 60%,var(--t3,#e6b955));clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%)}
+.w8rib .w8fold{position:absolute;right:22px;top:45px;width:12px;height:8px;background:var(--fd,#6e4508);clip-path:polygon(0 0,100% 0,100% 100%)}
+.w8rib .w8spk{position:absolute;left:46px;top:0;width:90px;height:12px}.w8rib .w8spk i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--b3,#d9a637)}
+.w8rib .w8txt{position:absolute;left:72px;top:11px;height:42px;right:30px;display:flex;flex-direction:column;justify-content:center;color:var(--tx,#3a2604);line-height:1.1;text-shadow:var(--ts,0 1px 0 rgba(255,240,200,.6))}
+.w8rib .w8txt b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w8rib .w8txt small{font-size:11px;font-weight:700;opacity:.85;white-space:nowrap;margin-top:2px}
+.w8rib .w8dots{display:flex;gap:3px;margin-top:4px}.w8rib .w8dots i{width:14px;height:4px;border-radius:2px;background:var(--dt,rgba(90,55,0,.25))}
+.w8rib .w8dots i.on{background:var(--do,#5a3a00)}.w8rib .w8dots i.now{background:#fff;animation:w8pulse 1.4s infinite}@keyframes w8pulse{50%{opacity:.35}}
+.w8rib .w8med{position:absolute;top:0;left:0;width:64px;height:64px;z-index:2;transform:translateX(var(--rx,0px)) rotate(var(--rr,0deg));transition:transform .8s cubic-bezier(.3,.7,.25,1)}
+.w8rib .w8med svg{position:absolute;inset:0}.w8rib .w8arc{transition:stroke-dashoffset .6s ease}
+.w8rib .w8face{position:absolute;inset:9px;border-radius:50%;background:linear-gradient(145deg,#352764,#5B3FD0);display:grid;place-items:center;font-size:23px;line-height:1}
+.w8rib .w8face img,.w8rib .w8face svg{width:30px;height:30px}
+.w8rib.still .w8rev,.w8rib.still .w8med{transition:none}
+.w8rib:active .w8med{filter:brightness(.95)}
+@media (prefers-reduced-motion:reduce){.w8rib .w8rev,.w8rib .w8med{transition:none}.w8rib .w8band::after,.w8rib .w8dots i.now{animation:none}}
+/* v119: fun games */
+.w8intro{text-align:center}.w8intro .big{font-size:42px;line-height:1.1;margin-bottom:4px;animation:w7pop .6s cubic-bezier(.2,.9,.3,1.6)}
+.w8intro h4{font-size:18px;margin:2px 0 6px}.w8intro>p{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0 0 8px}
+.w8intro .w8ready{font-weight:700;color:var(--ink);margin-top:10px}
+.w8story{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0 4px}
+.w8story b{display:block;font-size:14.5px;margin-bottom:6px;color:var(--ink)}.w8story p{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1.6;color:var(--ink)}
+details.w8story{margin:10px 0}details.w8story summary{font-weight:700;font-size:13px;color:var(--violet);cursor:pointer}details.w8story p{margin-top:8px}
+.w8big{font-size:40px;text-align:center;letter-spacing:4px;margin:6px 0 12px;line-height:1.3}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15577,7 +15707,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 137;
+const NURU_BUILD = 140;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -18212,7 +18342,7 @@ wcFab = (prev => () => { const h = prev(); if (!h) return h;
   const {wd} = wcToday(), c = wcCur(), done = /wcf-pill done/.test(h);
   const icon = (h.match(/<span class="wcf-ic">([\s\S]*?)<\/span>(?=<span class="wcf-d">|<\/span><\/button>)/) || [])[1] || '🏆';
   const aria = (h.match(/aria-label="([^"]*)"/) || [])[1] || 'Weekly challenge';
-  const topic = wd > 5 ? 'See the results' : (c.days[Math.min(wd, 5) - 1]?.topic || c.theme?.name || '');      // today's topic
+  const topic = wd === 6 ? 'Saturday · Looking back' : wd === 7 ? 'Sunday · Looking forward' : (c.days[Math.min(wd, 5) - 1]?.topic || c.theme?.name || '');      // today's topic
   return `<div class="wcdock wcr"><button class="wcr-btn ${done ? 'done' : ''}" data-act="wcOpen" aria-label="${aria}">${topic ? `<span class="wcr-tag">${esc(topic)}</span>` : ''}<span class="wcr-paper"><b>Weekly challenge</b></span><span class="fab wcf ${done ? 'done' : ''}" aria-hidden="true"><span class="wcf-ic">${icon}</span>${done ? '<span class="wcf-d">✓</span>' : ''}</span></button></div>`; })(wcFab);
 /* keep the day's picks (4 small numbers) so the correct answers can be shown; they go with the week */
 A.wcA = (prev => function(el){ const st = wcState(), d = P.wcDay, before = st.score[d], picks = (st.a[d] || []).slice();
@@ -18232,6 +18362,760 @@ R.wc = (prev => () => { let h = prev(); const st = wcState(), {wd} = wcToday(), 
 A.wcAns = () => { const d = P.wcDay || Math.min(wcToday().wd, 5); P.wcAnsOpen = P.wcAnsOpen === d ? 0 : d;
   const y = $('.screen.active .body')?.scrollTop; paint('wc', false); const b = $('.screen.active .body'); if (b && y != null) b.scrollTop = y;
   if (P.wcAnsOpen) setTimeout(() => $('#wcAns')?.scrollIntoView({block:'start', behavior:'smooth'}), 60); };
+
+/* =====================================================================
+   v117 — Weekly Challenge, the board's design
+   The rolling lion on Home stays. Inside: a dark header with this week's points, days, streak and level and a reminder bell;
+   two tabs (the challenge and the leaderboard); Monday to Sunday along the top.
+   Monday to Friday: ① the day's story (read it, then write what you learned) ② the day's game, a different one each day,
+   never more than 5 questions: Verse Match, Story Order, True or False, Story Quiz and the Week Boss.
+   Saturday: looking back. Sunday: looking forward, with a prayer for the week that goes to the Prayer Journal.
+   Points: what you learned 5 · finishing the day's game 10, plus 2 for each right answer · all 5 days 20 ·
+   Saturday 10 · Sunday 5, and 10 for the prayer. First answers count and a day can't be played twice.
+   Every game is made by the app from that day's Bible material, so every week works by itself.
+   ===================================================================== */
+const W7 = {note:5, day:10, correct:2, perfect:20, sat:10, sun:5, prayer:10, NOTE_MIN:15, MAXQ:5};
+const W7_DAYN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const W7_GAMES = [
+  {id:'match', name:'Verse Match', icon:'🧩', unit:'pairs'},
+  {id:'order', name:'Story Order', icon:'📚', unit:'events'},
+  {id:'tf', name:'True or False?', icon:'⚖️', unit:'statements'},
+  {id:'quiz', name:'Story Quiz', icon:'🎯', unit:'questions'},
+  {id:'boss', name:'Week Boss', icon:'👑', unit:'questions'}];
+const w7Rng = seed => { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };
+const w7Shuf = (a, r = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const w7Plain = h => String(h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const w7Cut = (t, n) => t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1) > n * .6 ? t.lastIndexOf(' ', n - 1) : n - 1).replace(/[,;:]$/, '') + '…';
+
+/* ---------- the verses of a day: the key verse and the fill-in verses ---------- */
+function w7Verses(t){ const out = [], x = t.x || {};
+  if (x.kv?.[1]) out.push({ref:x.kv[0], text:x.kv[1]});
+  for (const q of t.qs || []) if (q[0] === 'f' && q[4]) out.push({ref:q[3], text:String(q[4]).replace('___', q[2][q[1]])});
+  return out.filter((v, i, a) => a.findIndex(y => y.ref === v.ref) === i && v.text.split(' ').length >= 8); }
+const w7Sentences = s => (String(s || '').match(/[^.!?]+[.!?]+[”"’)]?/g) || []).map(x => x.trim()).filter(x => x.length >= 14);
+
+/* ---------- each weekday's game, built from that day's material (never more than 5) ---------- */
+function w7Game(c, d){                                                       // d: 1 … 5
+  const t = c.days[d - 1]; if (!t) return null; const r = w7Rng(c.w * 31 + d * 7 + 3), G = W7_GAMES[d - 1];
+  const quiz = () => ({...W7_GAMES[3], hint:`One question at a time from ${t.ref}. Pick the right answer.`, items:t.qs.slice(0, W7.MAXQ).map((q, i) => [d, i])});
+  if (G.id === 'match') {
+    let vs = w7Verses(t); if (vs.length < 4) for (const o of c.days) if (o !== t) { vs = vs.concat(w7Verses(o).slice(0, 1)); if (vs.length >= 4) break; }
+    const pairs = vs.slice(0, 4).map(v => { const w = v.text.split(' '), n = Math.min(6, Math.floor(w.length / 2));
+      return [w.slice(0, n).join(' ') + ' …', '… ' + w.slice(-n).join(' '), v.ref, v.text]; });
+    if (pairs.length >= 3 && new Set(pairs.map(p => p[0])).size === pairs.length && new Set(pairs.map(p => p[1])).size === pairs.length)
+      return {...G, hint:'Each verse has been cut in two. Tap the start of a verse, then tap its ending.', pairs};
+    return quiz(); }
+  if (G.id === 'order') {
+    const ss = w7Sentences(t.sum).slice(0, W7.MAXQ).map(s => w7Cut(s, 130));
+    if (ss.length >= 3) return {...G, hint:`Tap the events in the order they happen in ${t.ref || 'the story'}.`, items:ss};
+    return quiz(); }
+  if (G.id === 'tf') {
+    const items = [], pat = w7Shuf([true, false, true, false, r() < .5], r);
+    t.qs.slice(0, W7.MAXQ).forEach((q, i) => { const [k, a, opts] = q, truth = pat[i % pat.length], wrongs = opts.map((o, j) => j).filter(j => j !== a);
+      const o = truth ? a : wrongs[Math.floor(r() * wrongs.length)], x = t.x || {};
+      if (k === 'f' && q[4]) items.push({s:`${q[3]} says: “${String(q[4]).replace('___', opts[o])}”`, a:truth, why:`“${String(q[4]).replace('___', opts[a])}” ${q[3]}`});
+      else if (k === 'k' && x.kv) { const w = x.kv[1].split(' '); const said = w.map((z, j) => j === q[3] ? z.replace(/[A-Za-z']+/, opts[o]) : z).join(' ');
+        items.push({s:`${x.kv[0]} says: “${said}”`, a:truth, why:`“${x.kv[1]}” ${x.kv[0]}`}); }
+      else if (k === 'n') items.push({s:`${opts[o]} is named in ${t.ref}.`, a:truth, why:`${opts[a]} is named in ${q[3]}.`});
+      else if (k === 's') items.push({s:`In ${t.ref}: ${sumLine58(opts[o])}`, a:truth, why:truth ? `That’s ${t.ref}: ${t.topic}.` : `That’s from ${refOfKey58(opts[o])}, not ${t.ref}.`});
+      else if (k === 't') items.push({s:`One of the key themes of ${t.ref} is “${opts[o]}”.`, a:truth, why:`The key themes: ${(x.th || []).join(', ')}.`});
+      else if (k === 'w') items.push({s:`This verse is from ${opts[o]}: “${q[3]}”`, a:truth, why:`It’s from ${opts[a]}.`});
+      else if (k === 'c') items.push({s:`${q[3]} Answer: ${opts[o]}.`, a:truth, why:`The answer is ${opts[a]}.`}); });
+    if (items.length >= 3 && items.some(x => x.a) && items.some(x => !x.a)) return {...G, hint:`Is each statement true to ${t.ref || 'the story'}?`, items:items.slice(0, W7.MAXQ)};
+    return quiz(); }
+  if (G.id === 'quiz') return quiz();
+  /* Friday: the Week Boss, 5 questions from the whole week (2 from today) */
+  const nonStory = i => (c.days[i]?.qs || []).map((q, j) => [i + 1, j]).filter(([dd, j]) => c.days[dd - 1].qs[j][0] !== 's');
+  const fri = w7Shuf(nonStory(4), r).slice(0, 2), rest = w7Shuf([0, 1, 2, 3].flatMap(nonStory), r).slice(0, W7.MAXQ - fri.length);
+  let items = w7Shuf(fri.concat(rest), r); if (items.length < 3) return quiz();
+  return {...G, hint:`${items.length} quick questions from the whole week.`, items}; }
+const w7Len = g => g.pairs ? g.pairs.length : g.items.length;
+/* one multiple-choice question: [day, index] */
+function w7Q(c, x){ const t = c.days[x[0] - 1], q = t.qs[x[1]], p = {ref:t.ref}, pr = trivPrompt58(q, p, t.x || {});
+  return {t, q, pr, opts:q[2].map(o => optText58(q, o)), a:q[1], why:pick => trivExplain58(q, p, t.x || {}, pick)}; }
+/* the answer key, for a day that wasn't played */
+function w7Key(c, d){ const g = w7Game(c, d); if (!g) return [];
+  if (g.pairs) return g.pairs.map(p => ({p:p[0], r:p[1], why:p[4] ? `${esc(p[0])} → ${esc(p[1])}${p[2] ? ` (${esc(p[2])})` : ''}` : `“${esc(p[3])}” ${esc(p[2])}`}));
+  if (g.id === 'order') return g.items.map((s, i) => ({p:`Event ${i + 1}`, r:s, why:''}));
+  if (g.id === 'tf') return g.items.map(it => ({p:it.s, r:it.a ? 'True' : 'False', why:esc(it.why)}));
+  return g.items.map(x => { const m = w7Q(c, x); return {p:w7Plain(m.pr.q + (m.pr.big ? ' ' + m.pr.big : '') + (m.pr.v ? ': “' + m.pr.v + '”' : '')), r:m.opts[m.a], why:m.why(m.a)}; }); }
+
+/* ---------- your week ---------- */
+wcState = (prev => function(){ const w = wcToday().week;
+  if (S.wc && S.wc.w !== w && S.wc.w != null) { S.wcXP ||= {}; S.wcXP[S.wc.w] = w7Points(S.wc); const ks = Object.keys(S.wcXP).sort((a, b) => b - a); ks.slice(80).forEach(k => delete S.wcXP[k]); }
+  const s = prev.apply(this, arguments);
+  s.read ||= {}; s.games ||= {}; s.play ||= {}; s.note ||= {}; s.refl ||= {sat:{}, sun:{}}; s.pay ||= {}; s.right ||= {};
+  for (const d of Object.keys(s.score).map(Number)) if (d >= 1 && d <= 5 && !s.games[d]) {   // a day played before this update
+    const t = wcCur().days[d - 1], pk = s.pk?.[d] || [];
+    s.games[d] = {score:s.right[d] ?? 0, of:t?.qs.length || 4, log:t ? t.qs.map((q, i) => { const p = {ref:t.ref}, pr = trivPrompt58(q, p, t.x || {});
+      return {p:w7Plain(pr.q + (pr.v ? ': “' + pr.v + '”' : '')), y:pk[i] != null ? optText58(q, q[2][pk[i]]) : null, r:optText58(q, q[2][q[1]]), ok:pk[i] === q[1], why:trivExplain58(q, p, t.x || {}, q[1])}; }) : []};
+    s.read[d] = 1; }
+  return s; })(wcState);
+function w7Points(s){ if (!s) return 0; let p = 0, all = true;
+  for (let d = 1; d <= 5; d++) { const g = s.games?.[d]; if (g) p += W7.day + g.score * W7.correct; else all = false; if (s.note?.[d]) p += W7.note; }
+  if (all) p += W7.perfect; if (s.refl?.satDone) p += W7.sat; if (s.refl?.sunDone) p += W7.sun; if (s.refl?.prayerDone) p += W7.prayer; return p; }
+const w7Total = () => Object.values(S.wcXP || {}).reduce((a, b) => a + (+b || 0), 0) + w7Points(wcState());
+const w7Level = () => Math.floor(w7Total() / 150) + 1;
+const w7LevelName = () => ['Seeker', 'Listener', 'Learner', 'Disciple', 'Steward', 'Light-bearer', 'Elder'][Math.min(w7Level() - 1, 6)];
+S.wcStreak ??= {n:0, last:''};
+function w7Bump(){ const dk = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, t = new Date(), today = dk(t); if (S.wcStreak.last === today) return;
+  const y = new Date(t); y.setDate(t.getDate() - 1); S.wcStreak.n = S.wcStreak.last === dk(y) ? S.wcStreak.n + 1 : 1; S.wcStreak.last = today; }
+const w7Streak = () => { const dk = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, t = new Date(), y = new Date(t); y.setDate(t.getDate() - 1);
+  return [dk(t), dk(y)].includes(S.wcStreak.last) ? S.wcStreak.n : 0; };
+/* points go to the server: 1–5 the day's game, 11–15 what you learned, 6 Saturday, 7 Sunday, 8 the prayer */
+const w7Queue = (code, extra = {}) => { const st = wcState(); st.pay[code] = {total:1, correct:0, ...extra}; st.sent[code] = false; save(); wcSend(); };
+wcSend = async function(){ const st = wcState(); if (!S.auth || !CF()) return;
+  for (const code of Object.keys(st.sent).map(Number)) { if (st.sent[code] !== false) continue;
+    const pay = st.pay[code] || (code <= 5 ? {total:st.games[code]?.of || 4, correct:st.games[code]?.score ?? st.right[code] ?? 0} : {total:1, correct:0});
+    try { const r = await cfFetch('/wc/score', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({week:st.w, day:code, ...pay})});
+      if (r.ok) { st.sent[code] = true; wcBoards = {}; save(); if (cur() === 'wc' && P.w7v === 'board') wcLoadBoard(); }
+      else if (r.status === 400) { st.sent[code] = true; save(); }
+    } catch (e) {} }
+  wcRemSync(); if (typeof sparksLoad === 'function') sparksLoad(); };
+
+/* ---------- the reminder knows about the weekend too ---------- */
+S.wcRem.weekend ??= true;
+wcRemSync = async function(force){
+  const c = wcCur(), st = wcState(), played = Object.keys(st.games).map(Number);
+  if (st.refl.satDone) played.push(6); if (st.refl.sunDone) played.push(7);
+  const info = {on:!!S.wcRem.on, at:S.wcRem.at, weekend:!!S.wcRem.weekend, week:wcToday().week, played, days:c.days.map(d => ({topic:d.topic, icon:d.icon}))};
+  const sig = JSON.stringify(info); if (!force && sig === wcRemLast) return; wcRemLast = sig;
+  try { if ('caches' in window) await (await caches.open('nuru-votd')).put('/wc.json', new Response(sig, {headers:{'content-type':'application/json'}})); } catch (e) {}
+  if (!S.auth || !CF()) return;
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (!sub) { if (S.wcRem.on) throw 0; return; }
+    const r = await cfFetch('/push/wc', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({endpoint:sub.endpoint, on:!!S.wcRem.on, at:S.wcRem.at, tz:myTz103(), weekend:!!S.wcRem.weekend})}); if (!r.ok) throw 0;
+  } catch (e) { wcRemLast = ''; } };
+
+/* ---------- the weekend: questions that stay the same, verses that change every week ---------- */
+const W7_SAT = [['🌻', 'What am I grateful for this week?'], ['🏆', 'What was my biggest win or challenge?'], ['🌱', 'What did I learn about myself?']];
+const W7_SUN = [['🔧', 'What do I want to improve?'], ['🎯', 'What are my priorities for the coming week?'], ['🔄', 'What is one thing I want to do differently?']];
+const W7_THANKS = [
+  ['1 Thessalonians 5:18', 'In every thing give thanks: for this is the will of God in Christ Jesus concerning you.'],
+  ['Psalm 100:4', 'Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name.'],
+  ['Psalm 107:1', 'O give thanks unto the LORD, for he is good: for his mercy endureth for ever.'],
+  ['Psalm 103:2', 'Bless the LORD, O my soul, and forget not all his benefits:'],
+  ['Colossians 3:17', 'And whatsoever ye do in word or deed, do all in the name of the Lord Jesus, giving thanks to God and the Father by him.'],
+  ['Psalm 118:24', 'This is the day which the LORD hath made; we will rejoice and be glad in it.'],
+  ['James 1:17', 'Every good gift and every perfect gift is from above, and cometh down from the Father of lights, with whom is no variableness, neither shadow of turning.'],
+  ['Psalm 136:1', 'O give thanks unto the LORD; for he is good: for his mercy endureth for ever.']];
+const W7_SURRENDER = [
+  ['Psalm 37:5', 'Commit thy way unto the LORD; trust also in him; and he shall bring it to pass.'],
+  ['Proverbs 3:5', 'Trust in the LORD with all thine heart; and lean not unto thine own understanding.'],
+  ['Proverbs 16:3', 'Commit thy works unto the LORD, and thy thoughts shall be established.'],
+  ['Proverbs 3:6', 'In all thy ways acknowledge him, and he shall direct thy paths.'],
+  ['Luke 22:42', 'Saying, Father, if thou be willing, remove this cup from me: nevertheless not my will, but thine, be done.'],
+  ['1 Peter 5:7', 'Casting all your care upon him; for he careth for you.'],
+  ['Romans 12:1', 'I beseech you therefore, brethren, by the mercies of God, that ye present your bodies a living sacrifice, holy, acceptable unto God, which is your reasonable service.'],
+  ['Psalm 55:22', 'Cast thy burden upon the LORD, and he shall sustain thee: he shall never suffer the righteous to be moved.']];
+const W7_PRINCIPLES = [['Be honest, not critical.', 'The point is growth, not guilt.'], ['Celebrate small wins.', 'Not every week has big achievements.'], ['Look for patterns.', 'If the same challenge keeps coming back, pay attention.'], ['Turn lessons into actions.', 'Decide what you will change.'], ['Give yourself grace.', 'Progress isn’t always a straight line.']];
+const w7Vow = kind => { const l = kind === 'thanks' ? W7_THANKS : W7_SURRENDER; return l[((wcToday().week % l.length) + l.length) % l.length]; };
+const w7Filled = v => String(v || '').trim().length >= 3;
+const w7Count = (o, n = 3) => [...Array(n).keys()].filter(i => w7Filled(o?.['q' + i])).length;
+const w7NoteOf = d => S.notes.find(n => n.wc === `${wcToday().week}.${d}` && !n.archived);
+
+/* ---------- the page ---------- */
+P.w7v ??= 'challenge'; let w7Edit = {}, w7Ans = 0;
+const w7Sel = () => { const {wd} = wcToday(); let s = +P.wcDay || wd; if (s < 1 || s > 7) s = wd; return s; };
+const w7Locked = d => { const {wd} = wcToday(); return d <= 5 ? wd <= 5 && d > wd : wd <= 5; };
+function w7Hero(){ const c = wcCur(), {wd} = wcToday(), st = wcState(), done = Object.keys(st.games).length, mon = wcMonday(c.w), fmt = x => x.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+  return `<div class="w7-hero"><div class="w7-kick">${wd === 6 ? 'Saturday · Looking back' : wd === 7 ? 'Sunday · Looking forward' : `Weekly challenge · Day ${wd} of 5`}</div>
+    <div class="w7-h">${esc(c.theme?.icon || '🏆')} ${esc(c.theme?.name || c.title || '')}</div>
+    <div class="w7-hs">${fmt(mon)} – ${fmt(new Date(mon.getTime() + 4 * 864e5))} · one story and one game a day. Read, note, play.</div>
+    <div class="w7-stats"><div class="w7-stat"><b>${w7Points(st)}</b>points</div><div class="w7-stat"><b>${done}/5</b>days</div><div class="w7-stat"><b>🔥 ${w7Streak()}</b>streak</div><div class="w7-stat"><b>Lv ${w7Level()}</b>${w7LevelName()}</div>
+      <button class="w7-bell ${S.wcRem.on ? 'on' : ''}" data-act="w7View" data-v="remind" aria-label="Challenge reminders"><b>🔔</b>${S.wcRem.on ? hm106(S.wcRem.at) : 'Remind me'}</button></div></div>`; }
+function w7Days(){ const {wd} = wcToday(), st = wcState(), sel = w7Sel(), c = wcCur();
+  return `<div class="w7-days">${W7_DAYN.map((n, i) => { const d = i + 1, wk = d > 5, done = !wk && st.games[d], miss = !wk && wd > 5 && !done, lock = w7Locked(d);
+    const mark = wk ? (d === 6 ? '📖' : '🙏') : done ? '★' : lock ? '🔒' : miss ? '–' : d;
+    return `<button class="w7-day ${wk ? 'wk' : ''} ${done ? 'done' : ''} ${miss ? 'miss' : ''} ${d === wd ? 'today' : ''} ${lock ? 'lock' : ''} ${d === sel ? 'sel' : ''}" data-act="w7Day" data-d="${d}" aria-label="${n}${miss ? ', missed' : done ? ', done' : ''}">${n.slice(0, 3)}<b>${mark}</b></button>`; }).join('')}</div>`; }
+R.wc = () => { const {wd} = wcToday(), v = P.w7v, sel = w7Sel();
+  const tabs = `<div class="w7-seg"><button class="${v !== 'board' ? 'on' : ''}" data-act="w7View" data-v="challenge">${wd === 6 ? '📖 Looking back' : wd === 7 ? '🕯️ Looking forward' : esc(wcCur().theme?.icon || '🏆') + ' Weekly challenge'}</button><button class="${v === 'board' ? 'on' : ''}" data-act="w7View" data-v="board">🏆 Leaderboard</button></div>`;
+  const body = v === 'board' ? w7Board() : v === 'remind' ? w7Remind() : w7Days() + `<div class="w7-body">${sel >= 6 ? w7Weekend(sel) : w7Day(sel)}</div>`;
+  return subHead('Weekly Challenge', wd > 5 ? 'Weekend reflection' : 'Read, note, play') + `<div class="body w7">${w7Hero()}${tabs}${body}<div style="height:30px"></div></div>`; };
+AFTER.wc = el => { if (P.w7v === 'board') wcLoadBoard(); if (typeof sparksLoad === 'function') sparksLoad(); wcPlanFetch(wcToday().week); w7Resume(); };
+const w7Paint = (top) => { const b = $('.screen.active .body'), y = b?.scrollTop; paint('wc', false); const nb = $('.screen.active .body'); if (nb) nb.scrollTop = top ? 0 : y || 0; };
+A.wcOpen = () => { P.w7v = 'challenge'; w7Ans = 0; w7Edit = {}; go('wc', {wcDay:wcToday().wd}); };
+A.w7View = el => { P.w7v = P.w7v === el.dataset.v && el.dataset.v === 'remind' ? 'challenge' : el.dataset.v; w7Paint(true); };
+A.w7Day = el => { const d = num(el, 'd'); if (w7Locked(d)) return toast(d > 5 ? `${W7_DAYN[d - 1]} opens after Friday’s game` : `${W7_DAYN[d - 1]}’s story opens on ${W7_DAYN[d - 1]}`);
+  P.wcDay = d; w7Ans = 0; w7Edit = {}; w7Paint(true); };
+
+/* ① the story, ② the day's game */
+function w7Day(d){ const c = wcCur(), t = c.days[d - 1], st = wcState(), {wd} = wcToday(); if (!t) return '<p class="w7-tip">This day isn’t ready yet.</p>';
+  const read = !!st.read[d], g = st.games[d], isToday = d === wd, missed = wd > 5 && !g, note = w7NoteOf(d), G = st.play[d]?.g || w7Game(c, d), n = w7Len(G);
+  let h = `<div class="w7-sec"><span>① ${isToday ? 'Today’s story' : W7_DAYN[d - 1] + '’s story'}</span><span>${read ? '✓ read' : ''}</span></div>
+    <div class="w7-vwrap ${read ? 'read' : ''}"><div class="w7-vcard ${read ? 'read' : ''}"><div class="w7-vhead"><span class="w7-check">${read ? '✓' : esc(t.icon || c.theme?.icon || '📖')}</span><b>${esc(t.topic)}</b><small class="w7-tr">KJV</small>${t.ref ? `<button class="w7-open" data-act="wcRead">Read ${esc(t.ref)} ›</button>` : ''}</div>
+    <div class="w7-ref">Day ${d} · ${W7_DAYN[d - 1]}${t.ref ? ' · ' + esc(t.ref) : ''}</div><p class="w7-sum">${esc(t.sum)}</p>
+    ${read || missed ? '' : `<button class="w7-readbtn" data-act="w7Read">✓ I’ve read the passage</button>`}</div>`;
+  if (read) {
+    if (note && !w7Edit[d]) h += `<div class="w7-learned"><span>💡</span><p>${esc(note.body)}</p>${wd > 5 ? '' : `<button data-act="w7Edit">Edit</button>`}${st.note[d] ? `<em>+${W7.note}</em>` : ''}</div>`;
+    else if (wd <= 5) { const v = note?.body || ''; h += `<div class="w7-noteform"><label for="w7n">What did you learn from ${esc(t.ref || 'this story')}?</label><textarea class="w7-ta w7-sm" id="w7n" maxlength="600" placeholder="One thing this story taught me is…">${esc(v)}</textarea>
+      <div class="w7-nrow"><small id="w7c">${v.trim().length}/${W7.NOTE_MIN} characters</small><button class="w7-save" id="w7s" data-act="w7Note" ${v.trim().length >= W7.NOTE_MIN ? '' : 'disabled'}>${note ? 'Update' : `Save · +${W7.note} pts`}</button></div><small class="w7-nhint">It’s also saved in My Notes.</small></div>`; }
+  }
+  h += `</div><div class="w7-sec"><span>② ${G.icon} ${esc(G.name)}</span><span>${g ? `★ ${g.score}/${g.of} · +${W7.day + g.score * W7.correct} pts` : `+${W7.day} pts + ${W7.correct} per right answer`}</span></div>`;
+  const ansBtn = `<button class="w7-btn ghost" data-act="w7Ans">${w7Ans === d ? 'Hide the correct answers' : '✅ View the correct answers'}</button>`;
+  if (g) { const pts = W7.day + g.score * W7.correct;
+    h += `<div class="w7-game"><div class="w7-win"><div class="big">${g.score === g.of ? '🌟' : '🏅'}</div><h4>${isToday ? 'Today’s challenge is done' : `Day ${d} is done`}</h4>
+      <div class="w7-score"><b>${pts}</b><span>points · ${g.score} of ${g.of} right first time</span></div>
+      <div class="w7-pts"><span>Finished · ${W7.day}</span><span>${g.score} right × ${W7.correct} · ${g.score * W7.correct}</span>${st.note[d] ? `<span>Note · ${W7.note}</span>` : ''}</div>
+      <p>${isToday ? (d === 5 ? 'You finished the week’s stories! Come back this weekend to look back and pray. 🌙' : `You’ve done today’s ${esc(G.name)}. It can’t be replayed. Come back tomorrow for a new story and a new game.`) : 'This day is finished. Its game can’t be replayed.'}</p></div>
+      <button class="w7-btn" data-act="w7View" data-v="board">🏆 View the leaderboard</button>${ansBtn}</div>`;
+    if (w7Ans === d) h += `<div id="w7ans" class="w7-ansl">${w7Review(g.log?.length ? g.log : w7Key(c, d))}</div>`; }
+  else if (missed) { h += `<div class="w7-game"><div class="w7-lock"><div>⏰</div>You missed this day. Its ${esc(G.name)} closed on Friday.<br><small>A new challenge starts on Monday.</small></div>${ansBtn}</div>`;
+    if (w7Ans === d) h += `<div id="w7ans" class="w7-ansl">${w7Review(w7Key(c, d))}</div>`; }
+  else if (!read) h += `<div class="w7-game"><div class="w7-lock"><div>🔒</div>Read the story to unlock <b>${esc(G.name)}</b>.<br><small>${esc(G.hint)}</small></div></div>`;
+  else if (!st.play[d] && G.fun) h += `<div class="w7-game">${funIntro(G, n)}</div>`;
+  else if (!st.play[d]) h += `<div class="w7-game"><h4>${G.icon} ${esc(G.name)}</h4><p>${esc(G.hint)} Your first try on each one is what counts, and you can’t play a day twice.</p><button class="w7-btn" data-act="w7Start">Start · ${n} ${G.unit}</button></div>`;
+  else h += `<div class="w7-game" id="w7g">${w7Play(d)}</div>`;
+  if (!g && !missed) h += `<div class="w7-tip">Points today: note ${W7.note} · finish ${W7.day} · ${W7.correct} per right answer (up to ${W7.note + W7.day + n * W7.correct}).</div>`;
+  return h; }
+function w7Review(log){ return log.map((e, i) => { const played = e.y != null;
+  return `<div class="w7-rv ${played ? (e.ok ? 'ok' : 'no') : ''}"><div class="w7-qk"><span>${i + 1} of ${log.length}</span><span>${played ? (e.ok ? '✓ Right first time' : '✗ Missed') : 'Answer'}</span></div>
+    <div class="w7-rvp">${esc(e.p)}</div>${played && !e.ok ? `<div class="w7-rvy">Your answer: ${esc(e.y)}</div>` : ''}<div class="w7-rvr">✓ ${esc(e.r)}</div>${e.why ? `<small>${e.why}</small>` : ''}</div>`; }).join(''); }
+A.w7Read = () => { const st = wcState(), d = w7Sel(); st.read[d] = 1; save(); w7Paint(); setTimeout(() => { const ta = $('#w7n'); ta?.scrollIntoView({block:'center', behavior:'smooth'}); }, 80); };
+A.w7Edit = () => { w7Edit[w7Sel()] = 1; w7Paint(); setTimeout(() => $('#w7n')?.focus(), 60); };
+A.w7Ans = () => { const d = w7Sel(); w7Ans = w7Ans === d ? 0 : d; w7Paint(); if (w7Ans) setTimeout(() => $('#w7ans')?.scrollIntoView({block:'start', behavior:'smooth'}), 60); };
+A.w7Note = () => { const ta = $('#w7n'), txt = (ta?.value || '').trim(); if (txt.length < W7.NOTE_MIN) return; const d = w7Sel(), st = wcState(), t = wcCur().days[d - 1], k = `${wcToday().week}.${d}`;
+  let n = w7NoteOf(d); if (n) { n.body = txt; n.date = Date.now(); } else S.notes.unshift(n = {id:uid(), title:`Weekly challenge · ${t.topic}`, body:txt, date:Date.now(), wc:k});
+  const first = !st.note[d]; st.note[d] = 1; delete w7Edit[d]; save();
+  if (first) { w7Queue(10 + d); toast(`💡 Saved to My Notes · +${W7.note} pts`); } else toast('Note updated'); w7Paint(); };
+document.addEventListener('input', e => { if (e.target.id !== 'w7n') return; const k = e.target.value.trim().length, c = $('#w7c'), b = $('#w7s');
+  if (c) c.textContent = `${k}/${W7.NOTE_MIN} characters${k >= W7.NOTE_MIN ? ' ✓' : ''}`; if (b) b.disabled = k < W7.NOTE_MIN; });
+
+/* ---------- playing a game ---------- */
+A.w7Start = () => { const d = w7Sel(), st = wcState(); if (st.games[d] || st.play[d]) return; const g = w7Game(wcCur(), d), s = {g, log:[]};
+  if (g.pairs) { s.L = w7Shuf([...g.pairs.keys()]); s.R = w7Shuf([...g.pairs.keys()]); s.done = []; s.first = {}; s.pick = null; }
+  else if (g.id === 'order') { s.sh = w7Shuf([...g.items.keys()]); s.step = 0; s.first = {}; }
+  else { s.qs = g.id === 'tf' ? w7Shuf([...g.items.keys()]) : g.items; s.i = 0; }
+  st.play[d] = s; save(); w7Paint(); setTimeout(() => $('#w7g')?.scrollIntoView({block:'start', behavior:'smooth'}), 60); };
+const w7Bar = (i, n) => `<div class="w7-bar"><i style="width:${i / n * 100}%"></i></div>`;
+function w7Play(d){ const st = wcState(), s = st.play[d], g = s.g, n = w7Len(g), c = wcCur();
+  if (s.win) return `<div class="w7-win"><div class="big">${s.win.score === s.win.of ? '🌟' : '🙌'}</div><h4>${s.win.score === s.win.of ? 'Perfect!' : 'Well done!'}</h4><p>${s.win.score}/${s.win.of} right first time · +${W7.day + s.win.score * W7.correct} pts${s.win.all ? ` · +${W7.perfect} all-week bonus` : ''}</p>${d === 5 ? '<p style="margin-top:6px">You finished the week! Come back this weekend to look back and pray. 🌙</p>' : ''}</div>`;
+  if (g.pairs) { const P2 = g.pairs;
+    return `<h4>🧩 ${esc(g.name)}</h4><p>${esc(g.hint)}</p><div class="w7-g2"><div>${s.L.map(i => `<button class="w7-chip ${s.done.includes(i) ? 'ok gone' : ''} ${s.pick === i ? 'sel' : ''}" data-act="w7L" data-i="${i}"><b>${esc(P2[i][0])}</b></button>`).join('')}</div>
+      <div>${s.R.map(i => `<button class="w7-chip ${s.done.includes(i) ? 'ok gone' : ''}" data-act="w7R" data-i="${i}">${esc(P2[i][1])}</button>`).join('')}</div></div>
+      <p class="w7-fb">${s.pick == null ? (g.fun ? 'Tap one on the left first.' : 'Tap the start of a verse on the left.') : (g.fun ? 'Now tap its match.' : 'Now tap how it ends.')} · ${s.done.length}/${n} matched</p>`; }
+  if (g.id === 'order') return `<h4>📚 ${esc(g.name)}</h4><p>${esc(g.hint)}</p>${s.sh.map(i => { const got = i < s.step;
+      return `<button class="w7-chip ${got ? 'ok' : ''}" data-act="w7O" data-i="${i}">${got ? `<span class="n">${i + 1}</span>` : ''}${esc(g.items[i])}</button>`; }).join('')}<p class="w7-fb">${s.step}/${n} in place</p>`;
+  const i = Math.min(s.i, n - 1), fb = s.fb;
+  if (g.id === 'tf') { const it = g.items[s.qs[fb ? fb.i : i]];
+    return `<h4>⚖️ ${esc(g.name)}</h4><p>Statement ${(fb ? fb.i : i) + 1} of ${n}</p>${w7Bar(fb ? fb.i + 1 : i, n)}<div class="w7-q">“${esc(it.s)}”</div>
+      <div class="w7-g2">${[[1, '✓ True'], [0, '✗ False']].map(([v, l]) => `<button class="w7-chip c ${fb && !!v === it.a ? 'ok' : ''} ${fb && fb.pick === v && !!v !== it.a ? 'bad' : ''}" data-act="w7T" data-v="${v}" ${fb ? 'disabled' : ''}>${l}</button>`).join('')}</div>
+      ${fb ? `<p class="w7-fb">${fb.ok ? '✓ ' : '✗ '}${esc(it.why)}</p>` : ''}`; }
+  const qi = fb ? fb.i : i, m = w7Q(c, s.qs[qi]), long = m.opts.some(o => o.length > 34), boss = g.id === 'boss';
+  return `<h4>${g.icon} ${esc(g.name)}</h4><p>Question ${qi + 1} of ${n} · ${boss ? 'from ' + esc(m.t.ref) : esc(m.pr.k)}</p>${w7Bar(fb ? qi + 1 : qi, n)}
+    ${g.story ? `<details class="w8story"><summary>${esc(g.story.icon)} Read the story again</summary><p>${esc(g.story.text)}</p></details>` : ''}<div class="w7-q">${esc(m.pr.q)}</div>${m.pr.big ? `<div class="w8big">${esc(m.pr.big)}</div>` : ''}${m.pr.v ? `<div class="w7-prompt">“${m.pr.v}”${m.pr.ref ? `<small>${esc(m.pr.ref)}</small>` : ''}</div>` : ''}
+    <div class="${long ? 'w7-g1' : 'w7-g2'}">${m.opts.map((o, j) => `<button class="w7-chip ${long ? '' : 'c'} ${fb && j === m.a ? 'ok' : ''} ${fb && fb.pick === j && j !== m.a ? 'bad' : ''}" data-act="w7P" data-j="${j}" ${fb ? 'disabled' : ''}>${long ? esc(o) : `<b>${esc(o)}</b>`}</button>`).join('')}</div>
+    ${fb ? `<p class="w7-fb">${fb.ok ? '✓ Correct!' : `✗ Not quite. The answer is ${m.opts[m.a].length > 60 ? 'highlighted.' : '“' + esc(m.opts[m.a]) + '”.'}`}</p>` : ''}`; }
+const w7Shake = sel => { const b = $(sel); if (!b) return; b.classList.add('bad'); navigator.vibrate?.([20, 40, 20]); setTimeout(() => b.classList.remove('bad'), 400); };
+const w7Redraw = () => { const d = w7Sel(), el = $('#w7g'); if (el && wcState().play[d]) el.innerHTML = w7Play(d); else w7Paint(); };
+A.w7L = el => { const s = wcState().play[w7Sel()]; if (!s || s.win || s.done.includes(num(el, 'i'))) return; s.pick = num(el, 'i'); save(); w7Redraw(); };
+A.w7R = el => { const d = w7Sel(), s = wcState().play[d]; if (!s || s.win) return; const i = num(el, 'i'); if (s.done.includes(i)) return;
+  if (s.pick == null) return w7Shake(`#w7g [data-act="w7R"][data-i="${i}"]`);
+  const p = s.pick, P2 = s.g.pairs;
+  if (i === p) { s.done.push(p); s.log.push({p:P2[p][0], y:s.first[p] != null ? P2[s.first[p]][1] : P2[p][1], r:P2[p][1], ok:s.first[p] == null, why:`${P2[p][4] ? `${esc(P2[p][0])} → ${esc(P2[p][1])}${P2[p][2] ? ` (${esc(P2[p][2])})` : ''}` : `“${esc(P2[p][3])}” ${esc(P2[p][2])}`}`}); s.pick = null; navigator.vibrate?.(12); save();
+    if (s.done.length === P2.length) return w7Finish(d); w7Redraw(); }
+  else { if (s.first[p] == null) s.first[p] = i; save(); w7Shake(`#w7g [data-act="w7R"][data-i="${i}"]`); } };
+A.w7O = el => { const d = w7Sel(), s = wcState().play[d]; if (!s || s.win) return; const i = num(el, 'i'), n = s.g.items.length; if (i < s.step || s.step >= n) return;
+  if (i === s.step) { const f = s.first[i]; s.log.push({p:`Event ${i + 1}`, y:f != null ? s.g.items[f] : s.g.items[i], r:s.g.items[i], ok:f == null, why:''}); s.step++; navigator.vibrate?.(12); save();
+    if (s.step === n) return w7Finish(d); w7Redraw(); }
+  else { if (s.first[s.step] == null) s.first[s.step] = i; save(); w7Shake(`#w7g [data-act="w7O"][data-i="${i}"]`); } };
+function w7Next(d, delay){ setTimeout(() => { const s = wcState().play[d]; if (!s || !s.fb) return; s.fb = null; save(); if (s.i >= w7Len(s.g)) return w7Finish(d); if (cur() === 'wc' && w7Sel() === d) w7Redraw(); }, delay); }
+A.w7T = el => { const d = w7Sel(), s = wcState().play[d]; if (!s || s.fb || s.win || s.i >= s.qs.length) return; const it = s.g.items[s.qs[s.i]], v = num(el, 'v'), ok = !!v === it.a;
+  s.log.push({p:it.s, y:v ? 'True' : 'False', r:it.a ? 'True' : 'False', ok, why:esc(it.why)}); s.fb = {i:s.i, pick:v, ok}; s.i++; navigator.vibrate?.(ok ? 12 : [20, 40, 20]); save(); w7Redraw(); w7Next(d, 1600); };
+A.w7P = el => { const d = w7Sel(), s = wcState().play[d]; if (!s || s.fb || s.win || s.i >= s.qs.length) return; const m = w7Q(wcCur(), s.qs[s.i]), j = num(el, 'j'), ok = j === m.a;
+  s.log.push({p:w7Plain(m.pr.q + (m.pr.big ? ' ' + m.pr.big : '') + (m.pr.v ? ': “' + m.pr.v + '”' : '')), y:m.opts[j], r:m.opts[m.a], ok, why:m.why(m.a)}); s.fb = {i:s.i, pick:j, ok}; s.i++; navigator.vibrate?.(ok ? 12 : [20, 40, 20]); save(); w7Redraw(); w7Next(d, ok ? 1000 : 1700); };
+/* the last answer is in: the result counts at once, then a short celebration */
+function w7Finish(d){ const st = wcState(), s = st.play[d]; if (!s || st.games[d]) return;
+  const of = w7Len(s.g), score = s.log.filter(e => e.ok).length; st.games[d] = {score, of, log:s.log}; st.right[d] = score; st.score[d] = W7.day + score * W7.correct;
+  const all = [1, 2, 3, 4, 5].every(k => st.games[k]); w7Bump(); s.win = {score, of, all}; st.pay[d] = {total:of, correct:score}; st.sent[d] = false; save(); wcSend();
+  if (cur() === 'wc' && w7Sel() === d) { w7Redraw(); w7Confetti(); }
+  setTimeout(() => { delete wcState().play[d]; save(); if (cur() === 'wc' && w7Sel() === d) { w7Paint(); const sec = $$('.screen.active .w7-sec')[1]; sec?.scrollIntoView({block:'start', behavior:'smooth'}); } wcRemOffer(); }, 2200); }
+/* a game left half-way (the app was closed during feedback) carries on */
+function w7Resume(){ const st = wcState(); for (const d of Object.keys(st.play).map(Number)) { const s = st.play[d];
+  if (s.win || st.games[d]) { delete st.play[d]; continue; }
+  if (s.fb) { s.fb = null; if (s.i >= w7Len(s.g)) w7Finish(d); } } }
+function w7Confetti(){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const cols = ['#E0A23D', '#4A3780', '#ff8a8a', '#6fe0c4', '#7cc4ff', '#ffb36b'], c = document.createElement('div'); c.className = 'w7-conf';
+  c.innerHTML = Array.from({length:50}, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-delay:${(Math.random() * .4).toFixed(2)}s;animation-duration:${(1.2 + Math.random() * .9).toFixed(2)}s"></i>`).join('');
+  document.body.appendChild(c); setTimeout(() => c.remove(), 2600); }
+
+/* ---------- Saturday and Sunday ---------- */
+function w7Weekend(day){ const st = wcState(), r = st.refl, sat = day === 6, c = wcCur(), {wd} = wcToday(), done = Object.keys(st.games).length;
+  const intro = `<div class="w7-game w7-intro"><h4>Take a moment for yourself</h4><p>Pause, reflect on your journey and be intentional about what comes next.</p></div>`;
+  const vow = kind => { const v = w7Vow(kind); return `<div class="w7-vow"><small>Verse of the week · ${kind === 'thanks' ? '🙌 Thanksgiving' : '🕊️ Surrender'}</small><p>“${esc(v[1])}”</p><b>${esc(v[0])} · KJV</b></div>`; };
+  const cards = (key, qs, extra = {}) => qs.map(([icn, q], i) => { const v = r[key]?.['q' + i] || '';
+    return `<div class="w7-game w7-rs ${w7Filled(v) ? 'filled' : ''}"><div class="w7-rsh"><span class="w7-rsn">${i + 1}</span><div style="flex:1"><h4>${icn} ${esc(q)}</h4></div><span class="w7-rsok">✓ saved</span></div>${extra[i] || ''}
+      <textarea class="w7-ta w7-rta" data-w7f="${key}.q${i}" placeholder="Write freely. A few honest lines is enough.">${esc(v)}</textarea></div>`; }).join('');
+  let h = wd <= 5 ? `<div class="w7-tip">👀 ${sat ? 'Saturday' : 'Sunday'} opens after Friday’s game.</div>` : '';
+  if (sat) {
+    h += `<div class="w7-game" style="text-align:center"><div style="font-size:34px">${esc(c.theme?.icon || '📖')}🏆</div><h4 style="font-size:17px">This week’s challenge is finished</h4><p style="margin:4px 0 0">${done}/5 days played · <b>${w7Points(st)} points</b> so far.</p></div>
+      <div class="w7-sec"><span>📊 Your week</span><span>${done}/5 days</span></div><div class="w7-week">${c.days.map((t, i) => { const g = st.games[i + 1];
+        return `<button class="w7-chip w7-wrow" data-act="w7Day" data-d="${i + 1}"><span class="e">${g ? (g.score === g.of ? '🌟' : '★') : '–'}</span><span style="flex:1"><b>${W7_DAYN[i].slice(0, 3)} · ${esc(t.topic)}</b><small>${(w7Game(c, i + 1) || W7_GAMES[i]).icon} ${esc((w7Game(c, i + 1) || W7_GAMES[i]).name)}${t.ref ? ' · ' + esc(t.ref) : ''} · ${g ? `${g.score}/${g.of} right` : 'missed'}</small></span><b class="p">${g ? '+' + (W7.day + g.score * W7.correct + (st.note[i + 1] ? W7.note : 0)) : '0'}</b></button>`; }).join('')}</div>
+      <div style="margin-top:14px">${intro}</div>
+      <div class="w7-sec"><span>📖 Saturday – Looking back</span><span id="w7prog">${w7Count(r.sat)}/3 answered</span></div>
+      <div class="w7-tip" style="margin:0 0 6px">Reflect on the week that has passed. Answer at least 2 for <b>+${W7.sat} pts</b>${r.satDone ? ' ✓' : ''}. Everything saves as you type.</div>`;
+    const notes = [1, 2, 3, 4, 5].map(d => [d, w7NoteOf(d)]).filter(([, n]) => n);
+    h += cards('sat', W7_SAT, {2:notes.length ? `<div class="w7-rnotes"><b>📝 Your notes from this week</b>${notes.map(([d, n]) => `<div><b>${esc(c.days[d - 1]?.ref || W7_DAYN[d - 1])}</b> ${esc(n.body)}</div>`).join('')}</div>` : ''});
+    h += vow('thanks') + `<div class="w7-tip" style="text-align:center">🕊️ Tomorrow, Sunday: look forward and set your intentions for the week ahead.</div>`;
+  } else {
+    h += intro + `<div class="w7-sec"><span>🕯️ Sunday – Looking forward</span><span id="w7prog">${w7Count(r.sun)}/3 answered</span></div>
+      <div class="w7-tip" style="margin:0 0 6px">Set your intentions for the week ahead. Answer at least 2 for <b>+${W7.sun} pts</b>${r.sunDone ? ' ✓' : ''}. Everything saves as you type.</div>`;
+    h += cards('sun', W7_SUN) + vow('surrender');
+    h += `<div class="w7-game"><h4>🙏 My prayer for the coming week <small>+${W7.prayer} pts</small></h4><div class="w7-prompt">Surrender next week to God: your plans, your worries and your priorities.</div>
+      <textarea class="w7-ta" id="w7pr" style="min-height:80px" placeholder="Lord, …">${esc(r.prayer || '')}</textarea><button class="w7-btn gold" data-act="w7Prayer" ${wd <= 5 ? 'disabled' : ''}>${r.prayerDone ? 'Prayer saved ✓ · Update' : 'Save to Prayer Journal'}</button></div>
+      <button class="w7-btn" data-act="w7Copy">📋 Copy my reflection</button>
+      <details class="w7-how"><summary>5 principles to remember</summary><ol>${W7_PRINCIPLES.map(p => `<li><b>${esc(p[0])}</b> ${esc(p[1])}</li>`).join('')}</ol></details>
+      <div class="w7-game" style="text-align:center"><h4>Ready for Monday</h4><p><b>${w7Points(st)} points</b> this week · ${done}/5 days · ${done === 5 ? `🏆 ${esc(c.theme?.name || '')} badge earned` : `Play all 5 days next week for +${W7.perfect} pts`}</p>
+      <div style="font-size:13px">A new challenge starts tomorrow. The leaderboard starts fresh on Monday.</div>
+      <button class="w7-btn ghost" data-act="w7View" data-v="remind">🔔 ${S.wcRem.on ? 'Reminder on at ' + hm106(S.wcRem.at) : 'Remind me on Monday morning'}</button></div>`;
+  }
+  return h; }
+function w7Compile(){ const st = wcState(), r = st.refl, c = wcCur(), L = [`My Weekly Reflection · ${c.theme?.name || ''}`, ''];
+  const part = (title, key, qs) => { if (!qs.some((q, i) => w7Filled(r[key]?.['q' + i]))) return; L.push(title); qs.forEach(([, q], i) => { const v = (r[key]?.['q' + i] || '').trim(); if (v) L.push(`${i + 1}. ${q}`, v); }); L.push(''); };
+  part('Saturday – Looking back', 'sat', W7_SAT); part('Sunday – Looking forward', 'sun', W7_SUN);
+  const vt = w7Vow('thanks'), vs = w7Vow('surrender'); L.push(`Thanksgiving verse · ${vt[0]} (KJV)`, `“${vt[1]}”`, '', `Surrender verse · ${vs[0]} (KJV)`, `“${vs[1]}”`, '');
+  if (r.prayer) L.push('My prayer for the coming week', r.prayer); return L.join('\n').trim(); }
+let w7SaveT;
+document.addEventListener('input', e => { const f = e.target.dataset?.w7f; if (!f) return; const [key, q] = f.split('.'), st = wcState(), r = st.refl, {wd} = wcToday();
+  (r[key] ||= {})[q] = e.target.value; e.target.closest('.w7-rs')?.classList.toggle('filled', w7Filled(e.target.value));
+  const n = w7Count(r[key]), pr = $('#w7prog'); if (pr) pr.textContent = `${n}/3 answered`;
+  const flag = key === 'sat' ? 'satDone' : 'sunDone', code = key === 'sat' ? 6 : 7, open = key === 'sat' ? wd >= 6 : wd >= 6;
+  if (n >= 2 && !r[flag] && open) { r[flag] = true; w7Bump(); w7Queue(code); toast(`${key === 'sat' ? '📖 Looking back saved' : '🕯️ Intentions saved'} · +${key === 'sat' ? W7.sat : W7.sun} pts`);
+    const s = $('.screen.active .w7-stat b'); if (s) s.textContent = w7Points(st); }
+  clearTimeout(w7SaveT); w7SaveT = setTimeout(save, 500); });
+A.w7Prayer = () => { const v = ($('#w7pr')?.value || '').trim(); if (!v) return toast('Write your prayer first'); const st = wcState(), r = st.refl, c = wcCur();
+  r.prayer = v; let p = r.prayerId && S.prayers.find(x => x.id === r.prayerId);
+  if (p) { p.body = v; p.date = Date.now(); } else { p = {id:uid(), title:`Prayer for the coming week · ${c.theme?.name || 'Weekly challenge'}`, body:v, date:Date.now()}; S.prayers.unshift(p); r.prayerId = p.id; }
+  const first = !r.prayerDone; r.prayerDone = true; save(); if (first) { w7Bump(); w7Queue(8); w7Confetti(); }
+  toast(first ? `🙏 Saved to your Prayer Journal · +${W7.prayer} pts` : '🙏 Prayer updated in your Prayer Journal'); w7Paint(); };
+A.w7Copy = async () => { const txt = w7Compile(); try { await navigator.clipboard.writeText(txt); toast('📋 Your reflection is copied'); }
+  catch (e) { openSheet(`<div class="sheet-title">Copy your reflection</div><textarea class="w7-ta" readonly style="min-height:200px">${esc(txt)}</textarea>`); setTimeout(() => $('.sheet textarea.w7-ta')?.select(), 200); } };
+
+/* ---------- the leaderboard ---------- */
+wcLoadBoard = async function(){ try { const r = await cfFetch(`/wc/board?week=${wcToday().week}${wcAll && isAdmin() ? '&all=1' : ''}`); if (!r.ok) throw 0; wcBoards.w7 = await r.json(); }
+  catch (e) { wcBoards.w7 = wcBoards.w7 || {err:true}; }
+  if (cur() === 'wc' && P.w7v === 'board') { const b = $('#w7lb'); if (b) b.outerHTML = w7BoardList(); } };
+A.wcAll = () => { wcAll = !wcAll; wcLoadBoard(); };
+function w7BoardList(){ const b = wcBoards.w7, st = wcState(), mine = w7Points(st), myId = S.auth?.id, my = me();
+  if (!b) return `<div class="w7-lock" id="w7lb"><div>⏳</div>Loading rankings…</div>`;
+  if (b.err) return `<div class="w7-lock" id="w7lb"><div>📡</div>Couldn’t load the leaderboard.<br><small>Your points this week: <b>${mine}</b></small></div>`;
+  const isMe = p => p.id === myId || (p.handle && p.handle === my), medal = ['🥇', '🥈', '🥉'], maxP = Math.max(1, ...b.top.map(p => p.total || 0), b.mine?.total || 0);
+  const head = b.mine ? `<div class="w7-myrank">You’re <b>#${b.mine.rank}</b> of ${b.players} with <b>${b.mine.total} pts</b>${b.mine.rank > 1 && b.ahead ? ` · ${b.ahead.total - b.mine.total + 1} pts to pass ${esc(String(b.ahead.name).split(' ')[0])}` : b.mine.rank === 1 ? ' · leading the week! 🎉' : ''}</div>`
+    : `<div class="w7-myrank">${b.players ? `${b.players} player${b.players === 1 ? '' : 's'} this week.` : 'No one has played yet this week.'} Play today’s game to join the board.</div>`;
+  const rows = b.top.map((p, i) => `<li class="${isMe(p) ? 'me' : ''}"><span class="rk">${medal[i] || i + 1}</span><span class="av">${wcAv(p)}</span><span class="nm">${esc(p.name)}${isMe(p) ? ' (you)' : ''}<i style="width:${Math.round((p.total || 0) / maxP * 100)}%"></i></span><b>${p.total}</b></li>`).join('');
+  const you = b.mine && !b.top.some(isMe) ? `<li class="me"><span class="rk">${b.mine.rank}</span><span class="av">${wcAv({name:S.user?.name || 'You', id:myId})}</span><span class="nm">You<i style="width:${Math.round(b.mine.total / maxP * 100)}%"></i></span><b>${b.mine.total}</b></li>` : '';
+  const all = !!(wcAll && b.all);
+  return `<div id="w7lb">${head}${rows || you ? `<ol class="w7-lb">${rows}${you}</ol>` : ''}<p class="w7-lbn">${all ? 'Everyone' : 'Top 10'} · ${b.players} player${b.players === 1 ? '' : 's'}</p>
+    ${isAdmin() && (b.players > b.top.length || all) ? `<button class="w7-btn ghost" data-act="wcAll">${all ? 'Show the top 10 only' : `Show everyone (${b.players}) · owners and admins only`}</button>` : ''}</div>`; }
+function w7Board(){ const {wd} = wcToday(), c = wcCur(), left = 8 - wd;
+  return `<div class="w7-body"><div class="w7-sec"><span>🏆 This week · ${esc(c.theme?.name || '')}</span><span>${left === 1 ? 'Starts fresh tomorrow' : `Starts fresh in ${left} days`}</span></div>${w7BoardList()}
+    <details class="w7-how"><summary>How points work</summary><ul>
+      <li>✍️ What you learned from the day’s story: <b>${W7.note}</b> (at least ${W7.NOTE_MIN} characters)</li>
+      <li>🎮 Finish the day’s game (a different one each day): <b>${W7.day}</b>, plus <b>${W7.correct}</b> per right answer</li>
+      <li>📖 Saturday: <b>${W7.sat}</b> for answering at least 2 looking-back questions</li>
+      <li>🕯️ Sunday: <b>${W7.sun}</b> for answering at least 2 looking-forward questions, <b>${W7.prayer}</b> for your prayer for the coming week</li>
+      <li>⭐ All 5 days done: <b>${W7.perfect}</b> bonus</li></ul>
+      First answers count and a day can’t be replayed. On equal points, whoever got there first is ahead. The board starts fresh every Monday.
+      <div class="w7-prz"><b>When the week ends:</b> #1 300 ✨ · #2 200 · #3 150 · #4 100 · #5 80 · #6–10 50 · everyone who played 20 ✨</div></details></div>`; }
+
+/* ---------- reminders ---------- */
+function w7Remind(){ const r = S.wcRem, times = ['06:00', '07:00', '08:00', '12:30', '18:00', '20:00'];
+  return `<div class="w7-body"><div class="w7-sec"><span>🔔 Challenge reminders</span><span>${r.on ? 'On · ' + hm106(r.at) : 'Off'}</span></div>
+    <div class="w7-game"><h4>When should we remind you?</h4><p>Pick a time that fits your daily quiet time.</p><div class="w7-times">${times.map(t => `<button class="w7-chip c ${r.at === t ? 'sel' : ''}" data-act="w7Time" data-t="${t}">${hm106(t)}</button>`).join('')}</div>
+      <label class="w7-own">Or choose a time <input type="time" id="w7time" value="${esc(r.at)}"></label>
+      <label class="w7-sw"><input type="checkbox" id="w7wk" ${r.weekend ? 'checked' : ''}><span></span><em>Also remind me on Saturday and Sunday</em></label></div>
+    <button class="w7-btn gold" data-act="w7RemOn">${r.on ? '✓ Save reminder' : '🔔 Turn on reminders'}</button>
+    <div class="w7-tip">Reminders only go out on days you haven’t played yet.</div>
+    ${r.on ? `<button class="w7-btn danger" data-act="w7RemOff">Turn off reminders</button>` : ''}</div>`; }
+A.w7Time = el => { S.wcRem.at = el.dataset.t; save(); w7Paint(); };
+document.addEventListener('change', e => { if (e.target.id === 'w7time' && e.target.value) { S.wcRem.at = e.target.value; save(); w7Paint(); }
+  if (e.target.id === 'w7wk') { S.wcRem.weekend = e.target.checked; save(); wcRemSync(true); } });
+A.w7RemOn = async () => { if (await wcRemOn()) { toast(`🔔 Reminders on for ${hm106(S.wcRem.at)}, Monday to Friday${S.wcRem.weekend ? ' and the weekend' : ''}`); if (cur() === 'wc') w7Paint(); } };
+A.w7RemOff = () => { S.wcRem.on = false; save(); wcRemSync(true); toast('Reminders turned off'); w7Paint(); };
+A.wcRem = () => { if (cur() !== 'wc') go('wc', {wcDay:wcToday().wd}); P.w7v = 'remind'; w7Paint(true); };
+A.sparksInfo = () => openSheet(`<div class="sheet-title">✨ Your sparks: ${(S.sparks.balance || 0).toLocaleString()}</div>
+  <p class="pl101-intro">Nuru means light, and sparks are its little lights. Collect them in the Weekly Challenge.</p>
+  <div class="sp-how"><div><b>While you play</b><span>1 ✨ for every 5 points</span></div><div><b>When the week ends</b><span>#1 300 ✨ · #2 200 · #3 150 · #4 100 · #5 80 · #6–10 50 · everyone who played 20</span></div></div>`);
+
+
+/* ---------- v118: the lion rolls and leaves a gold ribbon behind ----------
+   The lion sits in a gold medallion; its ring fills with today's steps (story ¼, what you learned ¼, the game ½).
+   The ribbon shows today's topic, "Day 3/5 · 🔥 2" and five dashes, one for each day.
+   It rolls out when Nuru opens, then rolls back and out again once a minute. */
+const W8_SPECKS = Array.from({length:14}, (_, i) => `<i style="left:${(i * 37) % 90}px;top:${(i * 13) % 10}px;opacity:${(.4 + (i % 4) * .15).toFixed(2)}"></i>`).join('');
+let w8Shown = false, w8Timer = 0;
+const W8_PAL = [   // a new colour every week; dark text on light metals, white text on deep ones
+  {n:'gold', b:['#b07c1f','#f6d784','#d9a637','#fbe6a6','#c8902a','#f2cf72','#a8741c'], t:['#8a5a12','#c8902a','#e6b955'], fd:'#6e4508', tx:'#3a2604', ts:'0 1px 0 rgba(255,240,200,.6)', dt:'rgba(90,55,0,.25)', d:'#5a3a00', m:['#fbe6a6','#d9a637','#a8741c'], rt:'#efe3c2', rf:'#c98a12'},
+  {n:'ruby', b:['#7a0f1f','#c9334a','#a8162b','#d6465c','#931427','#c22f46','#650c19'], t:['#4f0812','#931427','#cf3a50'], fd:'#3a050d', tx:'#fff', ts:'0 1px 2px rgba(50,0,8,.75)', dt:'rgba(255,255,255,.3)', d:'#ffe08a', m:['#f79aa7','#a8162b','#650c19'], rt:'#f6d3d9', rf:'#c41d36'},
+  {n:'emerald', b:['#0b5a3c','#1f9a6a','#11865a','#27a374','#0e7350','#1d9466','#094a31'], t:['#063a26','#0e7350','#2fae7c'], fd:'#042a1b', tx:'#fff', ts:'0 1px 2px rgba(0,40,25,.75)', dt:'rgba(255,255,255,.3)', d:'#ffe08a', m:['#7fe6bd','#11865a','#094a31'], rt:'#d3f1e4', rf:'#13925f'},
+  {n:'silver', b:['#8e959e','#eef1f4','#b6bcc4','#ffffff','#9ea5ad','#e3e7eb','#7d848d'], t:['#5f666f','#9ea5ad','#d3d8de'], fd:'#4a5058', tx:'#22262c', ts:'0 1px 0 rgba(255,255,255,.7)', dt:'rgba(30,35,45,.22)', d:'#2b3038', m:['#ffffff','#b6bcc4','#7d848d'], rt:'#e6e9ee', rf:'#6f7883'},
+  {n:'sapphire', b:['#13306e','#3d6fd6','#1f4bb0','#4a7ce0','#1a3f95','#3a6ad0','#102a5e'], t:['#0b1f4a','#1a3f95','#4673d6'], fd:'#081739', tx:'#fff', ts:'0 1px 2px rgba(5,15,45,.75)', dt:'rgba(255,255,255,.3)', d:'#ffe08a', m:['#9ab8f7','#1f4bb0','#102a5e'], rt:'#d9e3fa', rf:'#2f62d0'},
+  {n:'rose', b:['#b76e5a','#f6cfbf','#d3927c','#fde6dc','#c47a63','#f0bfaa','#a35f4c'], t:['#7d4334','#b8705c','#e4a993'], fd:'#5e2e22', tx:'#3f160c', ts:'0 1px 0 rgba(255,235,225,.6)', dt:'rgba(80,25,10,.22)', d:'#5a2010', m:['#fde6dc','#d3927c','#a35f4c'], rt:'#f6ddd3', rf:'#b8573d'},
+  {n:'amethyst', b:['#3d1a6e','#7d4bd0','#5b2ba3','#8a5ad8','#4d2390','#7445c8','#33155e'], t:['#26104a','#4d2390','#8558cf'], fd:'#1c0b38', tx:'#fff', ts:'0 1px 2px rgba(20,5,45,.75)', dt:'rgba(255,255,255,.3)', d:'#ffe08a', m:['#cbb0f7','#5b2ba3','#33155e'], rt:'#e8dcfa', rf:'#7a45c8'},
+  {n:'bronze', b:['#6b3d14','#b0733a','#94561f','#bd8045','#7f4a1a','#a86d35','#5a3211'], t:['#42250b','#7f4a1a','#c07f42'], fd:'#2f1a07', tx:'#fff', ts:'0 1px 2px rgba(40,20,0,.75)', dt:'rgba(255,255,255,.3)', d:'#ffe08a', m:['#f0bf8a','#94561f','#5a3211'], rt:'#f3e1cd', rf:'#a5652a'}];
+const W8_BASE = 154;                                                          // the week of 14 December 2026 is gold
+const w8Pal = w => W8_PAL[(((w - W8_BASE) % W8_PAL.length) + W8_PAL.length) % W8_PAL.length];
+const w8Style = P => [P.b.map((x, i) => `--b${i + 1}:${x}`).join(';'), P.t.map((x, i) => `--t${i + 1}:${x}`).join(';'), `--fd:${P.fd};--tx:${P.tx};--ts:${P.ts};--dt:${P.dt};--do:${P.d}`].join(';');
+wcFab = (prev => () => { const h = prev(); if (!h) return h;
+  const {wd, week} = wcToday(), c = wcCur(), st = wcState(), R = 27, C = 2 * Math.PI * R, P = w8Pal(week);
+  const icon = (h.match(/<span class="wcf-ic">([\s\S]*?)<\/span>(?=<span class="wcf-d">|<\/span><\/button>)/) || [])[1] || '🏆';
+  const aria = (h.match(/aria-label="([^"]*)"/) || [])[1] || 'Weekly challenge';
+  let title, sub, pct = 0, done;
+  if (wd <= 5) { const g = st.games?.[wd], noted = st.note?.[wd] || !!w7NoteOf(wd);
+    title = c.days[wd - 1]?.topic || c.theme?.name || 'Weekly challenge'; done = !!g;
+    pct = (st.read?.[wd] ? 1 : 0) / 4 + (noted ? 1 : 0) / 4 + (g ? 2 : 0) / 4; const k = w7Streak(); sub = `Day ${wd}/5${k ? ` · 🔥 ${k}` : ''}`; }
+  else { const r = st.refl || {}; title = wd === 6 ? 'Saturday · Looking back' : 'Sunday · Looking forward';
+    done = wd === 6 ? !!r.satDone : !!(r.sunDone && r.prayerDone); sub = `${Object.keys(st.games || {}).length}/5 days · ${w7Points(st)} pts`; }
+  const dots = [1, 2, 3, 4, 5].map(d => `<i class="${st.games?.[d] ? 'on' : d === wd && !done ? 'now' : ''}"></i>`).join('');
+  /* the ring: five pieces, one for each day (Monday at the top, then round); a finished day is full, today fills with today's steps */
+  const GAP = 6.5, SEG = C / 5 - GAP; let ring = '';
+  for (let i = 0; i < 5; i++) { const d = i + 1, rot = (-90 + i * 72 + (GAP / C) * 180).toFixed(2), f = st.games?.[d] ? 1 : d === wd ? pct : 0;
+    ring += `<circle cx="32" cy="32" r="${R}" fill="none" stroke="${P.rt}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${SEG.toFixed(2)} ${C.toFixed(2)}" transform="rotate(${rot} 32 32)"/>`;
+    if (f > 0) ring += `<circle class="w8arc" cx="32" cy="32" r="${R}" fill="none" stroke="${P.rf}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${(SEG * f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${rot} 32 32)"/>`; }
+  return `<div class="wcdock w8"><button class="w8rib ${w8Shown ? 'still' : ''}" data-act="wcOpen" aria-label="${aria}" style="${w8Style(P)}">
+    <span class="w8rev"><span class="w8spk">${W8_SPECKS}</span><span class="w8tail"></span><span class="w8band"></span><span class="w8fold"></span>
+      <span class="w8txt"><b>${esc(title)}</b><small>${esc(sub)}</small><span class="w8dots">${dots}</span></span></span>
+    <span class="w8med"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="w8g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P.m[0]}"/><stop offset=".5" stop-color="${P.m[1]}"/><stop offset="1" stop-color="${P.m[2]}"/></linearGradient></defs>
+      <circle cx="32" cy="32" r="31" fill="url(#w8g)"/><circle cx="32" cy="32" r="28.5" fill="#fff"/>${ring}</svg>
+      <span class="w8face">${done ? '✅' : icon}</span></span></button></div>`; })(wcFab);
+/* the ribbon is as long as its words; the lion starts at the right end and rolls to the left */
+const w8Ctx = document.createElement('canvas').getContext('2d');
+const w8Measure = el => { const cs = getComputedStyle(el); w8Ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; return Math.ceil(w8Ctx.measureText(el.textContent).width); };   // works even while Home is still hidden
+function w8Fit(b){ const t = b.querySelector('.w8txt b'), s = b.querySelector('.w8txt small');
+  const wt = Math.min(Math.max(w8Measure(t), w8Measure(s), 84) + 6, Math.max(120, innerWidth - 150)), W = 72 + wt + 30;
+  b.style.width = W + 'px'; b.dataset.shut = W - 64; b.dataset.fit = 1; }
+function w8Place(b, out){ const shut = +b.dataset.shut || 0;
+  b.style.setProperty('--x', out ? '-20px' : (shut + 32) + 'px'); b.style.setProperty('--rx', out ? '0px' : shut + 'px'); b.style.setProperty('--rr', out ? '0deg' : '360deg'); b.dataset.out = out ? 1 : 0; }
+function w8Init(){ for (const b of $$('.w8rib:not([data-fit])')) { w8Fit(b);
+    if (w8Shown || matchMedia('(prefers-reduced-motion: reduce)').matches) { w8Place(b, true); requestAnimationFrame(() => b.classList.remove('still')); }
+    else { w8Place(b, false); b.getBoundingClientRect(); b.classList.remove('still'); w8Shown = true; setTimeout(() => w8Place(b, true), 450); } }
+  if (!w8Timer) w8Timer = setInterval(() => { if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // once a minute: back in, and out again
+    for (const b of $$('.screen.active .w8rib[data-fit]')) { w8Place(b, false); setTimeout(() => w8Place(b, true), 1200); } }, 60000); }
+const w8Watch = () => new MutationObserver(() => { if (document.querySelector('.w8rib:not([data-fit])')) w8Init(); }).observe(document.body, {childList:true, subtree:true});
+document.fonts?.ready?.then(() => { for (const b of $$('.w8rib[data-fit]')) { w8Fit(b); w8Place(b, b.dataset.out === '1'); } });   // measure again once the letters have loaded
+if (document.body) { w8Watch(); setTimeout(w8Init, 0); } else document.addEventListener('DOMContentLoaded', () => { w8Watch(); w8Init(); });
+
+/* ---------- v119: the fun games bank — every game points to Jesus ----------
+   In every question the right answer is written first; the app mixes the order.
+   Tags: x = Christmas, e = Easter. Bible references are KJV. */
+const FUN = {
+/* quick questions */
+trivia: [
+  {q:'How many days did Jesus fast in the wilderness?', o:['40 days', '7 days', '3 days', '12 days'], why:'He fasted forty days and forty nights (Matthew 4:2).'},
+  {q:'In which town was Jesus born?', o:['Bethlehem', 'Nazareth', 'Jerusalem', 'Capernaum'], why:'Joseph and Mary went up to Bethlehem, where Jesus was born (Luke 2:4–7).', t:'x'},
+  {q:'In which town did Jesus grow up?', o:['Nazareth', 'Bethlehem', 'Jericho', 'Tarsus'], why:'They returned to their own city Nazareth, and the child grew (Luke 2:39–40).'},
+  {q:'Who baptized Jesus?', o:['John the Baptist', 'Peter', 'Andrew', 'Elijah'], why:'Jesus came to John at the Jordan to be baptized (Matthew 3:13).'},
+  {q:'In which river was Jesus baptized?', o:['The Jordan', 'The Nile', 'The Euphrates', 'The Red Sea'], why:'He was baptized of John in Jordan (Mark 1:9).'},
+  {q:'At a wedding in Cana, what did Jesus turn water into?', o:['Wine', 'Milk', 'Oil', 'Honey'], why:'This was the beginning of his miracles (John 2:1–11).'},
+  {q:'How many disciples did Jesus choose to be his apostles?', o:['12', '10', '7', '70'], why:'He chose twelve, whom he named apostles (Luke 6:13).'},
+  {q:'How many loaves did the boy have when Jesus fed five thousand?', o:['Five', 'Two', 'Seven', 'Twelve'], why:'Five barley loaves and two small fishes (John 6:9).'},
+  {q:'After feeding the five thousand, how many baskets of leftovers were there?', o:['12', '5', '7', '3'], why:'They filled twelve baskets with the fragments (John 6:13).'},
+  {q:'On which day did Jesus rise from the dead?', o:['The third day', 'The seventh day', 'The second day', 'The fortieth day'], why:'He rose again the third day according to the scriptures (1 Corinthians 15:4).', t:'e'},
+  {q:'Which disciple said three times that he did not know Jesus?', o:['Peter', 'Thomas', 'John', 'Judas'], why:'Before the cock crow, thou shalt deny me thrice (Luke 22:61).', t:'e'},
+  {q:'For how many pieces of silver did Judas betray Jesus?', o:['Thirty', 'Ten', 'Fifty', 'One hundred'], why:'They covenanted with him for thirty pieces of silver (Matthew 26:15).', t:'e'},
+  {q:'What does John 11:35, one of the shortest verses, say?', o:['“Jesus wept.”', '“God is love.”', '“Pray always.”', '“Jesus lives.”'], why:'Jesus wept at the grave of his friend Lazarus (John 11:35).'},
+  {q:'Which disciple wanted to touch Jesus’ wounds before he would believe?', o:['Thomas', 'Peter', 'Andrew', 'Philip'], why:'Then he said “My Lord and my God” (John 20:24–28).', t:'e'},
+  {q:'What did Jesus ride into Jerusalem on?', o:['A young donkey', 'A horse', 'A camel', 'A chariot'], why:'Jesus found a young ass and sat thereon (John 12:14).', t:'e'},
+  {q:'Who climbed a sycamore tree to see Jesus?', o:['Zacchaeus', 'Nicodemus', 'Bartimaeus', 'Lazarus'], why:'He was little of stature, so he climbed up (Luke 19:3–4).'},
+  {q:'Who came to see Jesus by night?', o:['Nicodemus', 'Zacchaeus', 'Matthew', 'Pilate'], why:'Jesus told him, “Ye must be born again” (John 3:1–7).'},
+  {q:'Which friend did Jesus raise after four days in the tomb?', o:['Lazarus', 'Stephen', 'Barnabas', 'Timothy'], why:'“Lazarus, come forth.” And he came out (John 11:39–44).'},
+  {q:'Which is the first and great commandment, Jesus said?', o:['Love the Lord thy God with all thy heart', 'Do not steal', 'Keep the sabbath day', 'Honour thy father and mother'], why:'Matthew 22:37–38.'},
+  {q:'How many times should we forgive, Jesus told Peter?', o:['Seventy times seven', 'Seven times', 'Three times', 'Twelve times'], why:'In other words, don’t keep count (Matthew 18:21–22).'},
+  {q:'On which sea did Jesus walk?', o:['The Sea of Galilee', 'The Red Sea', 'The Dead Sea', 'The Great Sea'], why:'Jesus walked on the sea of Galilee to his disciples (John 6:1, 16–19).'},
+  {q:'Which disciple was a tax collector?', o:['Matthew', 'Luke', 'Andrew', 'Thomas'], why:'Jesus saw Matthew at the receipt of custom and said, “Follow me” (Matthew 9:9).'},
+  {q:'What was the apostle Paul’s name before?', o:['Saul', 'Simon', 'Silas', 'Stephen'], why:'Saul, who also is called Paul (Acts 13:9).'},
+  {q:'What does the name “Emmanuel” mean?', o:['God with us', 'Prince of Peace', 'Son of David', 'King of kings'], why:'Matthew 1:23.', t:'x'},
+  {q:'How many books are in the New Testament?', o:['27', '39', '12', '66'], why:'From Matthew to Revelation there are 27 books.'},
+  {q:'How many books are in the whole Bible?', o:['66', '73', '39', '50'], why:'39 in the Old Testament and 27 in the New.'},
+  {q:'Which is the first book of the New Testament?', o:['Matthew', 'Mark', 'Acts', 'Genesis'], why:'Matthew begins with Jesus’ family line.'},
+  {q:'What is the first fruit of the Spirit listed in Galatians 5:22?', o:['Love', 'Joy', 'Peace', 'Patience'], why:'“The fruit of the Spirit is love, joy, peace…” (Galatians 5:22).'},
+  {q:'How many fruits of the Spirit are listed in Galatians 5:22–23?', o:['Nine', 'Seven', 'Twelve', 'Five'], why:'Love, joy, peace, longsuffering, gentleness, goodness, faith, meekness, temperance.'},
+  {q:'What did Jesus say to the wind and the sea in the storm?', o:['“Peace, be still.”', '“Go away.”', '“Stop now.”', '“Be strong.”'], why:'And there was a great calm (Mark 4:39).'},
+  {q:'Which prayer did Jesus teach his disciples?', o:['“Our Father which art in heaven…”', 'The Lord is my shepherd', 'My soul doth magnify the Lord', 'Create in me a clean heart'], why:'The Lord’s Prayer (Matthew 6:9–13).'},
+  {q:'Where was Jesus crucified?', o:['Golgotha, the place of a skull', 'Mount Sinai', 'Bethlehem', 'Nazareth'], why:'John 19:17–18.', t:'e'},
+  {q:'What was written above Jesus on the cross?', o:['Jesus of Nazareth the King of the Jews', 'The Good Shepherd', 'The Lamb of God', 'The Son of David'], why:'Pilate wrote the title (John 19:19).', t:'e'},
+  {q:'Who was made to carry Jesus’ cross?', o:['Simon of Cyrene', 'Simon Peter', 'Joseph of Arimathea', 'Barabbas'], why:'Mark 15:21.', t:'e'},
+  {q:'Which prisoner was set free instead of Jesus?', o:['Barabbas', 'Silas', 'Onesimus', 'Lazarus'], why:'Matthew 27:26.', t:'e'},
+  {q:'Who was the first to see Jesus after he rose?', o:['Mary Magdalene', 'Peter', 'Thomas', 'Pilate'], why:'He appeared first to Mary Magdalene (Mark 16:9).', t:'e'},
+  {q:'For how many days did the risen Jesus appear before he went up to heaven?', o:['40', '3', '7', '50'], why:'Being seen of them forty days (Acts 1:3).', t:'e'},
+  {q:'“For God so loved the world…” — which verse is it?', o:['John 3:16', 'Romans 8:28', 'Psalm 23:1', 'Genesis 1:1'], why:'He gave his only begotten Son (John 3:16).', t:'x'},
+  {q:'Jesus said, “I am the light of the …”?', o:['World', 'Temple', 'Morning', 'Night'], why:'He that followeth me shall not walk in darkness (John 8:12).'},
+  {q:'Jesus said, “I am the good …”?', o:['Shepherd', 'Builder', 'Teacher', 'Farmer'], why:'The good shepherd giveth his life for the sheep (John 10:11).'},
+  {q:'Jesus healed ten lepers. How many came back to say thank you?', o:['One', 'Ten', 'Five', 'Two'], why:'Were there not ten cleansed? but where are the nine? (Luke 17:15–17).'},
+  {q:'In Jesus’ story, the shepherd left the ninety and nine to find how many lost sheep?', o:['One', 'Ten', 'Two', 'Twelve'], why:'He seeks the one until he finds it (Luke 15:4).'},
+  {q:'In the story of the lost son, what animals did he end up feeding?', o:['Pigs', 'Sheep', 'Camels', 'Goats'], why:'He was sent into the fields to feed swine (Luke 15:15).'},
+  {q:'What did the Holy Spirit look like at Jesus’ baptism?', o:['A dove', 'A flame', 'A star', 'A lamb'], why:'Descending like a dove (Matthew 3:16).'},
+  {q:'At Pentecost, what appeared over the disciples?', o:['Tongues like fire', 'Doves', 'Crowns', 'Stars'], why:'Cloven tongues like as of fire (Acts 2:3).'},
+  {q:'What did Jesus wash for his disciples at the Last Supper?', o:['Their feet', 'Their hands', 'Their faces', 'Their clothes'], why:'He gave us an example to serve (John 13:5, 15).', t:'e'},
+  {q:'In which garden did Jesus pray before he was arrested?', o:['Gethsemane', 'Eden', 'Goshen', 'Bethany'], why:'Matthew 26:36.', t:'e'},
+  {q:'What did Jesus say he would make the fishermen?', o:['Fishers of men', 'Kings', 'Rich men', 'Priests'], why:'“Follow me, and I will make you fishers of men” (Matthew 4:19).'},
+  {q:'How old was Jesus when he was found in the temple asking questions?', o:['12', '30', '8', '20'], why:'Luke 2:42–46.'},
+  {q:'About how old was Jesus when he began his ministry?', o:['About 30', 'About 12', 'About 20', 'About 40'], why:'Luke 3:23.'},
+  {q:'“Jesus Christ the same yesterday, and to day, and …”?', o:['for ever', 'at Christmas', 'in heaven', 'with us'], why:'Hebrews 13:8.'},
+  {q:'What did God create on the very first day?', o:['Light', 'Animals', 'People', 'Trees'], why:'“Let there be light” (Genesis 1:3–5). Jesus is the light of the world.'},
+  {q:'For how many days and nights did it rain in Noah’s flood?', o:['40', '7', '100', '12'], why:'Genesis 7:12.'},
+  {q:'How long was Jonah in the great fish?', o:['Three days and three nights', 'One day', 'Seven days', 'Forty days'], why:'Jesus said it was a sign of his own three days in the earth (Matthew 12:40).'},
+  {q:'How many smooth stones did David choose before facing Goliath?', o:['Five', 'One', 'Three', 'Seven'], why:'1 Samuel 17:40.'},
+  {q:'Jesus is called the Son of which great king?', o:['David', 'Saul', 'Herod', 'Pharaoh'], why:'Jesus Christ, the son of David (Matthew 1:1).', t:'x'},
+  {q:'Which apostle wrote many letters and made tents for a living?', o:['Paul', 'Peter', 'Luke', 'John'], why:'Acts 18:3.'},
+  {q:'What is the last book of the Bible?', o:['Revelation', 'Jude', 'Malachi', 'Acts'], why:'It ends: “The grace of our Lord Jesus Christ be with you all.”'},
+  // Christmas
+  {q:'Which angel told Mary she would have a baby?', o:['Gabriel', 'Michael', 'Raphael', 'An unnamed angel'], why:'The angel Gabriel was sent from God (Luke 1:26–31).', t:'x'},
+  {q:'Where was baby Jesus laid after he was born?', o:['In a manger', 'In a golden cradle', 'In a basket', 'In the temple'], why:'Because there was no room for them in the inn (Luke 2:7).', t:'x'},
+  {q:'Why did Joseph and Mary travel to Bethlehem?', o:['To be taxed in Joseph’s home town', 'To visit the temple', 'To escape Herod', 'To meet the wise men'], why:'Caesar Augustus ordered everyone counted and taxed (Luke 2:1–4).', t:'x'},
+  {q:'Who heard the good news from angels at night in the fields?', o:['Shepherds', 'Kings', 'Priests', 'Fishermen'], why:'Luke 2:8–11.', t:'x'},
+  {q:'What led the wise men to Jesus?', o:['A star', 'An angel', 'A cloud', 'A river'], why:'The star went before them (Matthew 2:9).', t:'x'},
+  {q:'What three gifts did the wise men bring?', o:['Gold, frankincense and myrrh', 'Gold, silver and bronze', 'Bread, wine and oil', 'A lamb, a dove and a goat'], why:'Matthew 2:11.', t:'x'},
+  {q:'Which king wanted to harm baby Jesus?', o:['Herod', 'Pharaoh', 'Saul', 'Nebuchadnezzar'], why:'Herod will seek the young child (Matthew 2:13).', t:'x'},
+  {q:'Where did Joseph take Mary and Jesus to keep him safe?', o:['Egypt', 'Babylon', 'Rome', 'Nineveh'], why:'An angel told Joseph in a dream (Matthew 2:13–14).', t:'x'},
+  {q:'What did the angel say first to the frightened shepherds?', o:['“Fear not”', '“Wake up”', '“Go home”', '“Be quiet”'], why:'“Fear not: for, behold, I bring you good tidings of great joy” (Luke 2:10).', t:'x'},
+  {q:'Which prophet wrote, “For unto us a child is born”?', o:['Isaiah', 'Jeremiah', 'Jonah', 'Amos'], why:'Isaiah 9:6.', t:'x'},
+  {q:'Which prophet said the ruler would come from Bethlehem?', o:['Micah', 'Daniel', 'Hosea', 'Joel'], why:'Micah 5:2.', t:'x'},
+  {q:'Which name for Jesus is in Isaiah 9:6?', o:['The Prince of Peace', 'The Lion of Judah', 'The Bright Morning Star', 'The Lamb of God'], why:'Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace.', t:'x'},
+  {q:'Whose baby leaped for joy when Mary came to visit?', o:['Elizabeth’s', 'Anna’s', 'Hannah’s', 'Sarah’s'], why:'The babe leaped in her womb (Luke 1:41). He grew up to be John the Baptist.', t:'x'},
+  {q:'What work did Joseph do?', o:['Carpenter', 'Fisherman', 'Shepherd', 'Tax collector'], why:'“Is not this the carpenter’s son?” (Matthew 13:55).', t:'x'},
+  {q:'Which old man held baby Jesus in the temple and praised God?', o:['Simeon', 'Zacharias', 'Nicodemus', 'Eli'], why:'“Mine eyes have seen thy salvation” (Luke 2:28–30).', t:'x'},
+  {q:'Which old prophetess thanked God when she saw baby Jesus?', o:['Anna', 'Deborah', 'Miriam', 'Huldah'], why:'Luke 2:36–38.', t:'x'},
+  {q:'What did the angels sing over Bethlehem?', o:['“Glory to God in the highest”', '“Holy, holy, holy”', '“Hosanna to the Son of David”', '“Worthy is the Lamb”'], why:'“…and on earth peace, good will toward men” (Luke 2:14).', t:'x'},
+],
+/* guess the story from the emojis */
+emoji: [
+  {e:'🚢🌧️🦒🐘🌈', a:'Noah’s ark'}, {e:'🦁🙏🕳️', a:'Daniel in the lions’ den'}, {e:'🌊🐟🙍‍♂️🏙️', a:'Jonah and the great fish'},
+  {e:'👦🪨🎯🤕', a:'David and Goliath'}, {e:'🌊🧱🚶‍♂️🚶‍♀️', a:'Crossing the Red Sea'}, {e:'🧺👶🌾🌊', a:'Baby Moses in the basket'},
+  {e:'⭐🐫🎁👶', a:'The wise men visit Jesus', t:'x'}, {e:'🐑🔍❤️', a:'The lost sheep'}, {e:'👦🐖🏃‍♂️🤗', a:'The prodigal son'},
+  {e:'🍞🍞🐟🐟👨‍👩‍👧‍👦', a:'Feeding the five thousand'}, {e:'🌊🚶‍♂️⛵😮', a:'Jesus walks on water'}, {e:'💧➡️🍷💒', a:'Water into wine'},
+  {e:'🌳🧍‍♂️💰👀', a:'Zacchaeus meets Jesus'}, {e:'⛈️⛵😴✋', a:'Jesus calms the storm'}, {e:'🔥🔥🔥🧍🧍🧍', a:'The fiery furnace'},
+  {e:'🎺🧱💥', a:'The walls of Jericho'}, {e:'🪜😴👼', a:'Jacob’s ladder'}, {e:'🧥🌈👦', a:'Joseph’s coat'},
+  {e:'🔥🌳👞', a:'The burning bush'}, {e:'🍞🍷🧑‍🤝‍🧑', a:'The Last Supper', t:'e'}, {e:'🪨➡️🌅😇', a:'The empty tomb', t:'e'},
+  {e:'🫏🌴🙌', a:'Jesus rides into Jerusalem', t:'e'}, {e:'🦶💧🧺', a:'Jesus washes his disciples’ feet', t:'e'}, {e:'🐓3️⃣😢', a:'Peter denies Jesus', t:'e'},
+  {e:'🕊️💧🧔', a:'Jesus is baptized'}, {e:'🔥🗣️💨', a:'Pentecost'}, {e:'🤕🫏🙏', a:'The good Samaritan'},
+  {e:'🏠🪨🌧️👍', a:'The wise man built his house on the rock'}, {e:'🌱🪨🐦', a:'The sower and the seeds'}, {e:'🔟😷1️⃣🙏', a:'The ten lepers'},
+  {e:'👵🪙🪙', a:'The widow’s two mites'}, {e:'☁️⬆️👋', a:'Jesus goes up to heaven'}, {e:'🧔👁️✨', a:'Blind Bartimaeus sees'},
+  {e:'👼🐑🌃', a:'Angels appear to the shepherds', t:'x'}, {e:'🏠🚫🐄👶', a:'No room at the inn', t:'x'}, {e:'👼👩✨', a:'Gabriel visits Mary', t:'x'},
+  {e:'👴👶🏛️🙏', a:'Simeon holds baby Jesus', t:'x'},
+],
+/* who said it (short KJV words) */
+said: [
+  {s:'Here am I; send me.', w:'Isaiah', r:'Isaiah 6:8'}, {s:'Behold the handmaid of the Lord; be it unto me according to thy word.', w:'Mary', r:'Luke 1:38', t:'x'},
+  {s:'Thou art the Christ, the Son of the living God.', w:'Peter', r:'Matthew 16:16'}, {s:'My Lord and my God.', w:'Thomas', r:'John 20:28', t:'e'},
+  {s:'Speak; for thy servant heareth.', w:'Samuel', r:'1 Samuel 3:10'}, {s:'The LORD is my shepherd; I shall not want.', w:'David', r:'Psalm 23:1'},
+  {s:'Whither thou goest, I will go.', w:'Ruth', r:'Ruth 1:16'}, {s:'If I perish, I perish.', w:'Esther', r:'Esther 4:16'},
+  {s:'Lord, remember me when thou comest into thy kingdom.', w:'The thief on the cross', r:'Luke 23:42', t:'e'}, {s:'Behold the Lamb of God, which taketh away the sin of the world.', w:'John the Baptist', r:'John 1:29'},
+  {s:'Truly this was the Son of God.', w:'The centurion', r:'Matthew 27:54', t:'e'}, {s:'Am I my brother’s keeper?', w:'Cain', r:'Genesis 4:9'},
+  {s:'As for me and my house, we will serve the LORD.', w:'Joshua', r:'Joshua 24:15'}, {s:'I can do all things through Christ which strengtheneth me.', w:'Paul', r:'Philippians 4:13'},
+  {s:'Lord, I believe; help thou mine unbelief.', w:'A worried father', r:'Mark 9:24'}, {s:'Lord, save me.', w:'Peter', r:'Matthew 14:30'},
+  {s:'Father, forgive them; for they know not what they do.', w:'Jesus', r:'Luke 23:34', t:'e'}, {s:'It is finished.', w:'Jesus', r:'John 19:30', t:'e'},
+  {s:'What is truth?', w:'Pilate', r:'John 18:38', t:'e'}, {s:'Glory to God in the highest, and on earth peace, good will toward men.', w:'The angels', r:'Luke 2:14', t:'x'},
+  {s:'Where is he that is born King of the Jews?', w:'The wise men', r:'Matthew 2:2', t:'x'}, {s:'Let us now go even unto Bethlehem, and see this thing.', w:'The shepherds', r:'Luke 2:15', t:'x'},
+  {s:'My soul doth magnify the Lord.', w:'Mary', r:'Luke 1:46', t:'x'}, {s:'Lord, now lettest thou thy servant depart in peace.', w:'Simeon', r:'Luke 2:29', t:'x'},
+  {s:'He must increase, but I must decrease.', w:'John the Baptist', r:'John 3:30'}, {s:'Sir, we would see Jesus.', w:'Some Greeks at the feast', r:'John 12:21', t:'e'},
+  {s:'He is not here: for he is risen, as he said.', w:'An angel at the tomb', r:'Matthew 28:6', t:'e'}, {s:'Come, see a man, which told me all things that ever I did.', w:'The woman at the well', r:'John 4:29'},
+  {s:'Lo, I am with you alway, even unto the end of the world.', w:'Jesus', r:'Matthew 28:20'}, {s:'Let there be light.', w:'God', r:'Genesis 1:3'},
+],
+/* true or false */
+tf: [
+  {s:'Jesus was born in Bethlehem.', a:true, why:'Luke 2:4–7.', t:'x'},
+  {s:'The wise men visited Jesus in the stable on the night he was born.', a:false, why:'They came later, to a house (Matthew 2:11).', t:'x'},
+  {s:'The Bible says there were exactly three wise men.', a:false, why:'It names three gifts, but not how many men came (Matthew 2:11).', t:'x'},
+  {s:'John the Baptist was Jesus’ relative.', a:true, why:'His mother Elizabeth was Mary’s cousin (Luke 1:36).', t:'x'},
+  {s:'Jesus fasted for 40 days in the wilderness.', a:true, why:'Matthew 4:2.'},
+  {s:'Peter was a carpenter before he followed Jesus.', a:false, why:'Peter was a fisherman (Matthew 4:18).'},
+  {s:'Zacchaeus was a short man.', a:true, why:'He was little of stature (Luke 19:3).'},
+  {s:'Noah took only one of every animal into the ark.', a:false, why:'Two of every sort, and seven of some (Genesis 6:19; 7:2).'},
+  {s:'Jesus rose from the dead on the seventh day.', a:false, why:'He rose on the third day (Luke 24:7).', t:'e'},
+  {s:'Jesus washed his disciples’ feet.', a:true, why:'John 13:5.', t:'e'},
+  {s:'Moses wrote the book of Revelation.', a:false, why:'John wrote it (Revelation 1:1).'},
+  {s:'Paul was once called Saul.', a:true, why:'Acts 13:9.'},
+  {s:'David beat Goliath with a sling and a stone.', a:true, why:'1 Samuel 17:49–50.'},
+  {s:'Jesus said, “I am the way, the truth, and the life.”', a:true, why:'John 14:6.'},
+  {s:'The fruit of the Spirit has twelve parts.', a:false, why:'Nine are listed (Galatians 5:22–23).'},
+  {s:'Thomas was the disciple who betrayed Jesus.', a:false, why:'It was Judas Iscariot (Matthew 26:14–16).', t:'e'},
+  {s:'An angel told shepherds that Jesus was born.', a:true, why:'Luke 2:8–11.', t:'x'},
+  {s:'Jesus’ first miracle was walking on water.', a:false, why:'It was turning water into wine (John 2:11).'},
+  {s:'Mary Magdalene saw Jesus after he rose.', a:true, why:'John 20:16–18.', t:'e'},
+  {s:'Jesus was born in a palace.', a:false, why:'He was laid in a manger (Luke 2:7).', t:'x'},
+  {s:'Jesus welcomed little children.', a:true, why:'“Suffer the little children to come unto me” (Mark 10:14).'},
+  {s:'Daniel was thrown into a fiery furnace.', a:false, why:'Daniel went into the lions’ den; his three friends went into the furnace (Daniel 3; 6).'},
+  {s:'The Holy Spirit came on the disciples at Pentecost.', a:true, why:'Acts 2:1–4.'},
+  {s:'The lost son’s father would not let him come home.', a:false, why:'He ran, hugged and kissed him (Luke 15:20).'},
+  {s:'God gave a rainbow as a promise to Noah.', a:true, why:'Genesis 9:13.'},
+  {s:'Jesus had ten disciples.', a:false, why:'He chose twelve (Mark 3:14).'},
+  {s:'Jesus rode a donkey into Jerusalem.', a:true, why:'John 12:14–15.', t:'e'},
+  {s:'Joseph took Mary and Jesus to Egypt to keep him safe.', a:true, why:'Matthew 2:14.', t:'x'},
+  {s:'The angel Gabriel visited the wise men.', a:false, why:'Gabriel went to Zacharias and Mary; the wise men were warned in a dream (Luke 1; Matthew 2:12).', t:'x'},
+  {s:'“Emmanuel” means “God with us”.', a:true, why:'Matthew 1:23.', t:'x'},
+  {s:'Jesus was baptized in the Red Sea.', a:false, why:'In the river Jordan (Mark 1:9).'},
+  {s:'Jesus prayed in the garden of Gethsemane.', a:true, why:'Matthew 26:36.', t:'e'},
+  {s:'The stone was still in front of the tomb on Sunday morning.', a:false, why:'It was rolled away (Mark 16:4).', t:'e'},
+  {s:'Jesus fed the five thousand with five loaves and two fish.', a:true, why:'John 6:9–11.'},
+  {s:'Only one of the ten healed lepers came back to thank Jesus.', a:true, why:'Luke 17:15–17.'},
+],
+/* put in order */
+order: [
+  {title:'The first Christmas', t:'x', ref:'Luke 1–2; Matthew 2', items:['The angel Gabriel visits Mary', 'Mary and Joseph travel to Bethlehem', 'Jesus is born and laid in a manger', 'Angels appear to the shepherds', 'Wise men bring their gifts']},
+  {title:'The first Easter', t:'e', ref:'Matthew 21–28', items:['Jesus rides into Jerusalem on a donkey', 'Jesus eats the Last Supper with his friends', 'Jesus prays in the garden of Gethsemane', 'Jesus dies on the cross', 'Jesus rises on the third day']},
+  {title:'In the beginning', ref:'Genesis 1', items:['Day 1: Light', 'Day 2: The sky', 'Day 3: Dry land and plants', 'Day 4: Sun, moon and stars', 'Day 5: Fish and birds']},
+  {title:'David and Goliath', ref:'1 Samuel 17', items:['David brings food to his brothers', 'Goliath mocks the army of Israel', 'David chooses five smooth stones', 'David’s stone strikes Goliath', 'Israel wins the battle']},
+  {title:'Jonah', ref:'Jonah 1–3', items:['God tells Jonah to go to Nineveh', 'Jonah runs away on a ship', 'A great storm comes and Jonah is thrown into the sea', 'A great fish swallows Jonah', 'Jonah preaches and Nineveh turns to God']},
+  {title:'The lost son comes home', ref:'Luke 15:11–24', items:['The son asks for his share of the money', 'He wastes it all in a far country', 'He feeds pigs and is very hungry', 'He decides to go home and say sorry', 'His father runs to hug him and throws a feast']},
+  {title:'Noah', ref:'Genesis 6–9', items:['God tells Noah to build an ark', 'The animals go into the ark', 'It rains for forty days and nights', 'A dove brings back an olive leaf', 'God puts a rainbow in the sky']},
+  {title:'Moses', ref:'Exodus 2–20', items:['Baby Moses is hidden in a basket', 'God speaks from a burning bush', 'Moses tells Pharaoh, “Let my people go”', 'Israel crosses the Red Sea', 'God gives the Ten Commandments']},
+  {title:'Jesus’ life', ref:'Luke 2–24', items:['Jesus is born in Bethlehem', 'At twelve he is found in the temple', 'Jesus is baptized in the Jordan', 'Jesus calls fishermen to follow him', 'Jesus dies and rises again']},
+  {title:'Lazarus', ref:'John 11', items:['Lazarus becomes very sick', 'Jesus waits two more days', 'Martha meets Jesus on the road', 'Jesus weeps', '“Lazarus, come forth!”']},
+  {title:'Zacchaeus', ref:'Luke 19:1–10', items:['Jesus passes through Jericho', 'Zacchaeus climbs a sycamore tree', 'Jesus calls him to come down', 'Jesus goes to his house', 'Zacchaeus gives half his goods to the poor']},
+  {title:'Saul meets Jesus', ref:'Acts 9', items:['Saul hunts down Christians', 'A bright light shines on the road to Damascus', 'Saul is blind for three days', 'Ananias prays for him', 'Saul preaches that Jesus is the Son of God']},
+],
+/* match: names, people, places */
+match: [
+  {title:'New names', icon:'🏷️', intro:'God gave some people new names. Can you match the old name to the new one?', pairs:[['Abram', 'Abraham', 'Genesis 17:5'], ['Sarai', 'Sarah', 'Genesis 17:15'], ['Jacob', 'Israel', 'Genesis 32:28'], ['Simon', 'Peter', 'John 1:42'], ['Saul', 'Paul', 'Acts 13:9']]},
+  {title:'Who did what?', icon:'🧩', intro:'Match each person to what they did.', pairs:[['Noah', 'Built the ark', 'Genesis 6:22'], ['David', 'Beat Goliath', '1 Samuel 17:50'], ['Jonah', 'Swallowed by a great fish', 'Jonah 1:17'], ['Zacchaeus', 'Climbed a sycamore tree', 'Luke 19:4'], ['Ruth', 'Gleaned in Boaz’s field', 'Ruth 2:3']]},
+  {title:'Jobs in the Bible', icon:'🛠️', intro:'Jesus called ordinary workers. Match each person to their job.', pairs:[['Peter', 'Fisherman', 'Matthew 4:18'], ['Matthew', 'Tax collector', 'Matthew 9:9'], ['Luke', 'Doctor', 'Colossians 4:14'], ['Paul', 'Tentmaker', 'Acts 18:3'], ['Joseph', 'Carpenter', 'Matthew 13:55']]},
+  {title:'“I am …”', icon:'✨', intro:'Jesus told us who he is. Match the start of each saying to its end.', pairs:[['I am the bread …', '… of life', 'John 6:35'], ['I am the light …', '… of the world', 'John 8:12'], ['I am the good …', '… shepherd', 'John 10:11'], ['I am the resurrection …', '… and the life', 'John 11:25'], ['I am the true …', '… vine', 'John 15:1']]},
+  {title:'Mothers and their sons', icon:'👩‍👦', intro:'Match each mother to her son.', pairs:[['Mary', 'Jesus', 'Luke 2:7'], ['Elizabeth', 'John the Baptist', 'Luke 1:57–60'], ['Hannah', 'Samuel', '1 Samuel 1:20'], ['Sarah', 'Isaac', 'Genesis 21:3'], ['Rebekah', 'Jacob and Esau', 'Genesis 25:21–26']]},
+  {title:'Places in Jesus’ life', icon:'📍', intro:'Match each place to what happened there.', pairs:[['Bethlehem', 'Jesus was born', 'Luke 2:4–7'], ['Nazareth', 'Jesus grew up', 'Luke 2:51'], ['The Jordan', 'Jesus was baptized', 'Mark 1:9'], ['Cana', 'Water became wine', 'John 2:11'], ['Bethany', 'Lazarus was raised', 'John 11:1, 43']]},
+  {title:'Miracles of Jesus', icon:'🙌', intro:'Match each miracle to what Jesus did.', pairs:[['A wedding with no wine', 'Turned water into wine', 'John 2:9'], ['A hungry crowd', 'Fed them with five loaves', 'John 6:11'], ['A storm on the lake', 'Said “Peace, be still”', 'Mark 4:39'], ['Blind Bartimaeus', 'Opened his eyes', 'Mark 10:52'], ['Jairus’ daughter', 'Raised her up', 'Mark 5:41–42']]},
+  {title:'Brothers', icon:'👬', intro:'Match the brothers.', pairs:[['Peter', 'Andrew', 'Matthew 4:18'], ['James', 'John', 'Matthew 4:21'], ['Moses', 'Aaron', 'Exodus 4:14'], ['Jacob', 'Esau', 'Genesis 25:26'], ['Cain', 'Abel', 'Genesis 4:2']]},
+  {title:'Animals in the Bible', icon:'🐾', intro:'Match each person to the animal in their story.', pairs:[['Daniel', 'Lions', 'Daniel 6:22'], ['Jonah', 'A great fish', 'Jonah 1:17'], ['Balaam', 'A talking donkey', 'Numbers 22:28'], ['Elijah', 'Ravens that brought food', '1 Kings 17:6'], ['Noah', 'A dove with an olive leaf', 'Genesis 8:11']]},
+  {title:'Who wrote it?', icon:'✍️', intro:'Match each book to the person who wrote it.', pairs:[['Romans', 'Paul', 'Romans 1:1'], ['Revelation', 'John', 'Revelation 1:1'], ['Acts', 'Luke', 'Acts 1:1; Luke 1:3'], ['Many Psalms', 'David', 'Psalm 23'], ['Most of Proverbs', 'Solomon', 'Proverbs 1:1']]},
+  {title:'The Christmas story', icon:'🎄', t:'x', intro:'Match each person to their part in the first Christmas.', pairs:[['Gabriel', 'Told Mary the news', 'Luke 1:26–31'], ['The shepherds', 'Heard angels in the fields', 'Luke 2:8–14'], ['The wise men', 'Followed a star', 'Matthew 2:9'], ['Herod', 'Tried to find the child', 'Matthew 2:13'], ['Simeon', 'Held Jesus in the temple', 'Luke 2:28']]},
+  {title:'Christmas gifts and signs', icon:'🎁', t:'x', intro:'Match each Christmas thing to what it was for.', pairs:[['The star', 'Led the wise men', 'Matthew 2:9'], ['The manger', 'Where baby Jesus lay', 'Luke 2:7'], ['Gold', 'A gift for a King', 'Matthew 2:11'], ['The angels', 'Sang “Glory to God”', 'Luke 2:13–14'], ['A dream', 'Warned Joseph to go to Egypt', 'Matthew 2:13']]},
+  {title:'The Easter story', icon:'✝️', t:'e', intro:'Match each person to their part in the Easter story.', pairs:[['Judas', 'Betrayed Jesus with a kiss', 'Luke 22:47–48'], ['Peter', 'Denied him three times', 'Luke 22:61'], ['Pilate', 'Washed his hands', 'Matthew 27:24'], ['Simon of Cyrene', 'Carried the cross', 'Mark 15:21'], ['Mary Magdalene', 'First to see him risen', 'Mark 16:9']]},
+],
+/* colours and symbols that point to Jesus */
+colors: [
+  {title:'The colours of the Gospel', icon:'🎨', intro:'Each colour tells part of the story of Jesus. Match the colour to what it means.', pairs:[['🟨 Gold', 'Heaven, God’s perfect home', 'Revelation 21:21'], ['⬛ Dark', 'Sin that keeps us from God', 'Romans 3:23'], ['🟥 Red', 'The blood Jesus gave for us', '1 John 1:7'], ['⬜ White', 'A heart washed clean', 'Isaiah 1:18'], ['🟩 Green', 'Growing in Jesus every day', '2 Peter 3:18']]},
+  {title:'The colours of Christmas', icon:'🎄', t:'x', intro:'Christmas colours can remind us of Jesus. Match each colour to its meaning.', pairs:[['🟥 Red', 'Jesus came to give his life for us', 'John 15:13'], ['🟩 Green', 'Everlasting life, like an evergreen tree', 'John 3:16'], ['🟨 Gold', 'A gift for the newborn King', 'Matthew 2:11'], ['⬜ White', 'Jesus, the spotless Lamb', '1 Peter 1:19'], ['🟪 Purple', 'The King of kings has come', 'Revelation 19:16']]},
+  {title:'The colours of Easter', icon:'🌅', t:'e', intro:'Each colour tells part of the Easter story. Match them.', pairs:[['🟩 Green', 'Palm branches waved for the King', 'John 12:13'], ['🟪 Purple', 'The robe soldiers put on Jesus', 'Mark 15:17'], ['⬛ Dark', 'Darkness at midday on the cross', 'Luke 23:44'], ['🟥 Red', 'The blood that paid for our sins', 'Ephesians 1:7'], ['⬜ White', 'The angel’s shining clothes at the empty tomb', 'Matthew 28:3']]},
+  {title:'Signs that point to Jesus', icon:'🕊️', intro:'Match each sign to what it means.', pairs:[['🕊️ Dove', 'The Holy Spirit at Jesus’ baptism', 'Matthew 3:16'], ['🐑 Lamb', 'Jesus, the Lamb of God', 'John 1:29'], ['🍞 Bread', 'Jesus, the bread of life', 'John 6:35'], ['🌈 Rainbow', 'God’s promise to Noah', 'Genesis 9:13'], ['🪔 Lamp', 'God’s word lights my path', 'Psalm 119:105']]},
+  {title:'More signs of Jesus', icon:'✝️', intro:'Match each sign to what it means.', pairs:[['⭐ Star', 'Led the wise men to Jesus', 'Matthew 2:9'], ['✝️ Cross', 'Jesus carried our sins', '1 Peter 2:24'], ['🪨 Rock', 'Build your life on Jesus’ words', 'Matthew 7:24'], ['🍇 Vine', 'Jesus is the vine, we are the branches', 'John 15:5'], ['👑 Crown', 'Jesus is King of kings', 'Revelation 19:16']]},
+  {title:'The armour of God', icon:'🛡️', intro:'God gives us armour! Match each piece to what it stands for.', pairs:[['🪖 Helmet', 'Salvation', 'Ephesians 6:17'], ['🛡️ Shield', 'Faith', 'Ephesians 6:16'], ['⚔️ Sword', 'The word of God', 'Ephesians 6:17'], ['🎗️ Belt', 'Truth', 'Ephesians 6:14'], ['👟 Shoes', 'The gospel of peace', 'Ephesians 6:15']]},
+],
+/* little stories */
+story: [
+  {title:'Kofi finds his way home', icon:'🏡', text:'Kofi was ten. He stopped going to Sunday school because his new friends laughed at it. One day they dared him to steal mangoes from old Mama Wairimu’s tree. He did it, but that night he felt empty and couldn’t sleep. Then he heard his grandmother singing in the kitchen: “I once was lost, but now am found.” Kofi went in, crying, and told her everything. She hugged him tight and said, “Jesus came to find the lost, and he has found you.” The next morning Kofi took a basket of his own oranges to Mama Wairimu and said sorry.',
+    qs:[{q:'What did Kofi’s friends dare him to do?', o:['Steal mangoes', 'Skip school', 'Tell a lie', 'Break a window']},
+        {q:'What was Grandmother singing?', o:['“I once was lost, but now am found”', '“Silent night”', '“Jesus loves me”', '“This little light of mine”']},
+        {q:'What did Grandmother do when Kofi told her everything?', o:['She hugged him', 'She sent him away', 'She laughed', 'She told his friends']},
+        {q:'Which story of Jesus is Kofi’s story most like?', o:['The lost son who came home', 'The feeding of the five thousand', 'Jesus calming the storm', 'The wedding at Cana'], why:'Luke 15:11–24: the father ran to welcome his son.'},
+        {q:'What happens in heaven when one person turns back to God?', o:['There is joy', 'Nothing', 'The angels are sad', 'A bell rings'], why:'“Joy shall be in heaven over one sinner that repenteth” (Luke 15:7).'}]},
+  {title:'Amani’s lunch', icon:'🥪', text:'On her first day at a new school, Amani saw a girl sitting alone at lunch with nothing to eat. Amani only had two chapatis and a banana. She thought, “If I share, I’ll be hungry.” Then she remembered the boy in the Bible who gave Jesus his small lunch. She sat down, broke her chapati in half and said, “I’m Amani. Want some?” The girl, Zawadi, smiled for the first time that day. By the end of the week they were best friends.',
+    qs:[{q:'What did Amani have for lunch?', o:['Two chapatis and a banana', 'Rice and beans', 'Bread and tea', 'Nothing']},
+        {q:'Why was Zawadi sitting alone?', o:['She was new and had no food', 'She was being punished', 'She was reading', 'She was waiting for her brother']},
+        {q:'Which Bible boy did Amani remember?', o:['The boy with five loaves and two fish', 'David with his sling', 'Samuel in the temple', 'Joseph with his coat'], why:'John 6:9–11: Jesus used a small lunch to feed thousands.'},
+        {q:'What did Jesus do with that boy’s lunch?', o:['Fed five thousand people', 'Ate it himself', 'Gave it back', 'Threw it to the birds'], why:'John 6:11.'},
+        {q:'Complete the verse: “It is more blessed to give than …”', o:['to receive', 'to eat', 'to keep', 'to borrow'], why:'Acts 20:35.'}]},
+  {title:'The lamp in the storm', icon:'🪔', text:'One night a big storm knocked out the power in Baraka’s village. The house went completely dark and the thunder was loud. Baraka hid under his blanket, shaking. His father came in with a small paraffin lamp and sat on the bed. “Do you know what the Bible says?” he asked, opening it. “Thy word is a lamp unto my feet, and a light unto my path.” Then he read another: “What time I am afraid, I will trust in thee.” They prayed together. The storm was still loud, but Baraka wasn’t afraid anymore. He fell asleep holding his father’s hand.',
+    qs:[{q:'What knocked out the power?', o:['A big storm', 'A fire', 'A broken wire', 'A monkey']},
+        {q:'What did Baraka’s father bring?', o:['A small lamp', 'A torch', 'A candle cake', 'A radio']},
+        {q:'“Thy word is a lamp unto my feet” — what is God’s word like?', o:['A light for my path', 'A heavy stone', 'A locked door', 'A loud drum'], why:'Psalm 119:105.'},
+        {q:'What can we do when we are afraid?', o:['Trust in God', 'Hide forever', 'Never sleep', 'Shout at the storm'], why:'“What time I am afraid, I will trust in thee” (Psalm 56:3).'},
+        {q:'Who once calmed a real storm with words?', o:['Jesus', 'Moses', 'Noah', 'Samson'], why:'“Peace, be still” (Mark 4:39).'}]},
+  {title:'Wanjiku and the broken vase', icon:'🏺', text:'Wanjiku was playing football inside the house, which she knew she shouldn’t. The ball hit Mum’s favourite blue vase and it smashed. The cat was sitting right there. “I could just say the cat did it,” she thought. But her heart felt heavy. When Mum came home, Wanjiku took a deep breath and said, “Mum, I broke your vase. I’m sorry.” Mum was sad about the vase, but she knelt down and hugged her. “Thank you for telling the truth,” she said. “That matters more to me than any vase.”',
+    qs:[{q:'What broke the vase?', o:['A football', 'The cat', 'The wind', 'Her brother']},
+        {q:'Who did Wanjiku think of blaming?', o:['The cat', 'Her friend', 'The dog', 'Nobody']},
+        {q:'What did Mum say mattered more than the vase?', o:['Telling the truth', 'Football', 'Being quiet', 'Cleaning up']},
+        {q:'What does God do when we confess our sins?', o:['He forgives us', 'He stops loving us', 'He forgets who we are', 'He gets tired of us'], why:'“If we confess our sins, he is faithful and just to forgive us” (1 John 1:9).'},
+        {q:'“Lying lips are abomination to the LORD: but they that deal truly are his …”', o:['delight', 'servants', 'friends', 'children'], why:'Proverbs 12:22.'}]},
+  {title:'Juma says thank you', icon:'🙏', text:'Juma had malaria and was very sick for a week. His mother prayed every night, and the nurse at the clinic gave him medicine. Slowly he got better. On Saturday he was playing outside again when he suddenly stopped. “I never said thank you,” he said. He drew a card for the nurse with a big sun on it, and that night he prayed, “Thank you, Jesus, for making me well.” His mother smiled. “You are like the one leper who came back,” she said.',
+    qs:[{q:'What sickness did Juma have?', o:['Malaria', 'A broken leg', 'A cold', 'Chicken pox']},
+        {q:'What did Juma make for the nurse?', o:['A card with a big sun', 'A cake', 'A bracelet', 'A song']},
+        {q:'How many lepers did Jesus heal in the story his mother meant?', o:['Ten', 'One', 'Five', 'Twelve'], why:'Luke 17:12.'},
+        {q:'How many of them came back to thank Jesus?', o:['One', 'Ten', 'Five', 'None'], why:'Luke 17:15–17.'},
+        {q:'“In every thing give …”', o:['thanks', 'up', 'money', 'orders'], why:'“…for this is the will of God in Christ Jesus concerning you” (1 Thessalonians 5:18).'}]},
+  {title:'Grace forgives', icon:'🤝', text:'Every day at school, a boy named Otieno made fun of Grace’s old shoes. One afternoon it started to rain hard, and Otieno had no umbrella. He was going to get soaked and his books would be ruined. Grace had a big umbrella. She remembered what her pastor said on Sunday: Jesus forgave even the people who hurt him. She walked over and said, “Come, we can share.” Otieno didn’t know what to say. The next day he said sorry, and he never laughed at her shoes again.',
+    qs:[{q:'What did Otieno make fun of?', o:['Grace’s old shoes', 'Her hair', 'Her bag', 'Her singing']},
+        {q:'What did Grace share with Otieno?', o:['Her umbrella', 'Her lunch', 'Her pencil', 'Her books']},
+        {q:'What did Jesus say about people who hurt us?', o:['Love your enemies', 'Hurt them back', 'Never speak to them', 'Tell everyone'], why:'“Love your enemies… do good to them that hate you” (Matthew 5:44).'},
+        {q:'On the cross, what did Jesus pray for the people who hurt him?', o:['“Father, forgive them”', '“Punish them”', '“Make them go away”', 'Nothing'], why:'Luke 23:34.'},
+        {q:'What did Otieno do the next day?', o:['He said sorry', 'He laughed again', 'He stayed home', 'He took the umbrella']}]},
+  {title:'Tito’s song', icon:'🎤', text:'Tito loved to sing, but only when no one was listening. When the choir leader asked him to sing a short solo at church, his hands went cold. “I’m not good enough,” he said. His big sister reminded him of Jesus’ story about the servants and the talents: the master was pleased with the ones who used what they were given. On Sunday Tito sang “How great thou art”. His voice shook a little at first, then grew strong. An old man at the back closed his eyes and smiled.',
+    qs:[{q:'When did Tito usually sing?', o:['When no one was listening', 'Every morning at school', 'Only on the radio', 'Never']},
+        {q:'Which song did Tito sing on Sunday?', o:['“How great thou art”', '“Silent night”', '“Amazing grace”', '“Joy to the world”']},
+        {q:'Which story did his sister remind him of?', o:['The talents', 'The lost coin', 'The good Samaritan', 'The sower'], why:'Matthew 25:14–30.'},
+        {q:'In that story, who pleased the master?', o:['The servants who used what they were given', 'The servant who hid his money', 'The servant who ran away', 'Nobody'], why:'“Well done, thou good and faithful servant” (Matthew 25:21).'},
+        {q:'What gift has God given each of us, according to 1 Peter 4:10?', o:['A gift to serve others', 'Lots of money', 'A loud voice', 'Nothing'], why:'“As every man hath received the gift, even so minister the same one to another.”'}]},
+  {title:'Room for one more', icon:'🏠', t:'x', text:'It was Christmas Eve and the Kamau family were busy cooking pilau. Mum noticed old Mzee Ochieng next door sitting alone on his step. “His children live far away,” she said. “Should we invite him?” The children groaned. “But the table is already full!” Mum smiled. “Do you remember why baby Jesus was laid in a manger?” Little Nia answered, “Because there was no room in the inn.” “Then let’s make room,” said Mum. That night Mzee Ochieng told them stories of Christmas long ago, and it was the best Christmas Eve they had ever had.',
+    qs:[{q:'What were the Kamau family cooking?', o:['Pilau', 'Ugali', 'Chapati', 'Mandazi']},
+        {q:'Why was Mzee Ochieng alone?', o:['His children lived far away', 'He was sick', 'He didn’t like Christmas', 'He was working']},
+        {q:'Why was baby Jesus laid in a manger?', o:['There was no room in the inn', 'Mary wanted it', 'It was warmer', 'The wise men said so'], why:'Luke 2:7.'},
+        {q:'What did Mzee Ochieng share with the family?', o:['Stories of Christmas long ago', 'A big cake', 'Money', 'A song on the radio']},
+        {q:'Jesus said that when we welcome a stranger, we welcome …', o:['him', 'nobody', 'trouble', 'only friends'], why:'“I was a stranger, and ye took me in” (Matthew 25:35, 40).'}]},
+  {title:'The star on the tree', icon:'⭐', t:'x', text:'Little Brian was helping his big sister Faith decorate the Christmas tree. “Why does the star go on the very top?” he asked. Faith lifted him up so he could place it. “Long ago, a star led wise men from the east all the way to Jesus,” she said. “When they saw it stop over the place, they rejoiced with exceeding great joy.” Brian looked at the star. “So the star shows people where Jesus is?” Faith smiled. “Yes. And we can be like that star too, showing our friends the way to Jesus.”',
+    qs:[{q:'Who was helping decorate the tree?', o:['Brian and his sister Faith', 'Brian and his dad', 'Faith and her mum', 'The whole class']},
+        {q:'What went on the top of the tree?', o:['A star', 'An angel', 'A bell', 'A ribbon']},
+        {q:'Who followed a star to Jesus?', o:['The wise men', 'The shepherds', 'King Herod', 'The innkeeper'], why:'Matthew 2:1–2.'},
+        {q:'How did the wise men feel when the star stopped?', o:['They rejoiced with great joy', 'They were afraid', 'They were tired', 'They wanted to go home'], why:'Matthew 2:10.'},
+        {q:'How can we be like that star, Faith said?', o:['By showing friends the way to Jesus', 'By shining in the dark', 'By staying on top', 'By being far away']}]},
+  {title:'Neema’s Easter morning', icon:'🌅', t:'e', text:'Neema’s grandfather had gone to be with the Lord, and she missed him very much. On Easter morning her mother woke her early. They walked to the top of the hill as the sun was rising. “Do you know why Easter is happy, even when we are sad?” Mum asked. “Because the women found Jesus’ tomb empty. Jesus said, ‘I am the resurrection, and the life.’ Because he lives, Grandpa will live too.” Neema watched the sun come up gold over the valley. For the first time in weeks, she felt hope.',
+    qs:[{q:'When did Neema and her mother walk up the hill?', o:['Early on Easter morning', 'On Christmas Eve', 'At midnight', 'After school']},
+        {q:'What did the women find on the first Easter?', o:['An empty tomb', 'A closed stone', 'Soldiers sleeping', 'A new garden'], why:'Luke 24:2–3.'},
+        {q:'Jesus said, “I am the resurrection, and …”', o:['the life', 'the way', 'the door', 'the light'], why:'John 11:25.'},
+        {q:'Why could Neema have hope?', o:['Because Jesus lives', 'Because the sun came up', 'Because it was a holiday', 'Because she was tired'], why:'“Because I live, ye shall live also” (John 14:19).'},
+        {q:'On which day did Jesus rise?', o:['The third day', 'The first day of the month', 'The seventh day', 'The fortieth day'], why:'1 Corinthians 15:4.'}]},
+],
+};
+
+/* ---------- v119: fun games from 15 December 2026 ----------
+   Each weekday is a different fun game with a short "Are you ready?" opening: matching, colours and signs,
+   a little story, emoji puzzles, who said it, true or false, putting things in order, a quick quiz.
+   The app picks them by itself every week, never more than 5 questions, and walks through each list so
+   nothing repeats for many weeks. In December up to Christmas, and around Easter, the season's games come first.
+   Days before the start keep the games people already played, so nobody's points change. */
+const FUN_START = '2026-12-15';
+const funDate = (w, d) => new Date(Date.UTC(2024, 0, 1) + w * 6048e5 + (d - 1) * 864e5);
+const funKey = (w, d) => funDate(w, d).toISOString().slice(0, 10);
+function funEaster(y){ const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+  h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1); }
+function funSeason(w){ const mon = funDate(w, 1), t = mon.getTime(), mo = mon.getUTCMonth(), dd = mon.getUTCDate();   // judged by the week's Monday
+  if (mo === 11 && dd >= 8 && dd <= 25) return 'x';                         // the week before Christmas and Christmas week
+  const e = funEaster(mon.getUTCFullYear()); if (t >= e - 6 * 864e5 && t <= e + 864e5) return 'e';   // Holy Week and Easter week
+  return ''; }
+const FUN_PLANS = [
+  ['match', 'story', 'colors', 'emoji', 'trivia'], ['emoji', 'said', 'story', 'tf', 'order'], ['colors', 'trivia', 'match', 'story', 'emoji'],
+  ['order', 'emoji', 'tf', 'story', 'said'], ['said', 'match', 'story', 'colors', 'trivia'], ['tf', 'order', 'emoji', 'story', 'match']];
+const FUN_SEASON_PLANS = {x:[['match', 'story', 'colors', 'emoji', 'trivia'], ['order', 'tf', 'story', 'said', 'trivia']],
+  e:[['order', 'story', 'colors', 'said', 'trivia'], ['match', 'emoji', 'story', 'tf', 'trivia']]};
+const FUN_ORDER = {};                                                        // each list, mixed once in a fixed way
+const funList = (type, season) => { const k = type + '/' + season; if (FUN_ORDER[k]) return FUN_ORDER[k];
+  const src = FUN[type].filter(x => season ? x.t === season : !x.t); return FUN_ORDER[k] = w7Shuf(src, w7Rng(type.length * 97 + (season ? season.charCodeAt(0) : 1) * 13)); };
+const funSeasonIdx = (w, s) => { let n = 0; for (let k = w - 1; k > w - 10 && funSeason(k) === s; k--) n++; return n; };   // the 1st, 2nd … week of this season
+function funPick(type, w, n, season){                                        // n things from a list, a new window every week
+  let out = []; if (season) { const L = funList(type, season), i0 = funSeasonIdx(w, season) * n; for (let i = 0; i < Math.min(n, L.length); i++) out.push(L[(i0 + i) % L.length]); }
+  const G = funList(type, ''), i0 = w * n; for (let i = 0; out.length < n && i < G.length; i++) out.push(G[(i0 + i) % G.length]);
+  return out.slice(0, n); }
+function funUses(type, w, season){ let n = 0; const P = FUN_SEASON_PLANS[season];                      // how often this game came earlier in the season
+  for (let k = w - 1, i = funSeasonIdx(w, season) - 1; i >= 0; k--, i--) if (P[i % P.length].includes(type)) n++; return n; }
+function funOne(type, w, season){ if (season) { const L = funList(type, season), i = funUses(type, w, season); if (i < L.length) return L[i]; }   // each season's set once, then the usual ones
+  const G = funList(type, ''); return G[w % G.length]; }
+function funMC(right, wrongs, r){ const o = w7Shuf([right, ...wrongs.slice(0, 3)], r); return {opts:o, a:o.indexOf(right)}; }
+function funGame(w, d){ const season = funSeason(w), plans = season ? FUN_SEASON_PLANS[season] : FUN_PLANS;
+  const type = plans[(season ? funSeasonIdx(w, season) : w) % plans.length][d - 1], r = w7Rng(w * 1009 + d * 31 + 7);
+  if (type === 'match' || type === 'colors') { const s = funOne(type, w, season);
+    return {id:'match', fun:true, name:s.title, icon:s.icon, unit:'pairs', title:type === 'colors' ? 'Today we’re matching colours and signs!' : 'Today we’re matching!',
+      intro:s.intro, hint:'Tap one on the left, then tap its match on the right.', pairs:s.pairs.slice(0, W7.MAXQ).map(p => [p[0], p[1], p[2], '', 1])}; }
+  if (type === 'order') { const s = funOne('order', w, season);
+    return {id:'order', fun:true, name:s.title, icon:'📚', unit:'events', title:'Today we’re putting a story in order!', intro:`${s.title}: tap the events in the order they happened.`, hint:`Tap the events in the order they happened (${s.ref}).`, items:s.items.slice(0, W7.MAXQ)}; }
+  if (type === 'tf') { let items = funPick('tf', w, W7.MAXQ, season);
+    if (items.every(x => x.a === items[0].a)) { const swap = funList('tf', '').find(x => x.a !== items[0].a && !items.includes(x)); if (swap) items[items.length - 1] = swap; }
+    return {id:'tf', fun:true, name:'True or False?', icon:'⚖️', unit:'statements', title:'Today: true or false?', intro:'Some of these are tricky! Is each one true or false?', hint:'Is each one true or false?', items:items.map(x => ({s:x.s, a:x.a, why:x.why}))}; }
+  const base = {id:'quiz', fun:true, unit:'questions'};
+  if (type === 'trivia') return {...base, name:'Quick Quiz', icon:'💡', title:'Today it’s quiz time!', intro:'Quick questions about Jesus and his Word. How many can you get right?', hint:'Pick the right answer.',
+    items:funPick('trivia', w, W7.MAXQ, season).map(x => ({k:'Quick quiz', q:x.q, ...funMC(x.o[0], x.o.slice(1), r), why:x.why}))};
+  if (type === 'emoji') { const all = [...new Set(FUN.emoji.map(x => x.a))];
+    return {...base, name:'Emoji Bible', icon:'😀', title:'Today we’re guessing Bible stories from emojis!', intro:'Each row of emojis tells a Bible story. Can you guess which one?', hint:'Which Bible story do the emojis tell?',
+      items:funPick('emoji', w, W7.MAXQ, season).map(x => ({k:'Emoji Bible', q:'Which Bible story is this?', big:x.e, ...funMC(x.a, w7Shuf(all.filter(a => a !== x.a), r), r), why:`It’s ${x.a}.`}))}; }
+  if (type === 'said') { const all = [...new Set(FUN.said.map(x => x.w))];
+    return {...base, name:'Who Said It?', icon:'🗣️', title:'Today: who said it?', intro:'Famous words from the Bible. Can you tell who said them?', hint:'Who said these words?',
+      items:funPick('said', w, W7.MAXQ, season).map(x => ({k:'Who said it?', q:'Who said this?', v:x.s, ref:x.r + ' · KJV', ...funMC(x.w, w7Shuf(all.filter(a => a !== x.w), r), r), why:`${x.w} said it (${x.r}).`}))}; }
+  const s = funOne('story', w, season);                                     // story time
+  return {...base, name:'Story Time: ' + s.title, icon:s.icon, title:'Story time!', intro:'Read this little story, then answer the questions.', hint:'Read the story, then answer.', story:{title:s.title, icon:s.icon, text:s.text},
+    items:s.qs.slice(0, W7.MAXQ).map(x => ({k:'From the story', q:x.q, ...funMC(x.o[0], x.o.slice(1), r), why:x.why || ''}))}; }
+w7Game = (prev => function(c, d){ if (!c?.days?.[d - 1] || funKey(c.w, d) < FUN_START) return prev(c, d); try { return funGame(c.w, d) || prev(c, d); } catch (e) { return prev(c, d); } })(w7Game);
+/* a fun question, in the shape the game screen already knows */
+w7Q = (prev => function(c, x){ if (Array.isArray(x)) return prev(c, x);
+  return {t:{ref:x.ref || ''}, pr:{q:x.q, v:x.v ? esc(x.v) : '', ref:x.ref || '', k:x.k || '', big:x.big || ''}, opts:x.opts, a:x.a, why:() => esc(x.why || '')}; })(w7Q);
+function funIntro(G, n){ return `<div class="w8intro"><div class="big">${esc(G.icon)}</div><h4>${esc(G.title)}</h4><p>${esc(G.intro)}</p>
+  ${G.story ? `<div class="w8story"><b>${esc(G.story.icon)} ${esc(G.story.title)}</b><p>${esc(G.story.text)}</p></div>` : ''}
+  <p class="w8ready">Are you ready? ${n} ${G.unit}, and your first try on each one is what counts.</p></div><button class="w7-btn gold" data-act="w7Start">I’m ready! ▶</button>`; }
 
 /* ---------- boot ---------- */
 

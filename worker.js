@@ -105,6 +105,9 @@ async function schema(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_awards (week INTEGER, user_id TEXT, rank INTEGER, sparks INTEGER, PRIMARY KEY (week, user_id))`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS wc_spend (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, item TEXT, sparks INTEGER, at INTEGER)`)
   ]);
+  try { await env.DB.prepare(`ALTER TABLE push_wc ADD COLUMN weekend INTEGER DEFAULT 1`).run(); } catch (e) {}
+  if (!(await env.DB.prepare(`SELECT 1 FROM kv WHERE k = 'wcpts2'`).first().catch(() => null))) {   // the challenge's new points: recount this week's games once
+    try { await env.DB.batch([env.DB.prepare(`UPDATE wc_scores SET score = 10 + 2 * correct WHERE week = ? AND day BETWEEN 1 AND 5`).bind(wcWeek(Date.now())), env.DB.prepare(`INSERT OR IGNORE INTO kv (k, v) VALUES ('wcpts2', '1')`)]); } catch (e) {} }
   for (const c of ['pw TEXT', 'verified INTEGER', 'handle_set INTEGER', 'handle_changed INTEGER', 'deleted_at INTEGER']) { try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${c}`).run(); } catch (e) {} }   // email + password accounts
   await env.DB.prepare(`UPDATE users SET verified = 1 WHERE verified IS NULL AND pw IS NULL`).run();   // accounts made with Google or an email code
   ready = true;
@@ -844,9 +847,9 @@ async function pushDue(env) {
   try { await wcAwardWeek(env, wcWeek(t) - 1); } catch (e) {}
   /* weekly challenge: Monday to Friday, for people who have started this week's challenge and have not played today */
   { const wk = wcWeek(t);
-    for (const j of (await env.DB.prepare(`SELECT p.endpoint, p.user_id, p.at, p.tz, p.sent_day FROM push_wc p WHERE EXISTS (SELECT 1 FROM wc_scores s WHERE s.week = ? AND s.user_id = p.user_id)`).bind(wk).all()).results) {
+    for (const j of (await env.DB.prepare(`SELECT p.endpoint, p.user_id, p.at, p.tz, p.sent_day, p.weekend FROM push_wc p WHERE EXISTS (SELECT 1 FROM wc_scores s WHERE s.week = ? AND s.user_id = p.user_id)`).bind(wk).all()).results) {
       const l = localNow(j.tz || 'UTC'), wd = new Date(l.day + 'T12:00:00Z').getUTCDay() || 7, [h, m] = String(j.at || '08:00').split(':').map(Number), at = (h || 0) * 60 + (m || 0);
-      if (wd > 5 || l.day === j.sent_day || l.min < at || l.min > at + 180) continue;
+      if ((wd > 5 && !j.weekend) || l.day === j.sent_day || l.min < at || l.min > at + 180) continue;   // Saturday and Sunday only if they asked
       if (await env.DB.prepare(`SELECT 1 FROM wc_scores WHERE week = ? AND user_id = ? AND day = ?`).bind(wk, j.user_id, wd).first()) continue;
       await env.DB.prepare(`UPDATE push_wc SET sent_day = ? WHERE endpoint = ?`).bind(l.day, j.endpoint).run();
       try { await pushSend(env, j.endpoint); } catch (e) {}
@@ -866,26 +869,33 @@ async function pushDue(env) {
   }
 }
 
-/* ---------- the weekly challenge: Monday to Friday, a new one every week, made by the app from its own Bible questions ----------
-   Weeks are counted from Monday 1 January 2024 (UTC). Each day: 10 points for each right answer, 5 more if all are right.
-   The first answers for a day are the ones that count. The top 10 is by points; on equal points, whoever finished first is ahead. */
-const WC_EPOCH = Date.UTC(2024, 0, 1), WC_DAYMAX = 55;
+/* ---------- the weekly challenge: a new one every week, made by the app from its own Bible material ----------
+   Weeks are counted from Monday 1 January 2024 (UTC). Each kind of points is a row, counted once:
+   1–5 the day's game (10, plus 2 for each right answer, never more than 5 questions) · 11–15 what you learned that day (5)
+   6 Saturday, looking back (10) · 7 Sunday, looking forward (5) · 8 the prayer for the coming week (10) · 9 all 5 days played (20, added here).
+   On equal points, whoever got there first is ahead. */
+const WC_EPOCH = Date.UTC(2024, 0, 1), WC_DAYMAX = 20;
+const WC_PTS = {day:10, correct:2, note:5, sat:10, sun:5, prayer:10, perfect:20};
+const wcPoints = (code, total, correct) => {
+  if (code >= 1 && code <= 5) return total >= 1 && total <= 5 && correct >= 0 && correct <= total ? WC_PTS.day + WC_PTS.correct * correct : null;
+  if (code >= 11 && code <= 15) return WC_PTS.note;
+  return code === 6 ? WC_PTS.sat : code === 7 ? WC_PTS.sun : code === 8 ? WC_PTS.prayer : null; };
 const wcWeek = t => Math.floor((t - WC_EPOCH) / (7 * 864e5));
-async function wcBoard(env, week, me, upto = 5, all = false) {   // all: owners and admins see everyone, others the top 10             // upto: the board as it stood after that day (1 = Monday … 5 = Friday)
-  upto = Math.min(5, Math.max(1, +upto || 5));
-  const rows = (await env.DB.prepare(`SELECT s.user_id AS id, SUM(s.score) AS total, MAX(s.at) AS last, GROUP_CONCAT(s.day || ':' || s.score) AS days, u.name, u.handle
-      FROM wc_scores s JOIN users u ON u.id = s.user_id WHERE s.week = ? AND s.day <= ? AND u.deleted_at IS NULL AND COALESCE(u.banned, 0) = 0
-      GROUP BY s.user_id ORDER BY total DESC, last ASC LIMIT ?`).bind(week, upto, all ? 2000 : 10).all()).results;
+async function wcBoard(env, week, me, upto = 5, all = false) {   // all: owners and admins see everyone, others the top 10
+  const rows = (await env.DB.prepare(`SELECT s.user_id AS id, SUM(s.score) AS total, MAX(s.at) AS last, u.name, u.handle
+      FROM wc_scores s JOIN users u ON u.id = s.user_id WHERE s.week = ? AND u.deleted_at IS NULL AND COALESCE(u.banned, 0) = 0
+      GROUP BY s.user_id ORDER BY total DESC, last ASC LIMIT ?`).bind(week, all ? 2000 : 10).all()).results;
   const top = [];
   for (const [i, r] of rows.entries()) { const pr = i < 30 ? await getItem(env, 'profile', r.id).catch(() => null) : null, d = pr?.d || {};
-    top.push({id:r.id, name:r.name || r.handle || 'Nuru friend', handle:r.handle || '', photo:typeof d.photo === 'string' && !d.photo.startsWith('data:') ? d.photo : '', color:d.color || '', avatar:d.avatar || '',
-      total:r.total, days:Object.fromEntries(String(r.days || '').split(',').filter(Boolean).map(x => x.split(':').map(Number)))}); }
-  let mine = null;
-  if (me) { const m = await env.DB.prepare(`SELECT SUM(score) AS total, MAX(at) AS last, GROUP_CONCAT(day || ':' || score) AS days FROM wc_scores WHERE week = ? AND user_id = ? AND day <= ?`).bind(week, me, upto).first();
-    if (m && m.total != null) { const ahead = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (SELECT user_id, SUM(score) AS t, MAX(at) AS l FROM wc_scores WHERE week = ?1 AND day <= ?4 GROUP BY user_id) WHERE t > ?2 OR (t = ?2 AND l < ?3)`).bind(week, m.total, m.last, upto).first();
-      mine = {rank:(ahead?.n || 0) + 1, total:m.total, days:Object.fromEntries(String(m.days || '').split(',').filter(Boolean).map(x => x.split(':').map(Number)))}; } }
-  const players = (await env.DB.prepare(`SELECT COUNT(DISTINCT user_id) AS n FROM wc_scores WHERE week = ? AND day <= ?`).bind(week, upto).first())?.n || 0;
-  return {week, upto, top, mine, players, all:!!all, max:5 * WC_DAYMAX};
+    top.push({id:r.id, name:r.name || r.handle || 'Nuru friend', handle:r.handle || '', photo:typeof d.photo === 'string' && !d.photo.startsWith('data:') ? d.photo : '', color:d.color || '', avatar:d.avatar || '', total:r.total}); }
+  let mine = null, ahead = null;
+  if (me) { const m = await env.DB.prepare(`SELECT SUM(score) AS total, MAX(at) AS last FROM wc_scores WHERE week = ? AND user_id = ?`).bind(week, me).first();
+    if (m && m.total != null) { const a = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (SELECT user_id, SUM(score) AS t, MAX(at) AS l FROM wc_scores WHERE week = ?1 GROUP BY user_id) WHERE t > ?2 OR (t = ?2 AND l < ?3)`).bind(week, m.total, m.last).first();
+      mine = {rank:(a?.n || 0) + 1, total:m.total};
+      if (mine.rank > 1) { const x = await env.DB.prepare(`SELECT s.user_id AS id, SUM(s.score) AS t, MAX(s.at) AS l, u.name, u.handle FROM wc_scores s JOIN users u ON u.id = s.user_id WHERE s.week = ?1 GROUP BY s.user_id HAVING t > ?2 OR (t = ?2 AND l < ?3) ORDER BY t ASC, l DESC LIMIT 1`).bind(week, m.total, m.last).first();
+        if (x) ahead = {name:x.name || x.handle || 'Nuru friend', total:x.t}; } } }
+  const players = (await env.DB.prepare(`SELECT COUNT(DISTINCT user_id) AS n FROM wc_scores WHERE week = ?`).bind(week).first())?.n || 0;
+  return {week, top, mine, ahead, players, all:!!all};
 }
 
 /* ---------- Sparks: the weekly challenge rewards ----------
@@ -922,7 +932,7 @@ const wcPlanOk = d => { if (!d || typeof d !== 'object') return null; const out 
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'109', build:137, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'109', build:140, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
@@ -1214,25 +1224,29 @@ async function route(req, env, url, ctx) {
     await env.DB.prepare(`INSERT INTO wc_spend (user_id, item, sparks, at) VALUES (?, ?, ?, ?)`).bind(u.id, 'theme:' + item, cost, now()).run();
     return json({ok:true, balance:bal - cost, cost});
   }
-  if (m === 'POST' && p === '/wc/score') {                               // a day of the weekly challenge, once
+  if (m === 'POST' && p === '/wc/score') {                               // weekly challenge points, each kind once
     await limit(env, 'wc:' + u.id, 60, 36e5);
-    const b = await body(req, 2000), week = +b.week, day = +b.day, total = +b.total, correct = +b.correct, cur = wcWeek(now());
-    const utcDay = new Date(now()).getUTCDay() || 7;                      // 1 = Monday … 7 = Sunday
-    const early = week === cur + 1 && utcDay === 7 && new Date(now()).getUTCHours() >= 9;     // east of UTC, Monday starts while it is still Sunday in UTC
-    if (week !== cur && !early && !(week === cur - 1 && utcDay === 1 && new Date(now()).getUTCHours() < 14)) fail(400, 'week_over');
-    if (!(day >= 1 && day <= 5) || (week === cur && day > utcDay + 1) || (early && day > 1)) fail(400, 'not_yet');
-    if (!(total >= 1 && total <= 5) || !(correct >= 0 && correct <= total)) fail(400, 'bad_score');
-    const score = correct * 10 + (correct === total ? 5 : 0);
-    const r = await env.DB.prepare(`INSERT OR IGNORE INTO wc_scores (week, user_id, day, score, correct, total, at) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(week, u.id, day, score, correct, total, now()).run();
-    return json({ok:true, counted:!!r.meta?.changes, score, board:await wcBoard(env, week, u.id)});
+    const b = await body(req, 2000), week = +b.week, day = +b.day, total = +b.total || 1, correct = +b.correct || 0, cur = wcWeek(now());
+    const utcDay = new Date(now()).getUTCDay() || 7, utcH = new Date(now()).getUTCHours();   // 1 = Monday … 7 = Sunday
+    const early = week === cur + 1 && utcDay === 7 && utcH >= 9;                  // east of UTC, Monday starts while it is still Sunday in UTC
+    const late = week === cur - 1 && utcDay === 1 && utcH < 14;                   // west of UTC, Sunday goes on into Monday UTC
+    if (week !== cur && !early && !late) fail(400, 'week_over');
+    const pts = wcPoints(day, total, correct); if (pts == null) fail(400, 'bad_score');
+    const g = day > 10 ? day - 10 : day;                                          // the weekday a note belongs to
+    if (day <= 5 || day > 10) { if (late || (early ? g > 1 : g > utcDay + 1 || (utcDay === 7 && utcH >= 12))) fail(400, 'not_yet'); }   // a day's game closes when the weekend comes
+    else if (early || (week === cur && utcDay < 5)) fail(400, 'not_yet');          // Saturday and Sunday open after Friday
+    const r = await env.DB.prepare(`INSERT OR IGNORE INTO wc_scores (week, user_id, day, score, correct, total, at) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(week, u.id, day, pts, day <= 5 ? correct : 0, day <= 5 ? total : 1, now()).run();
+    if (day <= 5 && r.meta?.changes) { const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM wc_scores WHERE week = ? AND user_id = ? AND day BETWEEN 1 AND 5`).bind(week, u.id).first();
+      if ((n?.n || 0) >= 5) await env.DB.prepare(`INSERT OR IGNORE INTO wc_scores (week, user_id, day, score, correct, total, at) VALUES (?, ?, 9, ?, 0, 1, ?)`).bind(week, u.id, WC_PTS.perfect, now()).run(); }
+    return json({ok:true, counted:!!r.meta?.changes, score:pts});
   }
   if (m === 'POST' && p === '/push/wc') {                                // the weekly challenge reminder (Monday to Friday, on days not yet played)
     const b = await body(req, 3000), ep = String(b.endpoint || '');
     if (!(/^https:\/\/[^\s]+$/.test(ep) || (env.PUSH_TEST_HTTP === '1' && /^http:\/\/127\.0\.0\.1:\d+\//.test(ep))) || ep.length > 1000) fail(400, 'bad_subscription');
     if (!b.on) { await env.DB.prepare(`DELETE FROM push_wc WHERE endpoint = ?`).bind(ep).run(); return json({ok:true, on:false}); }
     const at = /^\d{2}:\d{2}$/.test(b.at || '') ? b.at : '08:00', tz = String(b.tz || 'UTC').slice(0, 64);
-    await env.DB.prepare(`INSERT INTO push_wc (endpoint, user_id, at, tz, sent_day) VALUES (?, ?, ?, ?, NULL) ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, at = excluded.at, tz = excluded.tz`).bind(ep, u.id, at, tz).run();
-    return json({ok:true, on:true, at, tz});
+    await env.DB.prepare(`INSERT INTO push_wc (endpoint, user_id, at, tz, sent_day, weekend) VALUES (?, ?, ?, ?, NULL, ?) ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, at = excluded.at, tz = excluded.tz, weekend = excluded.weekend`).bind(ep, u.id, at, tz, b.weekend === false ? 0 : 1).run();
+    return json({ok:true, on:true, at, tz, weekend:b.weekend !== false});
   }
   if (m === 'POST' && p === '/push/off') { const b = await body(req, 3000); await env.DB.prepare(`DELETE FROM push_subs WHERE endpoint = ? AND user_id = ?`).bind(String(b.endpoint || ''), u.id).run(); return json({ok:true}); }
   if (m === 'POST' && p === '/push/test') {
