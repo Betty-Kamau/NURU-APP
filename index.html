@@ -15793,7 +15793,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 150;
+const NURU_BUILD = 151;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -17334,7 +17334,7 @@ const itemsSum106 = items => (items || []).reduce((a, i) => a + (+i.usd || 0), 0
 function siRows106(items){ return (items.length ? items : [{name:'', usd:''}]).map((it, i) => `<div class="si106-row"><input class="field si106-n" data-i="${i}" maxlength="60" placeholder="Item, e.g. Speakers" value="${esc(it.name || '')}" aria-label="Item ${i + 1}">
   <label class="si106-p"><span>$</span><input class="field" data-i="${i}" type="number" min="1" step="1" inputmode="numeric" placeholder="Price" value="${it.usd === '' || it.usd == null ? '' : esc(String(it.usd))}" aria-label="Price of item ${i + 1} in US dollars"></label>
   <button class="si106-x" data-act="si106Del" data-i="${i}" aria-label="Remove item ${i + 1}">${ic('x')}</button></div>`).join(''); }
-function siUse106(items){ return items.filter(i => i.name && +i.usd > 0).map(i => `${i.name}: ${usd106(+i.usd)}`).join('\n'); }
+function siUse106(items){ const L = items.filter(i => i.name && +i.usd > 0); return L.length ? L.map(i => `${i.name}: ${usd106(+i.usd)}`).join('\n') + `\nTotal: ${usd106(L.reduce((a, i) => a + +i.usd, 0))}` : ''; }   // the list, with its total, is the explanation
 R.eventform = (prev => () => { let h = prev(); const f = P.ef; if (!f || !h.includes('id="efUse"')) return h;
   const s = f.support; s.items ||= [];
   return h.replace(/<div class="field-label">How will the money be used\?<\/div><textarea id="efUse"[^>]*>[\s\S]*?<\/textarea>/,
@@ -19359,6 +19359,14 @@ toast = (prev => function(msg){ if (typeof msg === 'string') {
     if (/^On iPhone, (first )?add Nuru to your Home Screen/.test(msg)) return w13Guide('ios');
     if (/^Your phone didn’t answer/.test(msg) && 'Notification' in window && Notification.permission !== 'granted') return w13Guide('denied'); }
   return prev.apply(this, arguments); })(toast);
+
+
+/* ---------- v128: no "What is the support for?" question; the list of items says it ----------
+   The line supporters see under "Support this event" is written from the items, e.g. "Speaker, Sound system". */
+const sup128 = f => { const names = (f.support.items || []).filter(i => i.name).map(i => i.name); let t = names.slice(0, 4).join(', ') + (names.length > 4 ? ' and more' : '');
+  if (!t) t = f.support.purpose || ''; if (t.length < 10) t = (t ? t + ' · ' : '') + (f.title || 'this event'); return t.slice(0, 100); };
+R.eventform = (prev => () => prev().replace(/<div class="field-label">What is the support for\?<\/div><input id="efPurpose"[^>]*>/, ''))(R.eventform);
+efSync = (prev => function(){ const r = prev.apply(this, arguments); const f = P.ef; if (f?.support) f.support.purpose = sup128(f); return r; })(efSync);
 
 /* ---------- boot ---------- */
 
