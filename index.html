@@ -3873,6 +3873,29 @@ html,body{min-height:100%;overscroll-behavior-y:none}
 .mk15-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:900}
 .mk15-em{position:absolute;right:12px;bottom:6px;font-size:46px;opacity:.85;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 .mk15-see{display:inline-block;background:#fff;color:var(--violet-deep);font-weight:900;font-size:12px;padding:7px 13px;border-radius:999px}
+/* v134: view my profile, guarded profiles */
+.dp134{margin-top:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.vp134{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 6px;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.vp134>svg:first-child{width:22px;height:22px;color:var(--violet)}.vp134 span{flex:1;font-weight:800}.vp134 small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;margin-top:2px}.vp134>svg:last-child{width:16px;height:16px;color:var(--muted)}
+.ns134{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ns134 img,.ns134 video{-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:auto}
+.wm134{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5;display:flex;flex-wrap:wrap;align-content:flex-start;gap:70px 40px;padding:60px 10px;transform:rotate(-24deg) scale(1.4);transform-origin:center}
+.wm134 span{font-size:12px;font-weight:700;white-space:nowrap;color:var(--ink);opacity:.06;letter-spacing:.02em}
+#shield134{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#1B0F4D,#352764);color:#fff;text-align:center;padding:30px}
+#shield134.on{display:flex}#shield134 svg{width:34px;height:34px;display:block;margin:0 auto 10px}#shield134 b{display:block;font-size:18px}#shield134 small{display:block;opacity:.8;margin-top:6px;font-size:13px;max-width:260px}
+@media print{body:has(.ns134.active) .app-shell,body:has(.screen.active.ns134) .app-shell{display:none!important}body:has(.screen.active.ns134)::after{content:"Printing other people’s profiles isn’t allowed on Nuru.";display:block;padding:40px;font:16px sans-serif}}
+/* v135: cover photo */
+.prof-banner.cv135{background-size:cover;background-position:center;height:auto;aspect-ratio:3/1;min-height:110px;max-height:240px}
+.prof-banner.cv135>svg{display:none}
+.cvbtn135{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:6px;background:rgba(20,12,50,.55);color:#fff;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:800;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:2}
+.cvbtn135 svg{position:static!important;width:15px!important;height:15px!important;opacity:1!important}
+.cvset135{height:96px;border-radius:14px;border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);text-align:center;padding:8px;background:var(--card-2)}
+.cvset135 svg{width:24px;height:24px}.cvset135 small{font-size:11.5px}
+.cvset135.has{border:0;background-size:cover;background-position:center;aspect-ratio:3/1;height:auto}
+/* v137: roomier reading card header: the topic takes the space, KJV sits at the far right */
+.w7-vhead b{flex:1;min-width:0;line-height:1.3}
+.w7-vhead .w7-tr{margin-left:auto;flex:none;align-self:flex-start;margin-top:2px}
+.w7-reflink{border:0;background:none;padding:0;font:inherit;color:var(--violet);font-weight:800;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -14152,7 +14175,7 @@ async function shSync80(){
     let since = st.seq || 0, changed = false;
     for (let page = 0; page < 30; page++) {
       const first = page === 0, req = first ? {puts:out.puts, dels:out.dels, ops:out.ops, since,
-        profile:{bio:meP.bio || '', location:meP.location || '', color:meP.color || '', photo:meP.photo || '', joined:meP.joined || ''}} : {since};
+        profile:{bio:meP.bio || '', location:meP.location || '', color:meP.color || '', photo:meP.photo || '', cover:typeof meP.cover === 'string' && !meP.cover.startsWith('data:') ? meP.cover : (meP.cover ? undefined : ''), joined:meP.joined || ''}} : {since};
       const r = await cfFetch('/sync', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(req)});
       if (r.status === 401) return cfExpired();
       if (!r.ok) return;
@@ -15939,7 +15962,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 156;
+const NURU_BUILD = 160;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -18773,8 +18796,8 @@ A.w7Day = el => { const d = num(el, 'd'); if (w7Locked(d)) return toast(d > 5 ? 
 function w7Day(d){ const c = wcCur(), t = c.days[d - 1], st = wcState(), {wd} = wcToday(); if (!t) return '<p class="w7-tip">This day isn’t ready yet.</p>';
   const read = !!st.read[d], g = st.games[d], isToday = d === wd, missed = wd > 5 && !g, note = w7NoteOf(d), G = st.play[d]?.g || w7Game(c, d), n = w7Len(G);
   let h = `<div class="w7-sec"><span>① Read${isToday ? '' : ' · ' + W7_DAYN[d - 1]}</span><span>${read ? '✓ read' : ''}</span></div>
-    <div class="w7-vwrap ${read ? 'read' : ''}"><div class="w7-vcard ${read ? 'read' : ''}"><div class="w7-vhead"><span class="w7-check">${read ? '✓' : esc(t.icon || c.theme?.icon || '📖')}</span><b>${esc(t.topic)}</b><small class="w7-tr">KJV</small>${t.ref ? `<button class="w7-open" data-act="wcRead">Read ${esc(t.ref)} ›</button>` : ''}</div>
-    <div class="w7-ref">Day ${d} · ${W7_DAYN[d - 1]}${t.ref ? ' · ' + esc(t.ref) : ''}</div><p class="w7-sum">${esc(t.sum)}</p>
+    <div class="w7-vwrap ${read ? 'read' : ''}"><div class="w7-vcard ${read ? 'read' : ''}"><div class="w7-vhead"><span class="w7-check">${read ? '✓' : esc(t.icon || c.theme?.icon || '📖')}</span><b>${esc(t.topic)}</b><small class="w7-tr">KJV</small></div>
+    <div class="w7-ref">Day ${d} · ${W7_DAYN[d - 1]}${t.ref ? ` · <button class="w7-reflink" data-act="wcRead" aria-label="Open ${esc(t.ref)} in the Bible">${esc(t.ref)}</button>` : ''}</div><p class="w7-sum">${esc(t.sum)}</p>
     ${read || missed ? '' : `<button class="w7-readbtn" data-act="w7Read">✓ I’ve read the passage</button>`}</div>`;
   if (read) {
     if (note && !w7Edit[d]) h += `<div class="w7-learned"><span>💡</span><p>${esc(note.body)}</p>${wd > 5 ? '' : `<button data-act="w7Edit">Edit</button>`}${st.note[d] ? `<em>+${W7.note}</em>` : ''}</div>`;
@@ -19929,6 +19952,152 @@ A.mk15NearTog = () => { S.mkNear = S.mkNear === false; save(); repaint(); mk15Lo
 R.settings = (prev => () => prev().replace('<div class="section-title">Data</div>', () => `<div class="settings-group"><button class="settings-item" data-act="mk15NearTog" role="switch" aria-checked="${S.mkNear !== false}"><span>📣 Events near me<small class="si-sub">At most one a day, about events near you</small></span><span class="switch ${S.mkNear !== false ? 'on' : ''}"></span></button></div><div class="section-title">Data</div>`))(R.settings);
 setTimeout(() => { try { promoApply101(); } catch (e) {} }, 4000);
 
+/* ---------- v134: see your own profile easily; other people's profiles are guarded against screenshots ----------
+   Tapping your picture or name at the top of the menu opens your profile ("View my profile ›"), and Profile settings has a
+   "View my profile" button. On someone else's profile the app does what a web app can to stop copies: no saving or dragging
+   pictures, no text copying or printing, the page is covered the moment the app is switched away from (so the app-switcher
+   preview shows nothing) and when a desktop screenshot key is pressed. A faint "Viewed by @you" mark runs across the profile,
+   so any photo of the screen shows who took it. Your own profile stays free to screenshot. */
+openDrawer = (prev => function(){ const r = prev.apply(this, arguments);
+  try { const top = $('#drawer .drawer-top'), h = S.user.handle; if (top && !top.querySelector('.dp134')) {
+    top.querySelectorAll('.avatar, .drawer-name, .drawer-handle').forEach(x => { x.dataset.dgo = 'uprofile'; x.dataset.h = h; x.setAttribute('role', 'button'); x.style.cursor = 'pointer'; });
+    top.querySelector('.drawer-handle')?.insertAdjacentHTML('afterend', `<button class="dp134" data-dgo="uprofile" data-h="${esc(h)}">View my profile ›</button>`); } } catch (e) {}
+  return r; })(openDrawer);
+R.editprofile = (prev => function(){ const h = prev.apply(this, arguments);
+  return h.replace(/(<div class="form-body[^"]*"[^>]*>)/, m => m + `<button class="vp134" data-act="openProfile" data-h="${esc(S.user.handle)}">${ic('user')}<span>View my profile<small>See your profile the way others see it</small></span>${ic('right')}</button>`); })(R.editprofile);
+
+/* guard someone else's profile */
+const shot134 = () => cur() === 'uprofile' && P.h && P.h !== S.user.handle;
+function shield134(on, why){
+  let s = document.getElementById('shield134');
+  if (!on) { s?.classList.remove('on'); return; }
+  if (!s) { document.body.insertAdjacentHTML('beforeend', `<div id="shield134" aria-hidden="true"><div>${ic('lock')}<b>Profile hidden</b><small>Screenshots of other people’s profiles aren’t allowed on Nuru.</small></div></div>`); s = document.getElementById('shield134'); }
+  s.classList.add('on'); if (why) { clearTimeout(shield134.t); shield134.t = setTimeout(() => shield134(false), 2500); }
+}
+AFTER.uprofile = (prev => function(el){ const r = prev?.apply(this, arguments);
+  const guard = P.h && P.h !== S.user.handle; el.classList.toggle('ns134', guard); el.querySelector('.wm134')?.remove();
+  if (guard) { const t = esc('Viewed by @' + (S.user.handle || 'guest') + ' · ' + new Date().toLocaleDateString('en-GB', {day:'numeric', month:'short'}));
+    el.insertAdjacentHTML('beforeend', `<div class="wm134" aria-hidden="true">${Array.from({length:14}, () => `<span>${t}</span>`).join('')}</div>`); }
+  return r; })(AFTER.uprofile);
+document.addEventListener('contextmenu', e => { if (shot134() && e.target.closest?.('.ns134')) e.preventDefault(); }, true);
+document.addEventListener('dragstart', e => { if (shot134() && e.target.closest?.('.ns134')) e.preventDefault(); }, true);
+document.addEventListener('copy', e => { if (shot134() && !e.target.closest?.('input,textarea')) { e.preventDefault(); toast('Copying from other people’s profiles isn’t allowed'); } }, true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && shot134()) shield134(true); else if (document.visibilityState === 'visible') setTimeout(() => shield134(false), 250); });
+addEventListener('blur', () => { if (shot134()) shield134(true); }); addEventListener('focus', () => setTimeout(() => shield134(false), 250));
+addEventListener('pagehide', () => { if (shot134()) shield134(true); });
+document.addEventListener('keydown', e => { if (!shot134()) return;
+  const k = (e.key || '').toLowerCase(), mac = e.metaKey && e.shiftKey && ['3', '4', '5', '6', 's'].includes(k), win = e.metaKey && e.shiftKey && k === 's', prt = (e.ctrlKey || e.metaKey) && k === 'p';
+  if (k === 'printscreen' || mac || win || prt) { if (prt) e.preventDefault(); shield134(true, 1); toast('Screenshots of other people’s profiles aren’t allowed'); try { navigator.clipboard?.writeText(' ')?.catch(() => {}); } catch (err) {} } }, true);
+document.addEventListener('keyup', e => { if (shot134() && (e.key || '').toLowerCase() === 'printscreen') { shield134(true, 1); try { navigator.clipboard?.writeText(' ')?.catch(() => {}); } catch (err) {} } }, true);
+addEventListener('beforeprint', () => { if (shot134()) shield134(true); }); addEventListener('afterprint', () => shield134(false));
+
+/* ---------- v135: a cover photo behind the profile ----------
+   Everyone (sellers especially) can put their own picture in the banner behind their profile picture: from the camera button
+   on their profile or from Profile settings. It is cropped to a wide 3:1 picture, saved with the profile and shown to everyone. */
+const cv135 = h => h === S.user.handle ? (S.user.cover || '') : (userOf(h)?.cover || '');
+R.uprofile = (prev => function(){ const html = prev.apply(this, arguments), h = P.h || S.user.handle, mine = h === S.user.handle, c = cv135(h);
+  return html.replace('<div class="prof-banner">', `<div class="prof-banner ${c ? 'cv135' : ''}"${c ? ` style="background-image:url('${esc(c)}')"` : ''}>` +
+    (mine ? `<label class="cvbtn135" aria-label="${c ? 'Change cover photo' : 'Add a cover photo'}">${ic('image')}<span>${c ? 'Change cover' : 'Add cover photo'}</span><input type="file" id="cvPhoto" accept="image/*" hidden></label>` : '')); })(R.uprofile);
+R.editprofile = (prev => function(){ const h = prev.apply(this, arguments), c = S.user.cover;
+  const box = `<div class="field-label">Cover photo <small class="un88-small">the wide picture behind your profile</small></div>
+    <div class="cvset135 ${c ? 'has' : ''}" id="cvPrev"${c ? ` style="background-image:url('${esc(c)}')"` : ''}>${c ? '' : `${ic('image')}<small>Show your shop, your church or something you love</small>`}</div>
+    <div style="display:flex;gap:8px;margin:8px 0 4px"><label class="outline-btn" style="cursor:pointer">${c ? 'Change cover' : 'Add cover photo'}<input id="epCover" type="file" accept="image/*" hidden></label>${c ? '<button class="outline-btn" data-act="rmCover135">Remove</button>' : ''}</div>`;
+  return h.replace(/(<div class="field-label">Bio)/, box + '$1'); })(R.editprofile);
+document.addEventListener('change', e => {
+  if (e.target.id !== 'cvPhoto' && e.target.id !== 'epCover') return;
+  const f = e.target.files && e.target.files[0]; if (!f) return; e.target.value = '';
+  if (!/^image\//.test(f.type || 'image/')) return toast('Please choose a photo');
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => { const W = 1200, H = 400, k = Math.max(W / img.width, H / img.height), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.fillStyle = '#352764'; g.fillRect(0, 0, W, H); g.drawImage(img, (W - img.width * k) / 2, (H - img.height * k) / 2, img.width * k, img.height * k);
+    URL.revokeObjectURL(url); S.user.cover = c.toDataURL('image/jpeg', .8); save(); repaint(); toast('Cover photo updated'); try { shSync80(); } catch (err) {} };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('That photo could not be read'); };
+  img.src = url;
+});
+A.rmCover135 = () => { S.user.cover = ''; save(); repaint(); toast('Cover photo removed'); try { shSync80(); } catch (e) {} };
+
+/* ---------- v136: "Turn on reminders" always does something ----------
+   Phones sometimes don't show the "Allow notifications?" question: Chrome hides it after a few "not now"s (or shows only a small
+   bell at the top), and a blocked phone answers "no" at once. Before, the button then did nothing. Now Nuru notices and shows the
+   exact taps for this phone, and finishes by itself once notifications are allowed. It also no longer waits forever when the
+   app's helper isn't ready, explains a phone that can't receive notifications, asks new members in their first visit
+   (not only the next time they open the app), and keeps trying the morning verse / challenge / ticket reminders until they work. */
+if ('Notification' in window && typeof Notification.requestPermission === 'function') {
+  const rp0 = Notification.requestPermission.bind(Notification);
+  Notification.requestPermission = function(){ const t0 = Date.now();
+    return new Promise(res => { let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+      let p; try { p = rp0(); } catch (e) { p = null; }
+      Promise.resolve(p && p.then ? p : Notification.permission).then(v => {
+        if (v === 'denied') setTimeout(() => w13Guide('denied'), 200);
+        else if (v === 'default' && Date.now() - t0 < 1500) setTimeout(() => w13Guide('quiet'), 200);   // the question was hidden by the phone
+        fin(v); }, () => fin(Notification.permission));
+      setTimeout(() => { if (!done && Notification.permission === 'default') w13Guide('quiet'); }, 7000); });   // still waiting: point to the small bell
+  };
+}
+w13Steps = (prev => function(kind){ if (kind !== 'quiet') return prev.apply(this, arguments); const p = w13Plat();
+  if (p.android && p.inst) return {title:'Allow notifications for Nuru', steps:['Press and hold the <b>Nuru</b> icon on your home screen', 'Tap <b>App info</b> ⓘ, then <b>Notifications</b>', 'Turn notifications <b>on</b>, then come back here'], note:'Your phone didn’t show the “Allow” question, so it has to be done in settings once.'};
+  if (p.android) return {title:'Tap “Allow” at the top', steps:['Look at the top of the screen, next to the web address, for a small <b>🔔</b> or <b>🔒</b>', 'Tap it, then tap <b>Allow</b> (or <b>Permissions → Notifications → Allow</b>)', 'Come back here and Nuru finishes by itself'], note:'Chrome hides the question after it has been closed a few times.'};
+  if (p.ios) return prev.call(this, 'denied');
+  return {title:'Allow notifications for Nuru', steps:['Click the small <b>🔔</b> or <b>🔒</b> in the address bar', 'Choose <b>Allow</b> for notifications', 'Come back here and Nuru finishes by itself'], note:''}; })(w13Steps);
+
+/* the app's helper: don't wait forever, and start it if it never started */
+if ('serviceWorker' in navigator) try {
+  const c = navigator.serviceWorker, rd = Object.getOwnPropertyDescriptor(ServiceWorkerContainer.prototype, 'ready').get;
+  const wait = (pr, ms, err) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error(err)), ms))]);
+  Object.defineProperty(c, 'ready', {configurable:true, get(){ const r = rd.call(c);
+    return wait(r, 5000, 'slow').catch(async () => { try { if (!(await c.getRegistration()) && CONFIG.SW_URL) await c.register(CONFIG.SW_URL, {updateViaCache:'none'}); } catch (e) {} return wait(rd.call(c), 10000, 'nosw'); }); }});
+} catch (e) {}
+let pushErr136 = '';
+if ('PushManager' in window) { const sub0 = PushManager.prototype.subscribe;
+  PushManager.prototype.subscribe = function(){ return sub0.apply(this, arguments).catch(e => { pushErr136 = (e && (e.name + ' ' + e.message)) || 'push'; throw e; }); }; }
+toast = (prev => function(msg, ...rest){
+  if (typeof msg === 'string' && /^Could not turn on (the )?reminders?/.test(msg)) {
+    const why = pushErr136; pushErr136 = '';
+    if (!navigator.onLine) msg = 'You’re offline. Connect to the internet, then turn reminders on again';
+    else if (/nosw/.test(why) || !navigator.serviceWorker?.controller) msg = 'Nuru is still getting ready on this phone. Close the app, open it again, then turn reminders on';
+    else if (why) msg = 'This phone’s notification service didn’t answer. Check your internet and try again (some Huawei phones can’t get notifications from web apps)';
+  }
+  return prev.call(this, msg, ...rest); })(toast);
+
+/* the friendly card: enable everything, say exactly what happened */
+async function n14Enable(){
+  const ok = {votd:false, wc:false, ev:false}; S.n14.fail = 0;
+  try { if (S.votd103.remind) ok.votd = true; else { await pushOn103(); S.votd103.remind = true; ok.votd = true; } } catch (e) {}
+  try { ok.wc = S.wcRem.on || !!(await wcRemOn()); } catch (e) {}
+  try { ok.ev = S.evRem106?.push || !!(await evRemOn106()); } catch (e) {}
+  S.n14.votd = ok.votd ? 1 : 0; S.n14.wc = ok.wc ? 1 : 0; S.n14.ev = ok.ev ? 1 : 0; save();
+  if (ok.votd || ok.wc) toast(`🔔 You’re all set: your verse at ${hm106(S.votd103.at || '07:00')} and a gentle nudge for your challenge`);
+  else if (Notification.permission === 'granted') toast('Could not turn on reminders. Try again');
+  try { mk15Loc?.(true); } catch (e) {}
+  if (cur() === 'settings') repaint();
+  return ok.votd || ok.wc;
+}
+A.n14Yes = async () => { closeSheet(); w13want = n14Enable;
+  let p = 'default'; try { p = await Notification.requestPermission(); } catch (e) {}
+  if (p === 'granted') { w13want = null; toast('Turning on your reminders…'); await n14Enable(); } };
+/* turn on by itself once allowed; a failed try is tried again later (at most 3 times a day) */
+n14AutoOn = async function(){ if (!S.auth || !CF() || !pushOk103() || Notification.permission !== 'granted') return false;
+  const d = new Date().toDateString(); if (S.n14.failDay !== d) { S.n14.failDay = d; S.n14.fail = 0; }
+  const need = (!S.votd103.remind && !S.n14.votd) || (!S.wcRem.on && !S.n14.wc) || (!S.evRem106?.push && !S.n14.ev); if (!need || S.n14.fail >= 3) return false;
+  let did = false;
+  if (!S.votd103.remind && !S.n14.votd) { try { await pushOn103(); S.votd103.remind = true; S.n14.votd = 1; did = true; } catch (e) { S.n14.fail++; } }
+  if (!S.wcRem.on && !S.n14.wc) { try { if (await wcRemQuiet136()) { S.n14.wc = 1; did = true; } } catch (e) {} }
+  if (!S.evRem106?.push && !S.n14.ev) { try { await pushSub106(false); S.evRem106.push = true; S.reminders = true; S.n14.ev = 1; await evRemSync106(true); did = true; } catch (e) {} }
+  save(); return did; };
+async function wcRemQuiet136(){ await pushSub106(false); S.wcRem.on = true; save(); await wcRemSync(true); return true; }
+
+/* ask new members during their first visit too: try again every 30 seconds until the card could show */
+n14Ask = (prev => function(){
+  const p = w13Plat();
+  if (S.auth && p.ios && !p.inst && !('PushManager' in window) && cur() === 'home' && !$('#gsheet.show') && !$('#onboard') && !$('#tour88') && !S.n14.iosAsk && (S.n14.asks || 0) < 3) {
+    S.n14.iosAsk = Date.now(); save(); return w13Guide('ios'); }
+  return prev.apply(this, arguments); })(n14Ask);
+setInterval(() => { if (document.visibilityState === 'visible' && 'Notification' in window && Notification.permission === 'default') n14Ask(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { if ('Notification' in window && Notification.permission === 'default') n14Ask(); }, 4000); });
+
+w13Guide = (prev => function(kind){ const r = prev.apply(this, arguments);
+  if (kind === 'quiet') { const l = $('#gsheet .w13-lead'); if (l) l.textContent = 'Your phone didn’t show the “Allow” question. Turn notifications on here:'; }
+  return r; })(w13Guide);
 /* ---------- boot ---------- */
 
 applyLook();
