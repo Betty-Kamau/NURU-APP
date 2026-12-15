@@ -3903,6 +3903,26 @@ html,body{min-height:100%;overscroll-behavior-y:none}
 .nt138 .cta{width:auto;margin:0;padding:10px 16px;flex:none}.nt138 .outline-btn{flex:none}
 .nt138.on{background:linear-gradient(135deg,#e7f8ef,#fff);border-color:#bfe8d1}.dark-mode .nt138.on{background:var(--card)}
 .nt138.off{background:linear-gradient(135deg,#fff1f6,#fff);border-color:#f5c9da}.dark-mode .nt138.off{background:var(--card)}
+/* v139: service fee choice, Church Pro */
+.fp139{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:8px;background:var(--card)}
+.fp139>b{font-size:13.5px}.fp139-o{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.fp139-o.sel{border-color:var(--violet-deep);box-shadow:0 0 0 3px rgba(53,39,100,.12)}.fp139-o b{display:block;font-size:13px}.fp139-o small{color:var(--muted);font-size:11.5px}
+.fp139-n{font-size:11.5px;color:var(--muted)}.fp139-l{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--violet);text-decoration:underline;cursor:pointer}
+.fee139{display:block;text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px}
+.vb139{display:inline-flex;align-items:center;gap:3px;background:#e8f0ff;color:#2457c5;font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 8px;margin:0 4px 4px 0;vertical-align:middle;white-space:nowrap}
+.dark-mode .vb139{background:#1f2d4d;color:#9cc0ff}
+.pro139s{display:flex;flex-direction:column;gap:10px}
+.pro139{background:linear-gradient(150deg,#1B0F4D,#4A3780 60%,#6a2a8a);color:#fff;border-radius:20px;padding:16px}.pro139 h3{margin:4px 0 2px;font-size:20px;color:#fff}.pro139>p{margin:0 0 8px;font-size:12.5px;opacity:.85}
+.pro139 .vb139{background:#fff}
+.pro139-st{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font-size:12px;margin-bottom:8px}
+.pro139-tog{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:999px;padding:3px;margin:6px 0 10px}.pro139-tog button{flex:1;border:0;border-radius:999px;padding:8px 6px;font:inherit;font-weight:800;font-size:12px;background:none;color:#fff;cursor:pointer}
+.pro139-tog button.on{background:#fff;color:var(--violet-deep)}
+.pro139-pr{font-size:26px;font-weight:900}.pro139-pr small{font-size:12px;font-weight:600;opacity:.8}
+.pro139 ul{list-style:none;padding:0;margin:10px 0 0}.pro139 li{padding:7px 0 7px 26px;position:relative;font-size:12.5px;line-height:1.4;border-top:1px solid rgba(255,255,255,.12)}.pro139 li::before{content:"✓";position:absolute;left:3px;color:#ffcc22;font-weight:900}
+.pro139-up{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#f1edff,var(--card))}.pro139-up>div{flex:1}.pro139-up b{display:block}.pro139-up small{display:block;color:var(--muted);font-size:11.5px;line-height:1.4;margin-top:2px}
+.pro139-on .toggle-row{border:0;padding:0;background:none}.pro139-on .si-sub{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.pro139-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.mut139{color:var(--muted);font-size:12px}
+.pro139-bars{display:flex;align-items:flex-end;gap:4px;height:70px;margin:10px 0 6px}.pro139-bars i{flex:1;background:linear-gradient(180deg,#9a5cff,#4A3780);border-radius:5px 5px 2px 2px;min-height:3px}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15969,7 +15989,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 161;
+const NURU_BUILD = 162;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -19900,10 +19920,10 @@ A.mk15RgCode = () => { const e = evById(P.rg?.eid); if (!e) return; const v = mk
 evRegTotal = (prev => function(){ return mk15Swap(() => prev.apply(this, arguments)); })(evRegTotal);
 A.evTick = (prev => function(el){ const r = prev.apply(this, arguments); if (P.rg?.code) { const e = evById(P.rg.eid), v = e && mk15Valid(e, P.rg.code, P.rg.tid);
   if (!v || v.err) { P.rg.code = null; if ($('#rgCodeMsg')) $('#rgCodeMsg').textContent = v?.err || ''; } evRegTotal(); } return r; })(A.evTick);
-A.evRegGo = (prev => function(){ const e = P.rg && evById(P.rg.eid), n0 = S.regs.length, code = P.rg?.code || null, src = P.evSrc?.eid === e?.id ? P.evSrc.src : '';
-  const r = mk15Swap(() => prev.apply(this, arguments));
-  for (const x of S.regs.slice(n0)) if (e && x.eventId === e.id) { if (code) x.promo = code; if (src) x.src = src; }
-  if (S.regs.length > n0) save();
+A.evRegGo = (prev => function(){ const e = P.rg && evById(P.rg.eid), seen = new Set(S.regs.map(x => x.id)), code = P.rg?.code || null, src = P.evSrc?.eid === e?.id ? P.evSrc.src : '';
+  const r = mk15Swap(() => prev.apply(this, arguments)), fresh = S.regs.filter(x => !seen.has(x.id));
+  for (const x of fresh) if (e && x.eventId === e.id) { if (code) x.promo = code; if (src) x.src = src; }
+  if (fresh.length) save();
   return r; })(A.evRegGo);
 
 /* where people came from: the banner, a notification or Featured */
@@ -20152,6 +20172,166 @@ A.w13Check = async () => {
 w13Done = (prev => async function(){ const r = await prev.apply(this, arguments); setTimeout(() => nt138Test(), 1200); return r; })(w13Done);
 
 n14Enable = (prev => async function(){ const ok = await prev.apply(this, arguments); if (ok) setTimeout(() => nt138Test(), 1500); if (cur() === 'notifs') repaint(); return ok; })(n14Enable);
+/* ---------- v139: how Nuru earns from events ----------
+   Free events stay free (KSh 0). Paid tickets carry Nuru's service fee (5%), and the organiser now chooses who pays it:
+   guests on top of the ticket price (the default for new events, like Eventbrite) or the organiser out of the sales.
+   Church Pro is a monthly or yearly plan for churches and ministries: a 3% ticket fee, a ✔ Verified church badge (once an admin
+   has confirmed the payment), one free 7-day Spotlight in every 30 days, weekly repeating events, attendance insights and one
+   download of every guest list. Paid by M-Pesa Paybill like the other plans; the server works out who is on the plan. */
+const PRO139 = [{cycle:'month', name:'Monthly', days:30, usd:10}, {cycle:'year', name:'Yearly', days:365, usd:100}];
+const pro139Pk = () => { const p = S.mod.prices?.pro; return PRO139.map((x, i) => ({...x, usd:p && p[i] != null && p[i] !== '' && +p[i] >= 0 ? +p[i] : x.usd})); };
+const proFee139 = () => { const v = S.mod.prices?.proFee; return v != null && +v >= 0 ? +v : 3; };
+function myPro139(){ let end = 0, ok = false; const now = Date.now();
+  myPays101('pro139').forEach(x => { const s = Math.max(x.ts, end); end = s + x.plan.days * 864e5; if (x.status === 'confirmed' && end > now) ok = true; });
+  return {end:end > now ? end : 0, ok}; }
+const evPro139 = e => !!(e && e.proUntil > Date.now());
+const evVer139 = e => evPro139(e) && !!e.proOk;
+const feePct139 = e => evPro139(e) ? proFee139() : CONFIG.SUPPORT_FEES.service_pct;
+const userPro139 = h => { if (h === me()) { const m = myPro139(); return {pro:!!m.end, ok:m.ok}; } const u = userOf(h) || {}; return {pro:u.proUntil > Date.now(), ok:u.proUntil > Date.now() && !!u.proOk}; };
+const vb139 = () => `<span class="vb139" title="Church Pro · payment confirmed by Nuru">✔ Verified church</span>`;
+promoApply101 = (prev => function(){ const r = prev.apply(this, arguments);
+  try { const m = myPro139(); (S.events || []).filter(e => e.by === me()).forEach(e => { if (m.end) { e.proUntil = m.end; e.proOk = m.ok; } else if (e.proUntil) { delete e.proUntil; delete e.proOk; } }); } catch (e) {}
+  return r; })(promoApply101);
+
+/* 1 · who pays the service fee */
+blankEvent = (prev => function(){ const e = prev.apply(this, arguments); e.feePay = 'guest'; return e; })(blankEvent);
+function fp139Box(f){ const pct = myPro139().end ? proFee139() : CONFIG.SUPPORT_FEES.service_pct, p = +(f.tickets || []).find(t => +t.price > 0)?.price || 500, fee = Math.round(p * pct / 100), g = f.feePay === 'guest';
+  return `<div class="fp139"><b>Who pays Nuru’s ${pct}% service fee?</b>
+    <button class="fp139-o ${g ? 'sel' : ''}" data-act="fp139" data-v="guest"><b>Guests pay it</b><small>A ${ksh(p)} ticket costs guests ${ksh(p + fee)} · you get the full ${ksh(p)}</small></button>
+    <button class="fp139-o ${g ? '' : 'sel'}" data-act="fp139" data-v="org"><b>I’ll cover it</b><small>Guests pay ${ksh(p)} · you get ${ksh(p - fee)}</small></button>
+    <small class="fp139-n">${myPro139().end ? '⛪ Church Pro: your fee is ' + proFee139() + '%.' : `With <button class="fp139-l" data-act="pro139Open">Church Pro</button> the fee is ${proFee139()}%.`} Free events cost nothing.</small></div>`; }
+R.eventform = (prev => function(){ const h = prev.apply(this, arguments), f = P.ef; if (!f || f.regType !== 'paid') return h;
+  return h.replace(/<small class="pay-note" style="text-align:left">Ticket money is a separate ledger[\s\S]*?<\/small>/, () => fp139Box(f)); })(R.eventform);
+A.fp139 = el => { if (!P.ef) return; P.ef.feePay = el.dataset.v; $$('.fp139-o').forEach(b => b.classList.toggle('sel', b === el)); };
+
+/* the guest's price: the ticket (after any promo code) plus the fee when guests pay it */
+function fee139Swap(fn){
+  const e = P.rg && evById(P.rg.eid), t = e && e.tickets.find(x => x.id === P.rg.tid);
+  if (!t || !t.price || e.feePay !== 'guest') { if (P.rg) P.rg.fee139 = null; return fn(); }
+  const v = P.rg.code ? mk15Valid(e, P.rg.code, P.rg.tid) : null, base = v?.c ? mk15Disc(t.price, v.c) : t.price, pct = feePct139(e), fee = base > 0 ? Math.round(base * pct / 100) : 0;
+  const orig = t.price, code = P.rg.code; t.price = base + fee; P.rg.code = null; P.rg.fee139 = {unit:fee, pct, base};
+  try { return fn(); } finally { t.price = orig; P.rg.code = code; }
+}
+evRegTotal = (prev => function(){ const r = fee139Swap(() => prev.apply(this, arguments));
+  const b = $('#rgGo'), f = P.rg?.fee139, q = P.rg?.qty || 1; document.getElementById('fee139')?.remove();
+  if (b && f && f.unit > 0) b.insertAdjacentHTML('afterend', `<small id="fee139" class="fee139">Includes Nuru’s ${f.pct}% service fee: ${ksh(f.unit * q)}</small>`);
+  return r; })(evRegTotal);
+A.evRegGo = (prev => function(){ const e = P.rg && evById(P.rg.eid), seen = new Set(S.regs.map(x => x.id)), code = P.rg?.code || null, src = P.evSrc?.eid === e?.id ? P.evSrc.src : '';
+  const r = fee139Swap(() => prev.apply(this, arguments)), f = P.rg?.fee139, fresh = S.regs.filter(x => !seen.has(x.id));
+  for (const x of fresh) if (e && x.eventId === e.id) { if (code && !x.promo) x.promo = code; if (src && !x.src) x.src = src;
+    }
+  if (fresh.length) save(); return r; })(A.evRegGo);
+/* every new ticket payment remembers its fee rate, and the guest's share of the fee when guests pay it */
+Pay.create = (prev => function(ledger, o){
+  if (ledger === 'tickets' && o && o.eventId && o.fpct == null) { const e = evById(o.eventId), f = P.rg?.fee139, reg = (S.regs || []).find(x => x.id === o.regId);
+    o = {...o, fpct:feePct139(e)}; if (f && f.unit > 0 && P.rg?.eid === o.eventId) o.gfee = f.unit * (reg?.qty || P.rg.qty || 1); }
+  return prev.call(this, ledger, o); })(Pay.create);
+/* the split: when guests paid the fee the organiser gets the whole ticket price; otherwise the fee comes out of it */
+Pay.settle = (prev => function(t, status, ...rest){ const r = prev.call(this, t, status, ...rest);
+  if (t && t.ledger === 'tickets' && t.status === 'success' && t.fpct != null && !t.split139) {
+    const mk = t.markup || 0, gf = t.gfee || 0, base = r2(t.gross - mk - gf), fee = gf ? gf : r2(base * t.fpct / 100), net = gf ? base : r2(base - fee);
+    Object.assign(t, {commission:r2(fee + mk), platformFee:r2(fee + mk), serviceFee:r2(fee + mk), processing:0, net, split139:true}); save(); }
+  return r; })(Pay.settle);
+
+/* 2 · Church Pro */
+function pro139Sheet(){
+  const pk = pro139Pk(), m = myPro139(); P.pro139 = {i:P.pro139?.i || 0, code:null, k:null};
+  openSheet(`<div class="pro139s"><div class="pro139">${m.ok ? vb139() : ''}<h3>⛪ Church Pro</h3><p>For churches and ministries that run events on Nuru.</p>
+    ${m.end ? `<div class="pro139-st">You’re on Church Pro until <b>${dShort97(m.end)}</b>.${m.ok ? '' : ' Your ✔ Verified church badge appears once we confirm your payment.'}</div>` : ''}
+    <div class="pro139-tog">${pk.map((x, i) => `<button class="${i === P.pro139.i ? 'on' : ''}" data-act="pro139Cyc" data-i="${i}">${x.name}${i === 1 ? ' · 2 months free' : ''}</button>`).join('')}</div>
+    <div class="pro139-pr" id="pro139Pr"></div>
+    <ul><li><b>Lower ticket fee:</b> ${proFee139()}% instead of ${CONFIG.SUPPORT_FEES.service_pct}%</li><li><b>✔ Verified church</b> badge on your events and profile</li><li><b>A free Spotlight every month</b> (7 days in Featured events)</li><li><b>Weekly repeating events</b>: Sunday service, fellowship, choir practice</li><li><b>Attendance insights</b>: bookings by day, check-in rate, returning guests</li><li><b>One download of every guest list</b> across all your events</li></ul></div>
+    <div class="promo-row"><input id="pro139Code" class="field-input" placeholder="Nuru promo code (optional)" autocapitalize="characters" aria-label="Nuru promo code"><button class="outline-btn" data-act="pro139CodeGo">Apply</button></div>
+    <button class="cta mk15-go" id="pro139Go" data-act="pro139Go"></button>
+    <p class="pay-note">Paid by M-Pesa Paybill like seller plans. It starts as soon as you pay; paying again adds time.</p>
+    ${isAdmin() ? `<button class="outline-btn mk15-adm" data-act="pro139Prices">⚙️ Admin: change these prices</button>` : ''}</div>`);
+  pro139Btn();
+}
+const pro139Final = () => { const x = pro139Pk()[P.pro139.i]; return P.pro139.k ? priceAfter(x.usd, P.pro139.k) : x.usd; };
+function pro139Btn(){ const x = pro139Pk()[P.pro139.i], f = pro139Final(), b = $('#pro139Go'), pr = $('#pro139Pr'); if (!b) return;
+  if (pr) pr.innerHTML = `KSh ${kesAmt101(x.usd).toLocaleString()} <small>/ ${x.cycle === 'year' ? 'year' : 'month'} · ${usdTxt101(x.usd)}</small>`;
+  b.textContent = f <= 0 ? 'Start Church Pro for free' : `${myPro139().end ? 'Add' : 'Start'} Church Pro · KSh ${kesAmt101(f).toLocaleString()}${f < x.usd ? ` (was ${kesAmt101(x.usd).toLocaleString()})` : ''}`; }
+A.pro139Open = () => pro139Sheet();
+A.pro139Cyc = el => { P.pro139.i = +el.dataset.i; $$('.pro139-tog button').forEach(b => b.classList.toggle('on', b === el)); pro139Btn(); };
+A.pro139CodeGo = () => { const r = findCode($('#pro139Code').value, 'pro'); if (r.err) { P.pro139.k = null; pro139Btn(); return toast(r.err); } P.pro139.k = r.k; P.pro139.code = String(r.k.code).toUpperCase(); pro139Btn(); toast('Code applied'); };
+A.pro139Go = () => { const x = pro139Pk()[P.pro139.i], f = Math.round(pro139Final() * 100) / 100, from = Math.max(Date.now(), myPro139().end || 0);
+  const plan = {kind:'pro139', cycle:x.cycle, days:x.days, ...(P.pro139.code ? {promo:P.pro139.code} : {})}, what = `${x.name} plan until ${dShort97(from + x.days * 864e5)}`;
+  if (P.pro139.code) S.mod.codeUse[P.pro139.code] = (S.mod.codeUse[P.pro139.code] || 0) + 1;
+  const done = () => { promoApply101(); save(); repaint(); toast('⛪ Welcome to Church Pro! Your ticket fee is now ' + proFee139() + '%'); };
+  if (f <= 0) { (S.payReq83 ||= []).unshift({id:'p' + uid(), payer:me(), name:S.user.name || me(), email:S.auth?.email || '', phone:'', code:'CODE-' + P.pro139.code, method:'code', amount:0, usd:0, what:'Church Pro: ' + what, plan, status:'pending', ts:Date.now()});
+    closeSheet(); try { shSync80(); } catch (e) {} return done(); }
+  pbSheet101({head:'Church Pro', what, usd:f, plan, then:done}); };
+A.pro139Prices = () => { const pk = pro139Pk();
+  openSheet(`<div class="mk15s"><div class="sheet-title">Church Pro prices</div><p class="mk15-sub">In USD; KSh is worked out at the app’s rate. Everyone sees the new prices after the next sync.</p>
+    ${pk.map((x, i) => `<label class="mk15-prl">${x.name} (${x.days} days)<input id="pro139P${i}" class="field-input" type="number" min="0" step="0.5" value="${x.usd}"></label>`).join('')}
+    <label class="mk15-prl">Ticket fee for Church Pro (%)<input id="pro139F" class="field-input" type="number" min="0" max="20" step="0.5" value="${proFee139()}"></label>
+    <button class="cta" data-act="pro139PricesSave">Save</button></div>`); };
+A.pro139PricesSave = () => { const v = PRO139.map((_, i) => parseFloat($('#pro139P' + i).value)), fee = parseFloat($('#pro139F').value);
+  if (v.some(n => !(n >= 0)) || !(fee >= 0)) return toast('Check the prices');
+  S.mod.prices = {...(S.mod.prices || {}), pro:v, proFee:fee}; save(); try { shSync80(); } catch (e) {} closeSheet(); toast('Prices saved'); };
+R.studio = (prev => function(){ return prev.apply(this, arguments).replace('<option value="mk">Event marketing</option>', '<option value="mk">Event marketing</option><option value="pro">Church Pro</option>'); })(R.studio);
+
+/* the badge, wherever the organiser shows */
+evCard = (prev => function(e){ const h = prev.apply(this, arguments); return evVer139(e) ? h.replace('<div class="ev-body">', '<div class="ev-body">' + vb139()) : h; })(evCard);
+R.event = (prev => function(){ const h = prev.apply(this, arguments), e = evById(P.eid); return evVer139(e) ? h.replace(/(<h2 class="ev-title">[\s\S]*?<\/h2>)/, '$1' + vb139()) : h; })(R.event);
+R.uprofile = (prev => function(){ const h = prev.apply(this, arguments), u = userPro139(P.h || me()); return u.ok ? h.replace(/(<div class="prof-name">[\s\S]*?<\/div>)/, '$1' + `<div style="margin-top:4px">${vb139()}</div>`) : h; })(R.uprofile);
+
+/* 3 · the organiser's dashboard: the plan, insights, the free Spotlight, weekly repeats, all guest lists */
+const pro139FreeUsed = () => myPays101('promo101').filter(x => x.plan.pro).map(x => x.ts).filter(t => Date.now() - t < 30 * 864e5);
+function pro139Insights(e){
+  const regs = regsOf(e.id).filter(r => r.status === 'confirmed'), now = Date.now(), days = 14, day = 864e5, start = new Date(); start.setHours(0, 0, 0, 0);
+  const counts = Array.from({length:days}, (_, i) => { const a = start.getTime() - (days - 1 - i) * day; return regs.filter(r => r.created >= a && r.created < a + day).reduce((n, r) => n + (r.qty || 1), 0); });
+  const mx = Math.max(1, ...counts), seats = regs.reduce((n, r) => n + (r.qty || 1), 0), ci = regs.filter(r => r.checkedIn).length;
+  const mine = new Set((S.events || []).filter(x => x.by === me() && x.id !== e.id).map(x => x.id)), back = new Set(regs.filter(r => (S.regs || []).some(o => mine.has(o.eventId) && o.user === r.user && o.created < r.created && o.status === 'confirmed')).map(r => r.user)).size;
+  return `<div class="card pro139-ins"><div class="mk15-row"><b>📊 Attendance insights</b><small>last 14 days</small></div>
+    <div class="pro139-bars" role="img" aria-label="Bookings per day for the last 14 days">${counts.map(c => `<i style="height:${Math.max(4, c / mx * 100)}%" title="${c}"></i>`).join('')}</div>
+    <div class="mk15-st"><div><b>${seats}</b><small>BOOKED</small></div><div><b>${regs.length ? Math.round(ci / regs.length * 100) + '%' : '—'}</b><small>CHECKED IN</small></div><div><b>${back}</b><small>RETURNING</small></div></div></div>`;
+}
+function pro139Card(e){
+  const m = myPro139();
+  if (!m.end) return `<div class="card pro139-up"><div><b>⛪ Church Pro</b><small>${proFee139()}% ticket fee, ✔ Verified church badge, a free Spotlight every month, weekly repeating events and attendance insights.</small></div><button class="outline-btn" data-act="pro139Open">See plan</button></div>`;
+  const free = pro139FreeUsed().length === 0 && !(e.featUntil > Date.now());
+  return `<div class="card pro139-on"><div class="mk15-row"><b>⛪ Church Pro ${m.ok ? vb139() : ''}</b><small>until ${dShort97(m.end)}</small></div>
+      <div class="toggle-row" style="margin-top:8px"><span>🔁 Repeat every week<small class="si-sub">The next 4 weeks are posted automatically</small></span><button class="switch ${e.repeat139 ? 'on' : ''}" data-act="rep139Tog" data-id="${e.id}" aria-label="Repeat every week"></button></div>
+      <div class="pro139-acts">${free ? `<button class="outline-btn" data-act="pro139Spot" data-id="${e.id}">⭐ Use this month’s free Spotlight</button>` : `<small class="mut139">${e.featUntil > Date.now() ? '⭐ Featured until ' + dShort97(e.featUntil) : 'Free Spotlight used this month'}</small>`}
+      <button class="outline-btn" data-act="pro139Csv">⬇️ All guest lists</button></div></div>` + pro139Insights(e);
+}
+R.eventdash = (prev => function(){ const h = prev.apply(this, arguments), e = evById(P.eid);
+  if (!e || e.by !== me() || (P.dtab || 'overview') !== 'overview') return h;
+  const card = pro139Card(e); return h.includes('mk15-offer') || h.includes('mk15-res') ? h.replace(/(<div class="card mk15-(?:offer|res)")/, card + '$1') : h.replace(/(<div class="body[^"]*"[^>]*>)/, m => m + card); })(R.eventdash);
+A.pro139Spot = el => { const e = evById(el.dataset.id); if (!e || !myPro139().end) return; if (pro139FreeUsed().length) return toast('You’ve used this month’s free Spotlight');
+  (S.payReq83 ||= []).unshift({id:'p' + uid(), payer:me(), name:S.user.name || me(), email:S.auth?.email || '', phone:'', code:'PRO-' + uid().toUpperCase(), method:'pro', amount:0, usd:0,
+    what:`Church Pro free Spotlight: ${clip(e.title, 40)} until ${dShort97(Date.now() + 7 * 864e5)}`, plan:{kind:'promo101', target:'event', id:e.id, days:7, pkg:'spot', pro:true}, status:'pending', ts:Date.now()});
+  promoApply101(); save(); try { shSync80(); } catch (err) {} repaint(); toast('⭐ Your event is in Featured events for 7 days'); };
+A.pro139Csv = () => { const q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"', L = (S.events || []).filter(e => e.by === me());
+  const rows = [['Event', 'Date', 'Reference', 'Name', 'Phone', 'Email', 'Ticket', 'Qty', 'Status', 'Checked in', 'Registered'],
+    ...L.flatMap(e => regsOf(e.id).map(r => [e.title, new Date(e.start).toISOString().slice(0, 10), r.ref, r.name, r.phone, r.email, e.tickets?.find(t => t.id === r.ticketId)?.name || '', r.qty, r.status, r.checkedIn ? new Date(r.checkedIn).toISOString() : '', new Date(r.created).toISOString()]))];
+  if (rows.length < 2) return toast('No guests yet');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\n')], {type:'text/csv'})); a.download = 'nuru-all-guests.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(`Downloaded ${rows.length - 1} guest${rows.length === 2 ? '' : 's'} from ${L.length} event${L.length === 1 ? '' : 's'}`); };
+
+/* weekly repeating events: the next 4 weeks are kept posted while the plan is on */
+function rep139Run(){
+  if (!myPro139().end) return 0; let made = 0; const now = Date.now(), wk = 7 * 864e5;
+  for (const m of (S.events || []).filter(e => e.by === me() && e.repeat139 && e.status === 'published')) {
+    const sid = m.id, all = [m, ...S.events.filter(x => x.series139 === sid && !['cancelled', 'archived'].includes(x.status))];
+    let last = all.reduce((a, x) => x.start > a.start ? x : a, m), ahead = all.filter(x => x.start > now).length, guard = 0;
+    while (ahead < 4 && guard++ < 8) {
+      const c = JSON.parse(JSON.stringify(m)), k = Math.round((last.start - m.start) / wk) + 1;
+      Object.assign(c, {id:'e' + uid(), start:m.start + k * wk, end:m.end + k * wk, series139:sid, repeat139:false, status:'published', updates:[], qa:[], created:Date.now(), demo:false, featured:false, codeUse:{}});
+      ['featUntil', 'mkPkg', 'mkUntil', 'mkStart', 'cancelNote'].forEach(f => delete c[f]);
+      if (c.regOpen) c.regOpen = Math.min(c.start, c.regOpen + k * wk); if (c.regClose) c.regClose = Math.min(c.start, c.regClose + k * wk);
+      S.events.push(c); last = c; if (c.start > now) ahead++; made++;
+    }
+  }
+  if (made) { save(); try { shSync80(); } catch (e) {} }
+  return made;
+}
+A.rep139Tog = el => { const e = evById(el.dataset.id); if (!e) return; if (!myPro139().end) return pro139Sheet();
+  e.repeat139 = !e.repeat139; save(); const n = e.repeat139 ? rep139Run() : 0;
+  toast(e.repeat139 ? (n ? `🔁 Posted the next ${n} week${n === 1 ? '' : 's'}` : '🔁 This event now repeats weekly') : 'Stopped repeating. Weeks already posted stay'); repaint(); };
+setTimeout(() => { try { rep139Run(); } catch (e) {} }, 8000);
+
 /* ---------- boot ---------- */
 
 applyLook();

@@ -524,17 +524,39 @@ async function listingPaid(env, h, id) { return (await coverage(env, h))(id); }
 /* paid promotions: how long each listing, the whole shop, or an event is featured */
 /* event marketing packages (v133): days and default price in USD; admins can change the prices in the app (site settings) */
 const MK_DEF = {spot:[7, 3], reach:[14, 10], full:[30, 25]}, MK_IDX = {spot:0, reach:1, full:2}, MK_RANK = {spot:1, reach:2, full:3};
-function mkUsd(site, pl){
-  const p = site.prices?.mk, i = MK_IDX[pl.pkg]; let usd = p && p[i] != null && p[i] !== '' && +p[i] >= 0 ? +p[i] : MK_DEF[pl.pkg][1];
-  if (pl.promo) { const k = (site.codes || []).find(c => String(c.code).toUpperCase() === String(pl.promo).toUpperCase() && c.active !== false && (!c.scope || c.scope === 'all' || c.scope === 'mk'));
+function codeUsd(site, usd, promo, scope){
+  if (promo) { const k = (site.codes || []).find(c => String(c.code).toUpperCase() === String(promo).toUpperCase() && c.active !== false && (!c.scope || c.scope === 'all' || c.scope === scope));
     if (k) usd = k.price != null && k.price !== '' ? Math.min(usd, +k.price) : Math.max(0, usd * (1 - (+k.pct || 0) / 100)); }
   return usd;
 }
+function mkUsd(site, pl){
+  const p = site.prices?.mk, i = MK_IDX[pl.pkg]; const usd = p && p[i] != null && p[i] !== '' && +p[i] >= 0 ? +p[i] : MK_DEF[pl.pkg][1];
+  return codeUsd(site, usd, pl.promo, 'mk');
+}
+/* Church Pro (v139): a monthly or yearly plan for churches and ministries. Its windows come from the payments, like the other plans;
+   the ✔ Verified badge needs a payment an admin has confirmed. */
+const PRO_DEF = {month:[30, 10], year:[365, 100]};
+async function proNow(env, h){
+  let site = null, end = 0; const wins = [];
+  for (const x of await paysOf(env, h, 'pro139')) {
+    const pl = x.d.plan || {}, D = PRO_DEF[pl.cycle]; if (!D || +pl.days !== D[0]) continue;
+    site ||= (await getItem(env, 'site', 'mod'))?.d || {};
+    const p = site.prices?.pro, i = pl.cycle === 'year' ? 1 : 0, base = p && p[i] != null && p[i] !== '' && +p[i] >= 0 ? +p[i] : D[1];
+    if ((+x.d.amount || 0) < minKes(codeUsd(site, base, pl.promo, 'pro'))) continue;
+    const st = Math.max(x.created, end); end = st + D[0] * 864e5; wins.push({s:st, e:end, ok:x.d.status === 'confirmed'});
+  }
+  const t = now(), cur = wins.filter(w => w.s <= t && w.e > t);
+  return {end:end > t ? end : 0, ok:end > t && (cur.some(w => w.ok) || wins.some(w => w.ok && w.e > t - 864e5)), wins};
+}
+const proSet = (d, pr) => { if (pr.end) { d.proUntil = pr.end; d.proOk = !!pr.ok; } else { delete d.proUntil; delete d.proOk; } };
 async function promoEnds(env, h) {
-  const ends = {}, wins = {}; let site = null;
+  const ends = {}, wins = {}, freeUsed = []; let site = null, pro = null;
   for (const x of await paysOf(env, h, 'promo101')) {
     const pl = x.d.plan || {}; let ok = false;
-    if (pl.target === 'event' && MK_DEF[pl.pkg]) { site ||= (await getItem(env, 'site', 'mod'))?.d || {}; ok = !!pl.id && +pl.days === MK_DEF[pl.pkg][0] && (+x.d.amount || 0) >= minKes(mkUsd(site, pl)); }
+    if (pl.target === 'event' && pl.pkg === 'spot' && pl.pro) {               // Church Pro: one free 7-day Spotlight in each 30 days of the plan
+      pro ||= await proNow(env, h); ok = !!pl.id && +pl.days === 7 && pro.wins.some(w => w.s <= x.created && w.e > x.created) && !freeUsed.some(t0 => x.created - t0 < 30 * 864e5);
+      if (ok) freeUsed.push(x.created); }
+    else if (pl.target === 'event' && MK_DEF[pl.pkg]) { site ||= (await getItem(env, 'site', 'mod'))?.d || {}; ok = !!pl.id && +pl.days === MK_DEF[pl.pkg][0] && (+x.d.amount || 0) >= minKes(mkUsd(site, pl)); }
     else { const price = (PROMO101[pl.target] || {})[pl.days]; ok = !!price && !!pl.id && (+x.d.amount || 0) >= minKes(price); }
     if (!ok) continue;
     const k = pl.target + ':' + pl.id, st = Math.max(x.created, ends[k] || 0); ends[k] = st + pl.days * 864e5;
@@ -548,13 +570,15 @@ async function promoEnds(env, h) {
 }
 const mkSet = (d, until, m) => { if (until > now()) { d.featUntil = until; d.mkUntil = until; d.mkPkg = m?.pkg || 'spot'; d.mkStart = m?.start || now(); } else { delete d.mkUntil; delete d.mkPkg; delete d.mkStart; } };
 async function applyPromos(env, h) {
-  const ends = await promoEnds(env, h), shop = ends['shop:' + h] || 0;
+  const ends = await promoEnds(env, h), shop = ends['shop:' + h] || 0, pr = await proNow(env, h);
+  try { const usr = await env.DB.prepare(`SELECT id, handle, name FROM users WHERE handle = ?`).bind(h).first();
+    if (usr) { const old = (await getItem(env, 'profile', usr.id))?.d || {}; if ((old.proUntil || 0) !== (pr.end || 0) || !!old.proOk !== !!pr.ok) await putProfile(env, usr, {proUntil:pr.end || 0, proOk:!!pr.ok}); } } catch (e) {}
   for (const col of ['listing', 'event']) {
     const rows = (await env.DB.prepare(`SELECT id, owner, data, created FROM items WHERE col = ? AND owner = ? AND deleted = 0`).bind(col, h).all()).results;
     for (const r of rows) { let d; try { d = JSON.parse(r.data); } catch (e) { continue; }
       const k = col === 'listing' ? 'promoUntil' : 'featUntil', want = col === 'listing' ? Math.max(ends['listing:' + r.id] || 0, shop) : (ends['event:' + r.id] || 0);
-      if (col === 'event') { const before = JSON.stringify([d.featUntil, d.mkUntil, d.mkPkg, d.mkStart]); if (want) d.featUntil = want; else delete d.featUntil; mkSet(d, want, ends.mk['event:' + r.id]);
-        if (JSON.stringify([d.featUntil, d.mkUntil, d.mkPkg, d.mkStart]) !== before) await writeItem(env, col, r.id, r.owner, d, r.created); continue; }
+      if (col === 'event') { const before = JSON.stringify([d.featUntil, d.mkUntil, d.mkPkg, d.mkStart, d.proUntil, d.proOk]); if (want) d.featUntil = want; else delete d.featUntil; mkSet(d, want, ends.mk['event:' + r.id]); proSet(d, pr);
+        if (JSON.stringify([d.featUntil, d.mkUntil, d.mkPkg, d.mkStart, d.proUntil, d.proOk]) !== before) await writeItem(env, col, r.id, r.owner, d, r.created); continue; }
       if ((d[k] || 0) === want || (!want && !d[k])) continue;
       if (want) d[k] = want; else delete d[k];
       if (col === 'listing') delete d.boost;
@@ -656,6 +680,7 @@ async function put(env, u, {col, id, data}) {
     const pe = await promoEnds(env, live ? old.owner : h), allow = pe['event:' + id] || 0;
     if (allow > now()) d.featUntil = allow; else if (d.featUntil > (live ? (old.d.featUntil || 0) : 0)) delete d.featUntil;
     mkSet(d, allow, pe.mk['event:' + id]);                                                                                 // the marketing package comes from the payments too
+    proSet(d, await proNow(env, live ? old.owner : h));                                                                  // Church Pro: lower fee and the badge
     d.featured = live ? !!old.d.featured : false;                                                                       // the old flag is for admins
   }
   if (col === 'pay') {                                                  // only admins confirm or reject; each M-Pesa code counts once
@@ -673,7 +698,7 @@ async function put(env, u, {col, id, data}) {
   }
   await writeItem(env, col, id, live ? old.owner : h, d, old?.created);
   if (col === 'pay' && ['pass14', 'plan101', 'item101'].includes(d.plan?.kind)) await sweepSeller(env, live ? old.owner : h);
-  else if (col === 'pay' && d.plan?.kind === 'promo101') await applyPromos(env, live ? old.owner : h);
+  else if (col === 'pay' && (d.plan?.kind === 'promo101' || d.plan?.kind === 'pro139')) await applyPromos(env, live ? old.owner : h);
   else if (col === 'pay' && d.plan?.listingId) {
     const L = await getItem(env, 'listing', String(d.plan.listingId));
     if (L && !L.deleted && L.d && L.owner === (live ? old.owner : h)) {
@@ -820,7 +845,7 @@ async function psSettle(env, ref) {
   await writeItem(env, 'pay', ref, it.owner, d, it.created);
   if (d.status === 'confirmed') {
     if (['pass14', 'plan101', 'item101'].includes(d.plan?.kind)) await sweepSeller(env, it.owner);
-    else if (d.plan?.kind === 'promo101') await applyPromos(env, it.owner);
+    else if (d.plan?.kind === 'promo101' || d.plan?.kind === 'pro139') await applyPromos(env, it.owner);
     await audit(env, 'paystack', 'payment_confirmed', '@' + it.owner, `${d.what} · KES ${d.amount}`);
   }
   return d;
@@ -991,7 +1016,7 @@ const wcPlanOk = d => { if (!d || typeof d !== 'object') return null; const out 
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'109', build:161, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'109', build:162, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through
