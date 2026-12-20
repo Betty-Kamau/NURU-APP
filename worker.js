@@ -43,6 +43,10 @@ async function manifest(req, env) {
     const m = await res.json(), origin = new URL(req.url).origin;
     m.related_applications = [{platform:'webapp', url:origin + '/manifest.webmanifest'}];   // lets Chrome tell Nuru it is already installed
     m.prefer_related_applications = false;
+    m.scope ??= '/';                                                                   // v142: notifications and Nuru links open in the installed app
+    m.display ??= 'standalone';
+    m.launch_handler = {client_mode:['navigate-existing', 'auto']};
+    m.handle_links = 'preferred';
     if (/SamsungBrowser/i.test(ua)) m.icons = (m.icons || []).filter(i => !/maskable/.test(i.purpose || ''));
     return new Response(JSON.stringify(m), {headers:{'content-type':'application/manifest+json', 'cache-control':'no-cache', 'vary':'user-agent'}});
   } catch (e) { return env.ASSETS.fetch(req); }
@@ -699,6 +703,7 @@ async function put(env, u, {col, id, data}) {
   await writeItem(env, col, id, live ? old.owner : h, d, old?.created);
   if (col === 'pay' && ['pass14', 'plan101', 'item101'].includes(d.plan?.kind)) await sweepSeller(env, live ? old.owner : h);
   else if (col === 'pay' && (d.plan?.kind === 'promo101' || d.plan?.kind === 'pro139')) await applyPromos(env, live ? old.owner : h);
+  else if (col === 'pay' && d.plan?.kind === 'ticket140' && d.status === 'confirmed' && u.admin) await ticketPaid(env, d, live ? old.owner : h);
   else if (col === 'pay' && d.plan?.listingId) {
     const L = await getItem(env, 'listing', String(d.plan.listingId));
     if (L && !L.deleted && L.d && L.owner === (live ? old.owner : h)) {
@@ -816,11 +821,32 @@ async function psCall(env, path, init) {
   return d.data || {};
 }
 const kenyaPhone = v => { let p = String(v || '').replace(/\D/g, ''); if (/^0[17]\d{8}$/.test(p)) p = '254' + p.slice(1); else if (/^[17]\d{8}$/.test(p)) p = '254' + p; return /^254[17]\d{8}$/.test(p) ? '+' + p : ''; };
+/* v140: what a ticket costs, worked out on the server from the event itself (KSh): the ticket price, less a guest promo code,
+   plus Nuru's service fee when the organiser chose "guests pay it" (3% for Church Pro organisers, else 5%) */
+async function ticketKes(env, plan) {
+  const ev = await getItem(env, 'event', String(plan.eventId || '')); if (!ev || !ev.d || ev.deleted) fail(404, 'no_event');
+  const e = ev.d, t = (e.tickets || []).find(x => x.id === plan.tid), qty = Math.max(1, Math.min(50, Math.floor(+plan.qty || 1)));
+  if (!t || !(+t.price > 0)) fail(400, 'bad_ticket');
+  let unit = +t.price;
+  if (plan.promo) { const c = (e.codes || []).find(x => x && x.code === String(plan.promo).toUpperCase() && x.on !== false && (!x.tid || x.tid === 'all' || x.tid === t.id) && (!x.exp || new Date(x.exp + 'T23:59:59Z').getTime() > now() - 864e5));
+    if (c) unit = c.pct ? Math.max(0, Math.round(unit * (1 - c.pct / 100))) : Math.max(0, unit - (+c.off || 0)); }
+  if (e.feePay === 'guest' && unit > 0) { const site = (await getItem(env, 'site', 'mod'))?.d || {}, pct = e.proUntil > now() ? (site.prices?.proFee != null ? +site.prices.proFee : 3) : 5; unit += Math.round(unit * pct / 100); }
+  return {kes:unit * qty, title:String(e.title || ''), host:e.by};
+}
+async function priceUsd(env, plan, usd) {                              // Nuru's own prices, including the ones admins change in the app
+  if (plan.kind === 'pro139') { const D = PRO_DEF[plan.cycle]; if (!D || +plan.days !== D[0]) return 0; const site = (await getItem(env, 'site', 'mod'))?.d || {}, p = site.prices?.pro, i = plan.cycle === 'year' ? 1 : 0;
+    return codeUsd(site, p && p[i] != null && p[i] !== '' && +p[i] >= 0 ? +p[i] : D[1], plan.promo, 'pro'); }
+  if (plan.kind === 'promo101' && plan.target === 'event' && MK_DEF[plan.pkg]) { if (+plan.days !== MK_DEF[plan.pkg][0]) return 0; const site = (await getItem(env, 'site', 'mod'))?.d || {}; return mkUsd(site, plan); }
+  return priceOf(plan, usd);
+}
 async function psStart(env, u, b, origin) {
   if (!env.PAYSTACK_SECRET_KEY) fail(400, 'pay_off');
-  const plan = b.plan && typeof b.plan === 'object' ? {...b.plan} : {kind:'other'}, usd = priceOf(plan, b.usd);
-  if (!usd) fail(400, 'bad_amount');
-  const kes = Math.ceil(usd * USD_KES), ref = 'nuru_' + crypto.randomUUID().replace(/-/g, '').slice(0, 20), way = b.way === 'card' ? 'card' : 'mpesa';
+  const plan = b.plan && typeof b.plan === 'object' ? {...b.plan} : {kind:'other'};
+  let usd, kes;
+  if (plan.kind === 'ticket140') { const tk = await ticketKes(env, plan); kes = tk.kes; usd = Math.round(kes / USD_KES * 100) / 100; plan.host = tk.host; }
+  else { usd = await priceUsd(env, plan, b.usd); if (!(usd > 0)) fail(400, 'bad_amount'); kes = Math.ceil(usd * USD_KES); }
+  if (!(kes > 0)) fail(400, 'bad_amount');
+  const ref = 'nuru_' + crypto.randomUUID().replace(/-/g, '').slice(0, 20), way = b.way === 'card' ? 'card' : 'mpesa';
   const rec = {id:ref, payer:u.handle, name:u.name, email:u.email, code:ref, ps:true, method:way, amount:kes, usd, what:clean(b.what || '', 200), plan, status:'awaiting', ts:now()};
   if (way === 'mpesa') {
     const phone = kenyaPhone(b.phone); if (!phone) fail(400, 'bad_phone');
@@ -834,6 +860,14 @@ async function psStart(env, u, b, origin) {
   return {ref, url:d.authorization_url};
 }
 /* ask Paystack how a payment went; when it succeeded, mark it paid and switch on what was bought */
+/* a ticket payment went through (Paystack, or an admin confirmed the Paybill code): the guest's registration is confirmed */
+async function ticketPaid(env, pay, owner) {
+  const rid = String(pay.plan?.regId || ''); if (!rid) return;
+  const r = await getItem(env, 'reg', rid); if (!r || !r.d || r.deleted || r.owner !== owner) return;
+  if (r.d.status === 'confirmed') return;
+  const d = {...r.d, status:'confirmed', paidRef:pay.id || pay.code || '', paidKes:+pay.amount || 0, paidAt:now()};
+  await writeItem(env, 'reg', rid, r.owner, d, r.created);
+}
 async function psSettle(env, ref) {
   const it = await getItem(env, 'pay', ref); if (!it || it.deleted || !it.d.ps) return null;
   if (it.d.status === 'confirmed' || it.d.status === 'failed') return it.d;
@@ -846,6 +880,7 @@ async function psSettle(env, ref) {
   if (d.status === 'confirmed') {
     if (['pass14', 'plan101', 'item101'].includes(d.plan?.kind)) await sweepSeller(env, it.owner);
     else if (d.plan?.kind === 'promo101' || d.plan?.kind === 'pro139') await applyPromos(env, it.owner);
+    else if (d.plan?.kind === 'ticket140') await ticketPaid(env, d, it.owner);
     await audit(env, 'paystack', 'payment_confirmed', '@' + it.owner, `${d.what} · KES ${d.amount}`);
   }
   return d;
@@ -1016,7 +1051,7 @@ const wcPlanOk = d => { if (!d || typeof d !== 'object') return null; const out 
 async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, ''), m = req.method, ip = req.headers.get('cf-connecting-ip') || 'x';
   REQ_IP = ip;
-  if (p === '/health') return json({ok:true, version:'109', build:162, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
+  if (p === '/health') return json({ok:true, version:'109', build:165, paystack:!!env.PAYSTACK_SECRET_KEY, email:!!env.RESEND_API_KEY, password:true, google:!!env.GOOGLE_CLIENT_ID});
   if (m === 'GET' && p.startsWith('/media/')) return media(env, decodeURIComponent(p.slice(7)), req);
   if (m === 'GET' && p === '/push/key') return json({key:(await vapid(env)).pub});
   if (m === 'POST' && p === '/pay/webhook') return psWebhook(req, env);      // Paystack tells us a payment went through

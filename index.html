@@ -3923,6 +3923,7 @@ html,body{min-height:100%;overscroll-behavior-y:none}
 .pro139-on .toggle-row{border:0;padding:0;background:none}.pro139-on .si-sub{display:block;font-size:11px;color:var(--muted);font-weight:500}
 .pro139-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.mut139{color:var(--muted);font-size:12px}
 .pro139-bars{display:flex;align-items:flex-end;gap:4px;height:70px;margin:10px 0 6px}.pro139-bars i{flex:1;background:linear-gradient(180deg,#9a5cff,#4A3780);border-radius:5px 5px 2px 2px;min-height:3px}
+.mm141{background:linear-gradient(180deg,#c39bff,#9a5cff 55%,#7b3ae6)!important;color:#fff!important;box-shadow:0 4px 0 #5622a8;border:0}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15989,7 +15990,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 162;
+const NURU_BUILD = 165;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -20331,6 +20332,64 @@ A.rep139Tog = el => { const e = evById(el.dataset.id); if (!e) return; if (!myPr
   e.repeat139 = !e.repeat139; save(); const n = e.repeat139 ? rep139Run() : 0;
   toast(e.repeat139 ? (n ? `🔁 Posted the next ${n} week${n === 1 ? '' : 's'}` : '🔁 This event now repeats weekly') : 'Stopped repeating. Weeks already posted stay'); repaint(); };
 setTimeout(() => { try { rep139Run(); } catch (e) {} }, 8000);
+
+/* ---------- v140: tickets can be paid for (Paystack, or M-Pesa Paybill until Paystack is live) ----------
+   Before, buying a ticket ended on "Payments are not switched on yet", because tickets waited for an old M-Pesa connection that
+   was never switched on. Now a ticket opens the same payment sheet as everything else Nuru sells: the M-Pesa PIN prompt or a card
+   through Paystack when the server has the key, otherwise Paybill + confirmation code. The server works out the price from the
+   event (ticket, guest promo code, service fee) and confirms the guest's registration when the payment goes through. */
+CONFIG.PAYSTACK_ON = true;
+try { PS102 = localStorage.getItem('nuru_ps102') === '1'; } catch (e) {}
+setTimeout(() => { try { psCheck102(); } catch (e) {} }, 1500);
+function tk140Kes(e, tid, qty, promo){
+  const t = e && (e.tickets || []).find(x => x.id === tid); if (!t) return 0; let unit = +t.price || 0;
+  if (promo) { const v = mk15Valid(e, promo, tid); if (v.c) unit = mk15Disc(unit, v.c); }
+  if (e.feePay === 'guest' && unit > 0) unit += Math.round(unit * feePct139(e) / 100);
+  return unit * Math.max(1, qty || 1);
+}
+function tk140Pay(t){
+  const r = (S.regs || []).find(x => x.id === t.regId), e = r && evById(r.eventId); if (!r || !e) return toast('This registration is no longer here');
+  const tk = (e.tickets || []).find(x => x.id === r.ticketId), kes = tk140Kes(e, r.ticketId, r.qty, r.promo);
+  if (!(kes > 0)) { r.status = 'confirmed'; save(); repaint(); return toast('🎉 You’re registered'); }
+  try { shSync80(); } catch (err) {}
+  pbSheet101({head:'Tickets', what:`${r.qty || 1} × ${tk ? tk.name : 'Ticket'} · ${clip(e.title, 40)}`, usd:Math.round(kes / CONFIG.USD_KES * 100) / 100, kes,
+    plan:{kind:'ticket140', eventId:e.id, regId:r.id, tid:r.ticketId, qty:r.qty || 1, ...(r.promo ? {promo:r.promo} : {}), txId:t.id},
+    note:'Your place is held while you pay. Your ticket and entry code appear as soon as the payment is confirmed.',
+    then:() => tk140Paid(r.id)});
+}
+function tk140Paid(regId){ const r = (S.regs || []).find(x => x.id === regId); if (!r) return;
+  const pay = (S.payReq83 || []).find(x => x.plan?.kind === 'ticket140' && x.plan.regId === regId && x.status === 'confirmed');
+  if (!pay) { r.payWait140 = Date.now(); save(); repaint(); return toast('Thank you! We’ll confirm your payment and your ticket will appear here, usually within a few hours'); }
+  const t = Pay.find(r.txnId); if (r.status !== 'confirmed') { r.status = 'confirmed'; save(); }
+  if (t && t.status === 'pending') try { Pay.settle(t, 'success'); } catch (e) {}
+  repaint(); toast('🎟️ Your ticket is ready. Show the entry code at the door'); }
+payWait = (prev => function(t){ if (t && t.ledger === 'tickets' && !Pay.live()) { setTimeout(() => tk140Pay(t), 0); return; } return prev.apply(this, arguments); })(payWait);   // after the checkout has put the ticket prices back
+/* a Paybill payment the admin confirmed comes back through the sync as a confirmed registration: close its ticket record too */
+setInterval(() => { try { (S.regs || []).filter(r => r.user === me() && r.status === 'confirmed' && r.paidRef && r.txnId).forEach(r => { const t = Pay.find(r.txnId); if (t && t.status === 'pending') Pay.settle(t, 'success'); }); } catch (e) {} }, 20000);
+
+/* ticket amounts are in KSh already: show and record exactly what the server charges (no conversion back and forth) */
+pbSheet101 = (prev => function(o){ P.kes140 = o && o.kes ? {from:kesAmt101(o.usd), to:o.kes} : null; try { return prev.apply(this, arguments); } finally { P.kes140 = null; } })(pbSheet101);
+openSheet = (prev => function(html){ const k = P.kes140;
+  if (k && k.from !== k.to && typeof html === 'string') html = html.split(k.from.toLocaleString()).join(k.to.toLocaleString()).split('>' + k.from + '<').join('>' + k.to + '<').split("'" + k.from + "'").join("'" + k.to + "'").split('"' + k.from + '"').join('"' + k.to + '"');
+  return prev.call(this, html, ...[].slice.call(arguments, 1)); })(openSheet);
+A.pb101Pay = (prev => function(){ const o = P.pb101, n0 = (S.payReq83 || []).length; const r = prev.apply(this, arguments);
+  if (o && o.kes && (S.payReq83 || []).length > n0) { const x = S.payReq83[0]; if (x && x.plan?.kind === 'ticket140') { x.amount = o.kes; save(); } }
+  return r; })(A.pb101Pay);
+/* ---------- v141: finishing a level leads to Manna Match ----------
+   "Level cleared · Go to Level N" (and the celebration's Next) now open the Manna Match game between the two levels when it
+   hasn't been won yet; winning it (or "Go on" after two tries) then opens the next level. The button says so. */
+A.nextLevel = (prev => function(el){ const n = num(el, 'day');
+  if (n > 1 && S.plan.done.includes(n - 1) && !mmPassed(n - 1)) { stack = ['home']; return mmOpen(n - 1); }
+  return prev.apply(this, arguments); })(A.nextLevel);
+R.study = (prev => function(){ return prev.apply(this, arguments).replace(/<button class="cta ghost" data-act="nextLevel" data-day="(\d+)">Level cleared ✓ · Go to Level \1<\/button>/g,
+  (m, n) => mmPassed(+n - 1) ? m : `<button class="cta mm141" data-act="nextLevel" data-day="${n}">Level cleared ✓ · 🍬 Play Manna Match → Level ${n}</button>`); })(R.study);
+
+/* ---------- v142: tell the app's helper whether this window is the installed app, so a notification opens here ---------- */
+function mode142(){ try { const sa = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true || document.referrer.startsWith('android-app://');
+  navigator.serviceWorker?.ready.then(r => (navigator.serviceWorker.controller || r.active)?.postMessage({nuru:'mode', standalone:sa})).catch(() => {}); } catch (e) {} }
+setTimeout(mode142, 2000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) mode142(); });
+navigator.serviceWorker?.addEventListener('controllerchange', () => setTimeout(mode142, 500));
 
 /* ---------- boot ---------- */
 

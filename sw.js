@@ -3,7 +3,7 @@
    and you get them the next time Nuru starts. Opening Nuru uses the copy saved on the phone, so it opens at once;
    only when a newer version has been uploaded does it load the new one instead (once, straight away, with no second reload).
    The server's /api is never cached. The saved Bible ("nuru-bible") and reminders ("nuru-votd") are kept across updates. */
-const CACHE = 'nuru-b162', KEEP = ['nuru-bible', 'nuru-votd'];
+const CACHE = 'nuru-b165', KEEP = ['nuru-bible', 'nuru-votd'];
 const buildOf = t => ((String(t || '').match(/build\s+(\d+)/i) || [])[1]) || '';
 const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 async function latestBuild(ms) { const r = await timeout(fetch('/version.txt?sw=' + Date.now(), {cache:'no-store'}), ms); return r.ok ? buildOf(await r.text()) : ''; }
@@ -88,6 +88,20 @@ self.addEventListener('push', e => e.waitUntil((async () => {
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
   const url = (e.notification.data && e.notification.data.url) || '/', d = e.notification.data || {};
   if (d.mk) { try { await timeout(fetch('/api/mk/open', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({ep:d.ep, id:d.mk})}), 3000); } catch (err) {} }
-  for (const c of await self.clients.matchAll({type:'window', includeUncontrolled:true})) { if ('focus' in c) { try { c.postMessage({nuru:url.includes('event=') ? 'event' : url.includes('journey=') ? 'journey' : url.includes('wc=') ? 'wc' : 'votd', url}); await c.focus(); return; } catch (err) {} } }
-  await self.clients.openWindow(url);
+  /* v142: open in the installed app, not a browser tab. The app tells this helper which open windows are the installed app;
+     those come first. A plain browser tab is used only when Nuru was never opened as an installed app on this phone. */
+  const md = await readJ(await caches.open('nuru-votd'), '/modes.json', {apps:[], installed:false});
+  const kind = url.includes('event=') ? 'event' : url.includes('journey=') ? 'journey' : url.includes('wc=') ? 'wc' : 'votd';
+  const all = (await self.clients.matchAll({type:'window', includeUncontrolled:true})).filter(c => 'focus' in c);
+  const apps = all.filter(c => md.apps.includes(c.id)), tabs = all.filter(c => !md.apps.includes(c.id));
+  for (const c of [...apps, ...(md.installed ? [] : tabs)]) { try { c.postMessage({nuru:kind, url}); await c.focus(); return; } catch (err) {} }
+  const abs = new URL(url, self.registration.scope).href;
+  try { const w = await self.clients.openWindow(abs); if (w) return; } catch (err) {}
+  for (const c of tabs) { try { c.postMessage({nuru:kind, url}); await c.focus(); return; } catch (err) {} }
 })()); });
+/* the app says whether this window is the installed app */
+self.addEventListener('message', e => { const d = e.data || {}; if (d.nuru !== 'mode' || !e.source) return;
+  e.waitUntil((async () => { const c = await caches.open('nuru-votd'), md = await readJ(c, '/modes.json', {apps:[], installed:false});
+    const live = new Set((await self.clients.matchAll({type:'window', includeUncontrolled:true})).map(x => x.id));
+    md.apps = md.apps.filter(id => live.has(id) && id !== e.source.id); if (d.standalone) { md.apps.push(e.source.id); md.installed = true; }
+    await c.put('/modes.json', new Response(JSON.stringify(md), {headers:{'content-type':'application/json'}})); })()); });
