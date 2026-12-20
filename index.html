@@ -3924,6 +3924,7 @@ html,body{min-height:100%;overscroll-behavior-y:none}
 .pro139-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.mut139{color:var(--muted);font-size:12px}
 .pro139-bars{display:flex;align-items:flex-end;gap:4px;height:70px;margin:10px 0 6px}.pro139-bars i{flex:1;background:linear-gradient(180deg,#9a5cff,#4A3780);border-radius:5px 5px 2px 2px;min-height:3px}
 .mm141{background:linear-gradient(180deg,#c39bff,#9a5cff 55%,#7b3ae6)!important;color:#fff!important;box-shadow:0 4px 0 #5622a8;border:0}
+.mm15 .mm-board{touch-action:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body><div id="boot64" aria-hidden="true"><div class="b64-name">Nuru</div><div class="b64-ring"></div></div><script data-boot>setTimeout(function(){var b=document.getElementById("boot64");if(b)b.remove()},12000)</script>
@@ -15990,7 +15991,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 165;
+const NURU_BUILD = 167;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -20390,6 +20391,36 @@ function mode142(){ try { const sa = matchMedia('(display-mode: standalone)').ma
 setTimeout(mode142, 2000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) mode142(); });
 navigator.serviceWorker?.addEventListener('controllerchange', () => setTimeout(mode142, 500));
+
+/* ---------- v143: Manna Match straight after a level, and swipe to swap ----------
+   · The celebration's button now says "Play Manna Match" and opens the game; opening the next level from anywhere (home,
+     the map, a reminder) opens its game first until it is won (or "Go on" after two tries).
+   · Candies swap with a swipe, like other match-3 games: put a finger on a candy and slide it towards its neighbour.
+     Tapping one candy and then the next still works. */
+A.openStudy = (prev => function(el){ const d = num(el, 'day');
+  if (d > 1 && !S.plan.done.includes(d) && S.plan.done.includes(d - 1) && !mmPassed(d - 1)) {
+    toast(`🍬 Win this Manna Match to open Level ${d.toLocaleString()}`); stack = ['home']; return mmOpen(d - 1); }
+  return prev.apply(this, arguments); })(A.openStudy);
+/* v144: finishing a level goes straight into its Manna Match: no celebration card in between (a short toast says it is done) */
+celebrate = (prev => function(d){
+  if (!mmPassed(d)) { toast(`🎉 Level ${d.toLocaleString()} complete! +${S.plan.lvlXp?.[d] || ''} XP`.replace(' + XP', '')); stack = ['home']; setTimeout(() => mmOpen(d), 350); return; }
+  return prev.apply(this, arguments); })(celebrate);
+/* swipe */
+let sw143 = null, swEnd143 = 0;
+document.addEventListener('pointerdown', e => { const c = e.target.closest?.('#mmBoard .mm-cell'); if (!c || !mm || mm.busy) return;
+  sw143 = {r:+c.dataset.r, c:+c.dataset.c, x:e.clientX, y:e.clientY, done:false}; }, {passive:true});
+document.addEventListener('pointermove', e => { if (!sw143 || sw143.done || !mm || mm.busy) return;
+  const dx = e.clientX - sw143.x, dy = e.clientY - sw143.y, cell = $('#mmBoard .mm-cell'), need = Math.max(14, (cell?.offsetWidth || 44) * 0.3);
+  if (Math.hypot(dx, dy) < need) return;
+  const [r2, c2] = Math.abs(dx) > Math.abs(dy) ? [sw143.r, sw143.c + Math.sign(dx)] : [sw143.r + Math.sign(dy), sw143.c];
+  sw143.done = true; swEnd143 = Date.now();
+  if (r2 < 0 || c2 < 0 || r2 >= MM_N || c2 >= MM_N) return;
+  mm.sel = [sw143.r, sw143.c]; A.mmTap({dataset:{r:String(r2), c:String(c2)}});
+}, {passive:true});
+document.addEventListener('pointerup', () => { sw143 = null; }, {passive:true});
+document.addEventListener('pointercancel', () => { sw143 = null; }, {passive:true});
+document.addEventListener('click', e => { if (Date.now() - swEnd143 < 450 && e.target.closest?.('#mmBoard')) { e.stopPropagation(); e.preventDefault(); } }, true);   // a swipe is not also a tap
+mmOpen = (prev => function(){ const r = prev.apply(this, arguments); const h = $('#mmHint'); if (h) h.textContent = 'Swipe a candy into the one next to it to swap. Line up 3 or more of the same!'; return r; })(mmOpen);
 
 /* ---------- boot ---------- */
 
