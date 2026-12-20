@@ -15991,7 +15991,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 167;
+const NURU_BUILD = 168;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -20401,10 +20401,17 @@ A.openStudy = (prev => function(el){ const d = num(el, 'day');
   if (d > 1 && !S.plan.done.includes(d) && S.plan.done.includes(d - 1) && !mmPassed(d - 1)) {
     toast(`🍬 Win this Manna Match to open Level ${d.toLocaleString()}`); stack = ['home']; return mmOpen(d - 1); }
   return prev.apply(this, arguments); })(A.openStudy);
-/* v144: finishing a level goes straight into its Manna Match: no celebration card in between (a short toast says it is done) */
-celebrate = (prev => function(d){
-  if (!mmPassed(d)) { toast(`🎉 Level ${d.toLocaleString()} complete! +${S.plan.lvlXp?.[d] || ''} XP`.replace(' + XP', '')); stack = ['home']; setTimeout(() => mmOpen(d), 350); return; }
-  return prev.apply(this, arguments); })(celebrate);
+/* v145: finishing a level shows its reward card first; its button (and, after 6 seconds, the card by itself) then opens Manna Match */
+let cel145 = null;
+celebrate = (prev => function(d){ const r = prev.apply(this, arguments); clearInterval(cel145);
+  if (mmPassed(d)) return r;
+  const b = $('#celebrate [data-act="celNext"]'); if (!b) return r;
+  b.classList.add('mm141'); let n = 6; const lab = () => { b.textContent = `🍬 Play Manna Match → Level ${d + 1} (${n})`; };
+  lab(); cel145 = setInterval(() => { n--; if (!$('#celebrate.show')) return clearInterval(cel145); if (n <= 0) { clearInterval(cel145); b.click(); } else lab(); }, 1000);
+  return r; })(celebrate);
+A.celHome = (prev => function(){ clearInterval(cel145); return prev.apply(this, arguments); })(A.celHome);
+A.celJourney = (prev => function(){ clearInterval(cel145); return prev.apply(this, arguments); })(A.celJourney);
+A.celNext = (prev => function(){ clearInterval(cel145); return prev.apply(this, arguments); })(A.celNext);
 /* swipe */
 let sw143 = null, swEnd143 = 0;
 document.addEventListener('pointerdown', e => { const c = e.target.closest?.('#mmBoard .mm-cell'); if (!c || !mm || mm.busy) return;
