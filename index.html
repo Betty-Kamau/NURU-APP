@@ -15991,7 +15991,7 @@ paintVerseSheet = (prev => function(){ const r = prev.apply(this, arguments); so
 new MutationObserver(soon101).observe($('#lightbox'), {attributes:true, attributeFilter:['class']});
 /* ---------- versions: the name people see stays "version 100" until a big update. Every upload also has a hidden
    build number that always goes up: that is how installed apps notice an update and update themselves. ---------- */
-const NURU_BUILD = 168;
+const NURU_BUILD = 169;
 latest92 = async function(){ try { const r = await fetch('/version.txt?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return 0;
   const t = await r.text(), b = t.match(/build\s+(\d+)/i); return b ? +b[1] : 0; } catch (e) { return 0; } };
 updCheck92 = async function(){
@@ -19659,7 +19659,7 @@ function mmOpen(k){ const shell = document.querySelector('.app-shell') || docume
     <div class="mm-moves"><span><b id="mmMoves">${MM_MOVES}</b><small>MOVES</small></span></div><div class="mm-goal">${mmCandy(mmGoal(k), 'cdy g')}<span id="mmLeft">${MM_GOAL}</span></div></div>
     <div class="mm-title">Collect ${MM_GOAL} ${MM_NAMES[mmGoal(k)]}</div><div class="mm-board" id="mmBoard"></div>
     <div class="mm-hint" id="mmHint">Tap a candy, then the one next to it to swap. Line up 3 or more of the same!</div><div class="mm-res" id="mmRes"><div class="mm-card" id="mmCard"></div></div></div>`);
-  mm = {k, goal:mmGoal(k), g:[], sel:null, moves:MM_MOVES, got:0, busy:false}; mmFresh(); mmDraw(); history.pushState?.({mm:1}, ''); }
+  mm = {k, goal:mmGoal(k), g:[], sel:null, moves:MM_MOVES, got:0, busy:false}; mmFresh(); mmDraw(); }
 function mmFresh(){ const rnd = () => MM_T[Math.floor(Math.random() * MM_T.length)];
   do { mm.g = []; for (let r = 0; r < MM_N; r++) { mm.g[r] = []; for (let c = 0; c < MM_N; c++) { let t; do { t = rnd(); } while ((c >= 2 && mm.g[r][c - 1] === t && mm.g[r][c - 2] === t) || (r >= 2 && mm.g[r - 1][c] === t && mm.g[r - 2][c] === t)); mm.g[r][c] = t; } } } while (!mmHasMove()); }
 function mmMatches(){ const g = mm.g, m = new Set();
@@ -19703,7 +19703,7 @@ A.mmPass = () => { S.mm.pass[mm.k] = true; save(); A.mmGoLevel(); };
 A.mmGoLevel = () => { const d = mm.k + 1; mmClose(); A.openStudy({dataset:{day:String(d)}}); };
 function mmClose(){ document.getElementById('mm15')?.remove(); mm = null; if (cur() === 'journey') paint('journey', false); }
 A.mmClose = mmClose;
-addEventListener('popstate', () => { if (document.getElementById('mm15')) mmClose(); });
+/* (v146: the phone's back button closes the game through the app's own back steps, below) */
 function mmConfetti(){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const c = document.createElement('div'); c.className = 'mm-conf'; const cols = ['#ffcc22', '#ff4f8b', '#16b97a', '#9a5cff', '#3d7bff'];
   c.innerHTML = Array.from({length:50}, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${(Math.random() * .4).toFixed(2)}s"></i>`).join('');
   (document.getElementById('mm15') || document.body).appendChild(c); setTimeout(() => c.remove(), 2200); }
@@ -20382,8 +20382,7 @@ A.pb101Pay = (prev => function(){ const o = P.pb101, n0 = (S.payReq83 || []).len
 A.nextLevel = (prev => function(el){ const n = num(el, 'day');
   if (n > 1 && S.plan.done.includes(n - 1) && !mmPassed(n - 1)) { stack = ['home']; return mmOpen(n - 1); }
   return prev.apply(this, arguments); })(A.nextLevel);
-R.study = (prev => function(){ return prev.apply(this, arguments).replace(/<button class="cta ghost" data-act="nextLevel" data-day="(\d+)">Level cleared ✓ · Go to Level \1<\/button>/g,
-  (m, n) => mmPassed(+n - 1) ? m : `<button class="cta mm141" data-act="nextLevel" data-day="${n}">Level cleared ✓ · 🍬 Play Manna Match → Level ${n}</button>`); })(R.study);
+
 
 /* ---------- v142: tell the app's helper whether this window is the installed app, so a notification opens here ---------- */
 function mode142(){ try { const sa = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true || document.referrer.startsWith('android-app://');
@@ -20401,17 +20400,7 @@ A.openStudy = (prev => function(el){ const d = num(el, 'day');
   if (d > 1 && !S.plan.done.includes(d) && S.plan.done.includes(d - 1) && !mmPassed(d - 1)) {
     toast(`🍬 Win this Manna Match to open Level ${d.toLocaleString()}`); stack = ['home']; return mmOpen(d - 1); }
   return prev.apply(this, arguments); })(A.openStudy);
-/* v145: finishing a level shows its reward card first; its button (and, after 6 seconds, the card by itself) then opens Manna Match */
-let cel145 = null;
-celebrate = (prev => function(d){ const r = prev.apply(this, arguments); clearInterval(cel145);
-  if (mmPassed(d)) return r;
-  const b = $('#celebrate [data-act="celNext"]'); if (!b) return r;
-  b.classList.add('mm141'); let n = 6; const lab = () => { b.textContent = `🍬 Play Manna Match → Level ${d + 1} (${n})`; };
-  lab(); cel145 = setInterval(() => { n--; if (!$('#celebrate.show')) return clearInterval(cel145); if (n <= 0) { clearInterval(cel145); b.click(); } else lab(); }, 1000);
-  return r; })(celebrate);
-A.celHome = (prev => function(){ clearInterval(cel145); return prev.apply(this, arguments); })(A.celHome);
-A.celJourney = (prev => function(){ clearInterval(cel145); return prev.apply(this, arguments); })(A.celJourney);
-A.celNext = (prev => function(){ clearInterval(cel145); return prev.apply(this, arguments); })(A.celNext);
+
 /* swipe */
 let sw143 = null, swEnd143 = 0;
 document.addEventListener('pointerdown', e => { const c = e.target.closest?.('#mmBoard .mm-cell'); if (!c || !mm || mm.busy) return;
@@ -20429,6 +20418,16 @@ document.addEventListener('pointercancel', () => { sw143 = null; }, {passive:tru
 document.addEventListener('click', e => { if (Date.now() - swEnd143 < 450 && e.target.closest?.('#mmBoard')) { e.stopPropagation(); e.preventDefault(); } }, true);   // a swipe is not also a tap
 mmOpen = (prev => function(){ const r = prev.apply(this, arguments); const h = $('#mmHint'); if (h) h.textContent = 'Swipe a candy into the one next to it to swap. Line up 3 or more of the same!'; return r; })(mmOpen);
 
+/* ---------- v146: the reward card's "Continue to Level N" opens Manna Match, and the game stays open ----------
+   The game used to close itself straight away for signed-in members: the app's back-button bookkeeping stepped the browser
+   history back, and the game took that as "back" and closed, leaving the finished level's page. Now the game is one of the
+   app's own back steps (the phone's back button still closes it), so it stays open. After winning, "Read Level N" opens
+   the next level's Bible reading. */
+want101 = (prev => function(){ return prev.apply(this, arguments) + (document.getElementById('mm15') ? 1 : 0); })(want101);
+backStep101 = (prev => function(){ if (document.getElementById('mm15')) { mmClose(); return true; } return prev.apply(this, arguments); })(backStep101);
+mmOpen = (prev => function(){ const r = prev.apply(this, arguments); try { soon101(); } catch (e) {} return r; })(mmOpen);
+mmClose = (prev => function(){ const r = prev.apply(this, arguments); try { soon101(); } catch (e) {} return r; })(mmClose);
+A.mmClose = mmClose;
 /* ---------- boot ---------- */
 
 applyLook();
